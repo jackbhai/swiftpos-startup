@@ -8,6 +8,8 @@
 <meta property="og:title" content="SwiftPOS — AI-powered billing for Indian retail">
 <meta property="og:description" content="Voice billing in Hindi. Offline-first POS with GST, khata, inventory and WhatsApp bills for India's small shops.">
 <meta property="og:type" content="website">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/ScrollTrigger.min.js"></script>
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%23000'/%3E%3Cpath d='M38 8 16 38h14l-4 18 24-32H35z' fill='%23f5b301'/%3E%3C/svg%3E">
 <style>
 :root{--bg:#000;--bg2:#05070d;--card:#0a0f1e;--card2:#0d1428;--line:#1b2748;--text:#f2f5ff;--muted:#9fb0d0;--gold:#f5b301;--gold2:#ff7a18;--teal:#2dd4bf;--violet:#8b5cf6;--radius:20px}
@@ -149,9 +151,59 @@ footer{border-top:1px solid var(--line);padding:38px 0;color:var(--muted);font-s
 @media(max-width:920px){.hero-grid{grid-template-columns:1fr}.phone-wrap{margin-top:14px}.grid,.steps{grid-template-columns:1fr 1fr}.stats{grid-template-columns:1fr 1fr}.ai-list{grid-template-columns:1fr}.nav nav{display:none}.fc1{left:0}.fc2{right:0}}
 @media(max-width:540px){.grid,.steps{grid-template-columns:1fr}.founder{flex-direction:column;padding:28px}.hero{padding-top:56px}.float-card{font-size:.74rem;padding:9px 12px}.fc3{display:none}}
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}.reveal{opacity:1;transform:none}}
+
+/* ===== V3 MOTION LAYER ===== */
+#progress{position:fixed;top:0;left:0;height:3px;width:0;background:linear-gradient(90deg,var(--gold),var(--gold2),#ff4d6d,var(--teal));z-index:200;box-shadow:0 0 14px rgba(245,179,1,.8)}
+#preloader{position:fixed;inset:0;background:#000;z-index:300;display:flex;flex-direction:column;gap:18px;align-items:center;justify-content:center;transition:opacity .6s,visibility .6s}
+#preloader.done{opacity:0;visibility:hidden}
+#preloader svg{width:84px;height:84px;animation:boltPulse 1s ease-in-out infinite}
+#preloader b{letter-spacing:.35em;font-size:.8rem;color:var(--muted);text-transform:uppercase}
+@keyframes boltPulse{0%,100%{transform:scale(1) rotate(-3deg);filter:drop-shadow(0 0 6px rgba(245,179,1,.4))}50%{transform:scale(1.14) rotate(3deg);filter:drop-shadow(0 0 26px rgba(245,179,1,.95))}}
+#cursorGlow{position:fixed;width:520px;height:520px;border-radius:50%;pointer-events:none;z-index:1;background:radial-gradient(circle,rgba(245,179,1,.13),rgba(139,92,246,.07) 45%,transparent 70%);transform:translate(-50%,-50%);left:50%;top:30%}
+.aurora{position:absolute;inset:-20% -10%;background:conic-gradient(from 180deg at 60% 40%,transparent 0deg,rgba(245,179,1,.16) 60deg,transparent 130deg,rgba(45,212,191,.14) 210deg,transparent 280deg,rgba(255,77,109,.13) 330deg,transparent 360deg);filter:blur(50px);animation:auroraSpin 16s linear infinite;z-index:0}
+@keyframes auroraSpin{to{transform:rotate(360deg) scale(1.15)}}
+.bigword{position:absolute;font-weight:900;font-size:clamp(4.5rem,14vw,11rem);letter-spacing:-.02em;line-height:.95;color:transparent;-webkit-text-stroke:1.5px rgba(245,179,1,.20);white-space:nowrap;z-index:0;pointer-events:none;text-transform:uppercase}
+.bw1{top:4%;left:0}.bw2{bottom:2%;right:0;-webkit-text-stroke-color:rgba(45,212,191,.18)}
+h1 .grad,h1 .grad2,h2 .grad{background-size:220% 100%;animation:gradShift 5s ease-in-out infinite}
+@keyframes gradShift{0%,100%{background-position:0% 50%}50%{background-position:100% 50%}}
+.card,.ai-item,.step,.stat{transform-style:preserve-3d;will-change:transform}
+.card .shine,.ai-item .shine{position:absolute;inset:0;background:linear-gradient(115deg,transparent 30%,rgba(255,255,255,.13) 48%,transparent 62%);transform:translateX(-130%);pointer-events:none}
+.card:hover .shine,.ai-item:hover .shine{animation:shineSweep .9s ease}
+@keyframes shineSweep{to{transform:translateX(130%)}}
+.flow{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;position:relative;margin-top:10px}
+.flow::before{content:"";position:absolute;top:34px;left:6%;right:6%;height:3px;background:repeating-linear-gradient(90deg,var(--gold) 0 10px,transparent 10px 20px);opacity:.45;animation:dashMove 1s linear infinite}
+@keyframes dashMove{to{background-position:20px 0}}
+.flow-step{text-align:center;position:relative;padding:0 6px}
+.flow-step .dot{width:68px;height:68px;margin:0 auto 14px;border-radius:22px;background:linear-gradient(180deg,var(--card2),var(--card));border:1px solid var(--line);display:flex;align-items:center;justify-content:center;position:relative;z-index:2;transition:all .4s}
+.flow-step .dot svg{width:30px;height:30px;stroke:var(--muted);transition:all .4s}
+.flow-step.active .dot{border-color:var(--gold);box-shadow:0 0 34px rgba(245,179,1,.5);transform:translateY(-6px) scale(1.07)}
+.flow-step.active .dot svg{stroke:var(--gold)}
+.flow-step b{display:block}.flow-step small{color:var(--muted)}
+.scanbox{position:relative;background:#04060e;border:1px solid var(--line);border-radius:var(--radius);padding:34px 26px;overflow:hidden;text-align:center}
+.barcode{display:flex;gap:4px;justify-content:center;align-items:stretch;height:104px}
+.barcode i{background:#e8eeff;border-radius:2px}
+.laser{position:absolute;left:6%;right:6%;height:3px;background:#ff3355;box-shadow:0 0 18px #ff3355,0 0 42px rgba(255,51,85,.7);animation:laserScan 2.6s ease-in-out infinite;border-radius:3px}
+@keyframes laserScan{0%,100%{top:16%}50%{top:82%}}
+.receipt{background:#f7f3e8;color:#191510;border-radius:6px 6px 0 0;padding:22px 20px 30px;font-family:"Courier New",monospace;font-size:.86rem;max-width:330px;margin:0 auto;box-shadow:0 30px 60px rgba(0,0,0,.65);clip-path:polygon(0 0,100% 0,100% calc(100% - 10px),95% 100%,90% calc(100% - 10px),85% 100%,80% calc(100% - 10px),75% 100%,70% calc(100% - 10px),65% 100%,60% calc(100% - 10px),55% 100%,50% calc(100% - 10px),45% 100%,40% calc(100% - 10px),35% 100%,30% calc(100% - 10px),25% 100%,20% calc(100% - 10px),15% 100%,10% calc(100% - 10px),5% 100%,0 calc(100% - 10px))}
+.receipt h4{text-align:center;letter-spacing:.14em;margin-bottom:4px}
+.receipt .r{display:flex;justify-content:space-between;padding:3px 0}
+.receipt hr{border:0;border-top:1px dashed #8a8272;margin:10px 0}
+.receipt .tot{font-weight:900;font-size:1rem}
+.rows{overflow:hidden;display:flex;flex-direction:column;gap:12px;margin-top:6px}
+.row{display:flex;gap:12px;width:max-content}
+.row.r1{animation:scroll 30s linear infinite}.row.r2{animation:scrollRev 34s linear infinite}
+@keyframes scrollRev{from{transform:translateX(-50%)}to{transform:translateX(0)}}
+.confetti{position:absolute;width:9px;height:14px;border-radius:2px;pointer-events:none;z-index:6}
+.ring{position:absolute;inset:-14px;border-radius:50%;border:2px dashed rgba(245,179,1,.55);animation:spinSlow 14s linear infinite}
+@keyframes spinSlow{to{transform:rotate(360deg)}}
+.avatar-wrap{position:relative;flex:0 0 auto}
+@media(max-width:700px){.flow{grid-template-columns:1fr 1fr;gap:26px 10px}.flow::before{display:none}}
 </style>
 </head>
 <body>
+<div id="progress"></div>
+<div id="preloader"><svg viewBox="0 0 64 64"><rect width="64" height="64" rx="14" fill="#0d1428"/><path d="M38 8 16 38h14l-4 18 24-32H35z" fill="#f5b301"/></svg><b>SwiftPOS</b></div>
+<div id="cursorGlow"></div>
 <canvas id="net"></canvas>
 <header>
   <div class="wrap nav">
@@ -166,7 +218,7 @@ footer{border-top:1px solid var(--line);padding:38px 0;color:var(--muted);font-s
 
 <main id="top">
   <div class="hero">
-    <div class="grid-bg"></div><div class="orb orb1"></div><div class="orb orb2"></div><div class="orb orb3"></div>
+    <div class="aurora"></div><div class="grid-bg"></div><div class="bigword bw1">Voice Billing</div><div class="bigword bw2">SwiftPOS</div><div class="orb orb1"></div><div class="orb orb2"></div><div class="orb orb3"></div>
     <div class="wrap">
       <div class="hero-grid">
         <div>
@@ -222,7 +274,34 @@ footer{border-top:1px solid var(--line);padding:38px 0;color:var(--muted);font-s
 
   <div class="marquee" aria-hidden="true"><div class="marquee-track" id="marquee"></div></div>
 
-  <section id="product">
+  
+  <section style="padding-top:20px">
+    <div class="wrap">
+      <p class="kicker reveal">One bill, four seconds of motion</p>
+      <h2 class="reveal">Scan. Speak. <span class="grad">Paid.</span></h2>
+      <div class="flow reveal" id="flow">
+        <div class="flow-step"><div class="dot"><svg fill="none" stroke-width="2" viewBox="0 0 24 24"><path d="M4 6v12M8 6v12M12 6v8M16 6v12M20 6v12"/></svg></div><b>Scan</b><small>Barcode or QR</small></div>
+        <div class="flow-step"><div class="dot"><svg fill="none" stroke-width="2" viewBox="0 0 24 24"><path d="M12 2a3 3 0 0 1 3 3v6a3 3 0 0 1-6 0V5a3 3 0 0 1 3-3z"/><path d="M19 10v1a7 7 0 0 1-14 0v-1M12 18v4"/></svg></div><b>Speak</b><small>Hindi voice billing</small></div>
+        <div class="flow-step"><div class="dot"><svg fill="none" stroke-width="2" viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><path d="M14 14h3v3h-3zM21 14v.01M14 21v.01M18 18h3v3h-3z"/></svg></div><b>QR Pay</b><small>UPI, cash or khata</small></div>
+        <div class="flow-step"><div class="dot"><svg fill="none" stroke-width="2" viewBox="0 0 24 24"><path d="M20 6 9 17l-5-5"/></svg></div><b>Done</b><small>WhatsApp bill sent</small></div>
+      </div>
+      <div class="grid" style="grid-template-columns:1fr 1fr;margin-top:44px" id="scanGrid">
+        <div class="scanbox reveal"><div class="laser"></div><div class="barcode" id="barcode"></div>
+          <p style="color:var(--muted);margin-top:20px;font-weight:700">Continuous barcode scanning — no trigger, no pause between items.</p></div>
+        <div class="reveal"><div class="receipt" id="receipt">
+          <h4>SWIFTPOS</h4><div class="r"><span>Kirana Store, Delhi</span><span>GST Bill</span></div><hr>
+          <div class="r"><span>Aata 2 kg</span><span>₹96</span></div>
+          <div class="r"><span>Doodh 1 L</span><span>₹66</span></div>
+          <div class="r"><span>Ande × 12</span><span>₹84</span></div>
+          <div class="r"><span>Bread</span><span>₹30</span></div><hr>
+          <div class="r tot"><span>TOTAL</span><span>₹276</span></div>
+          <div class="r"><span>Paid via UPI</span><span>Khata: ₹0</span></div>
+          <p style="text-align:center;margin-top:12px">Dhanyavaad! Phir aaiyega.</p>
+        </div></div>
+      </div>
+    </div>
+  </section>
+<section id="product">
     <div class="wrap">
       <p class="kicker reveal">The problem</p>
       <h2 class="reveal">Millions of shops still bill on paper — or rent software they <span class="grad">cannot control</span>.</h2>
@@ -269,7 +348,7 @@ footer{border-top:1px solid var(--line);padding:38px 0;color:var(--muted);font-s
       <p class="kicker reveal">Feature wall</p>
       <h2 class="reveal">One product. <span class="grad">The whole shop.</span></h2>
       <p class="sub reveal">Billing, inventory, customers, staff, reports and integrations — built as one system, not eleven subscriptions.</p>
-      <div class="wall reveal" id="wall"></div>
+      <div class="rows reveal"><div class="row r1" id="row1"></div><div class="row r2" id="row2"></div></div>
     </div>
   </section>
 
@@ -291,7 +370,7 @@ footer{border-top:1px solid var(--line);padding:38px 0;color:var(--muted);font-s
       <p class="kicker reveal">Founder</p>
       <h2 class="reveal">Built phone-first, <span class="grad">in public</span>.</h2>
       <div class="founder reveal">
-        <div class="avatar">P</div>
+        <div class="avatar-wrap"><div class="ring"></div><div class="avatar">P</div></div>
         <div>
           <h3>Pranshu Rakheja — Founder</h3>
           <p>19-year-old builder from Uttam Nagar, Delhi, shipping SwiftPOS end-to-end — product, code, testing and releases — from a phone, with AI-assisted development. The product is live, versioned, and tested with 700+ automated checks on every release.</p>
@@ -368,7 +447,9 @@ track.innerHTML=[...words,...words].map(w=>'<span>'+w+'</span>').join('');
 
 // Feature wall
 const feats=['Voice billing','Barcode scan','QR menu ordering','Split payments','Khata ledger','GST / GSTR reports','Inventory & variants','Dead-stock alerts','Profit analytics','Loyalty points','WhatsApp bills','Bluetooth printing','Weighing scale','Staff PINs & roles','Day-close report','Cloud sync','Auto backup','Tally export','E-invoice JSON','Customer display','Fuzzy search','Repeat last bill','Smart suggestions','Multi-language bills'];
-document.getElementById('wall').innerHTML=feats.map(f=>'<span class="chip">'+f+'</span>').join('');
+const half=Math.ceil(feats.length/2);
+document.getElementById('row1').innerHTML=[...feats.slice(0,half),...feats.slice(0,half)].map(f=>'<span class="chip">'+f+'</span>').join('');
+document.getElementById('row2').innerHTML=[...feats.slice(half),...feats.slice(half)].map(f=>'<span class="chip">'+f+'</span>').join('');
 
 // Chart
 const chart=document.getElementById('chart'),heights=[38,55,44,70,62,88,76,100,84,95,72,108];
@@ -384,6 +465,7 @@ const io=new IntersectionObserver(es=>es.forEach(e=>{
   if(e.target.querySelector('#chart'))document.querySelectorAll('#chart i').forEach((b,i)=>setTimeout(()=>b.style.height=b.dataset.h+'px',i*70));
   io.unobserve(e.target);
 }),{threshold:.18});
+document.querySelectorAll('.card,.ai-item').forEach(c=>{const s=document.createElement('div');s.className='shine';c.appendChild(s);});
 document.querySelectorAll('.reveal').forEach(el=>io.observe(el));
 
 // Particle network background
@@ -400,6 +482,80 @@ resize();addEventListener('resize',resize);
     if(d<15000){ctx.strokeStyle='rgba(90,130,255,'+(0.16*(1-d/15000))+')';ctx.beginPath();ctx.moveTo(a.x,a.y);ctx.lineTo(b.x,b.y);ctx.stroke();}}
   requestAnimationFrame(draw);
 })();
+
+// ===== V3 MOTION ENGINE =====
+// Preloader + progress
+addEventListener('load',()=>setTimeout(()=>document.getElementById('preloader').classList.add('done'),450));
+setTimeout(()=>document.getElementById('preloader').classList.add('done'),2600);
+addEventListener('scroll',()=>{
+  const d=document.documentElement,p=d.scrollTop/(d.scrollHeight-d.clientHeight)*100;
+  document.getElementById('progress').style.width=p+'%';
+},{passive:true});
+
+// Cursor glow follows pointer / touch
+const glow=document.getElementById('cursorGlow');let gx=innerWidth/2,gy=innerHeight/3,tx=gx,ty=gy;
+addEventListener('pointermove',e=>{tx=e.clientX;ty=e.clientY;},{passive:true});
+(function glowLoop(){gx+=(tx-gx)*.08;gy+=(ty-gy)*.08;glow.style.left=gx+'px';glow.style.top=gy+'px';requestAnimationFrame(glowLoop);})();
+
+// Barcode bars
+const bc=document.getElementById('barcode');
+if(bc)for(let i=0;i<42;i++){const b=document.createElement('i');b.style.width=(2+Math.random()*6)+'px';b.style.opacity=.55+Math.random()*.45;bc.appendChild(b);}
+
+// Flow steps light up in sequence
+const steps=[...document.querySelectorAll('.flow-step')];let fi=0;
+if(steps.length)setInterval(()=>{steps.forEach((s,i)=>s.classList.toggle('active',i===fi));fi=(fi+1)%steps.length;},950);
+
+// Confetti burst when demo payment completes
+const payEl=document.getElementById('pay');
+new MutationObserver(()=>{
+  if(!payEl.classList.contains('done'))return;
+  const host=document.querySelector('.phone');if(!host)return;
+  const colors=['#f5b301','#ff7a18','#2dd4bf','#ff4d6d','#38bdf8'];
+  for(let i=0;i<34;i++){const c=document.createElement('div');c.className='confetti';
+    c.style.background=colors[i%colors.length];c.style.left='50%';c.style.top='78%';host.appendChild(c);
+    const ang=Math.random()*Math.PI*2,dist=90+Math.random()*150;
+    c.animate([{transform:'translate(0,0) rotate(0)',opacity:1},
+      {transform:'translate('+(Math.cos(ang)*dist)+'px,'+(Math.sin(ang)*dist-70)+'px) rotate('+(Math.random()*640-320)+'deg)',opacity:0}],
+      {duration:1100+Math.random()*600,easing:'cubic-bezier(.2,.8,.3,1)'}).onfinish=()=>c.remove();}
+}).observe(payEl,{attributes:true,attributeFilter:['class']});
+
+// 3D tilt on cards + phone (mouse and touch)
+function tilt(el,max){
+  const move=e=>{const r=el.getBoundingClientRect(),x=(e.clientX-r.left)/r.width-.5,y=(e.clientY-r.top)/r.height-.5;
+    el.style.transform='perspective(900px) rotateY('+(x*max)+'deg) rotateX('+(-y*max)+'deg) translateY(-5px)';};
+  el.addEventListener('pointermove',move);
+  el.addEventListener('pointerleave',()=>el.style.transform='');
+}
+if(matchMedia('(hover:hover)').matches){
+  document.querySelectorAll('.card,.ai-item,.step,.stat').forEach(el=>tilt(el,7));
+  const phone=document.querySelector('.phone');
+  if(phone){phone.style.animation='none';tilt(phone,13);}
+}
+
+// Magnetic buttons
+if(matchMedia('(hover:hover)').matches)document.querySelectorAll('.btn').forEach(b=>{
+  b.addEventListener('pointermove',e=>{const r=b.getBoundingClientRect();
+    b.style.transform='translate('+((e.clientX-r.left-r.width/2)*.18)+'px,'+((e.clientY-r.top-r.height/2)*.28)+'px)';});
+  b.addEventListener('pointerleave',()=>b.style.transform='');
+});
+
+// GSAP scroll choreography
+if(window.gsap&&window.ScrollTrigger){
+  gsap.registerPlugin(ScrollTrigger);
+  gsap.from('.hero h1',{y:70,opacity:0,duration:1.1,ease:'power4.out',delay:.15});
+  gsap.from('.hero .lead,.hero .cta,.hero .trust',{y:44,opacity:0,duration:.95,stagger:.14,ease:'power3.out',delay:.45});
+  gsap.from('.phone-wrap',{y:110,opacity:0,rotate:4,duration:1.25,ease:'power4.out',delay:.35});
+  gsap.to('.bw1',{xPercent:-22,ease:'none',scrollTrigger:{trigger:'.hero',start:'top top',end:'bottom top',scrub:1}});
+  gsap.to('.bw2',{xPercent:20,ease:'none',scrollTrigger:{trigger:'.hero',start:'top top',end:'bottom top',scrub:1}});
+  gsap.to('.orb1',{y:180,ease:'none',scrollTrigger:{trigger:'.hero',start:'top top',end:'bottom top',scrub:1.2}});
+  gsap.to('.orb2',{y:-140,ease:'none',scrollTrigger:{trigger:'.hero',start:'top top',end:'bottom top',scrub:1.2}});
+  gsap.utils.toArray('section h2').forEach(h2=>gsap.from(h2,{x:-56,opacity:0,duration:.9,ease:'power3.out',
+    scrollTrigger:{trigger:h2,start:'top 86%'}}));
+  gsap.from('#receipt',{y:-90,opacity:0,rotate:-2,duration:1.1,ease:'power3.out',
+    scrollTrigger:{trigger:'#receipt',start:'top 88%'}});
+  gsap.to('.founder .avatar',{rotate:6,y:-8,duration:1.6,yoyo:true,repeat:-1,ease:'sine.inOut'});
+  gsap.utils.toArray('.coin').forEach((c,i)=>gsap.to(c,{y:-26-i*8,rotate:16,duration:1.8+i*.35,yoyo:true,repeat:-1,ease:'sine.inOut'}));
+}
 </script>
 </body>
 </html>
