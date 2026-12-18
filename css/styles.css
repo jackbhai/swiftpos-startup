@@ -2680,3 +2680,27 @@ img, video, canvas, svg { max-width: 100%; }
   html { scroll-behavior: auto !important; }
   .mtrack { animation: none !important; }
 }
+
+/* === MERGE: screenshots + pricing (landing se) === */
+.merge-sub{max-width:720px;opacity:.85;margin:10px 0 26px}
+.merge-shots{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:18px}
+.merge-shot{margin:0;border-radius:18px;overflow:hidden;background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.09);transform-style:preserve-3d;will-change:transform;transition:box-shadow .35s}
+.merge-shot:hover{box-shadow:0 24px 60px rgba(79,70,229,.35)}
+.merge-shot img{width:100%;height:auto;display:block;aspect-ratio:8/5;object-fit:cover}
+.merge-shot figcaption{padding:14px 16px;display:grid;gap:4px}
+.merge-shot figcaption span{opacity:.78;font-size:.92rem}
+.merge-pricing{margin-top:44px}
+.merge-plans{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:16px;margin:22px 0}
+.merge-plan{position:relative;border-radius:18px;padding:24px 20px;background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.1);display:grid;gap:8px;align-content:start}
+.merge-plan-hot{border-color:#4f46e5;background:linear-gradient(160deg,rgba(79,70,229,.22),rgba(16,185,129,.10));transform:translateY(-6px)}
+.merge-plan-tag{position:absolute;top:-12px;left:16px;background:#4f46e5;color:#fff;font-size:.72rem;font-weight:700;padding:4px 10px;border-radius:999px}
+.merge-price{font-family:var(--font-display,sans-serif);font-size:2rem;font-weight:800}
+.merge-price small{font-size:.85rem;opacity:.7;font-weight:600}
+.merge-cta{display:inline-block;margin-top:8px;padding:12px 18px;border-radius:12px;background:#4f46e5;color:#fff;font-weight:700;text-align:center;text-decoration:none;min-height:48px}
+.merge-cta:hover{background:#4338ca}
+.merge-steps{list-style:none;padding:0;margin:26px 0;display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:14px}
+.merge-steps li{border-radius:14px;padding:16px;background:rgba(255,255,255,.035);border:1px solid rgba(255,255,255,.08);display:grid;gap:4px}
+.merge-steps span{opacity:.78;font-size:.92rem}
+.merge-trust{max-width:760px;opacity:.88;border-left:3px solid #10b981;padding-left:14px}
+@media(max-width:480px){.merge-plan-hot{transform:none}.merge-shots{grid-template-columns:1fr}}
+@media (prefers-reduced-motion: reduce){.merge-shot,.merge-plan{transition:none!important;transform:none!important}}

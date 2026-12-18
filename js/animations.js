@@ -419,3 +419,16 @@
     boot();
   }
 })(window);
+
+/* MERGE motion: reveal + tilt for screenshots/plans */
+(function(){var rm=matchMedia('(prefers-reduced-motion: reduce)').matches;
+var els=document.querySelectorAll('.merge-shot,.merge-plan,.merge-steps li');
+if(rm||!('IntersectionObserver' in window)){return;}
+els.forEach(function(e,i){e.style.opacity='0';e.style.transform='translateY(36px) scale(.97)';e.style.transition='opacity .7s cubic-bezier(.2,.7,.2,1) '+(i%4*70)+'ms,transform .7s cubic-bezier(.2,.7,.2,1) '+(i%4*70)+'ms';});
+var io=new IntersectionObserver(function(en){en.forEach(function(x){if(x.isIntersecting){x.target.style.opacity='1';x.target.style.transform='';io.unobserve(x.target);}});},{threshold:.12});
+els.forEach(function(e){io.observe(e);});
+if(matchMedia('(hover:hover)').matches){document.querySelectorAll('[data-tilt]').forEach(function(c){
+c.addEventListener('mousemove',function(ev){var r=c.getBoundingClientRect(),x=(ev.clientX-r.left)/r.width-.5,y=(ev.clientY-r.top)/r.height-.5;
+c.style.transform='perspective(900px) rotateY('+(x*10)+'deg) rotateX('+(-y*10)+'deg) translateY(-4px)';});
+c.addEventListener('mouseleave',function(){c.style.transform='';});});}
+})();
