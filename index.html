@@ -91,7 +91,7 @@
             <span class="sfx-label">SFX</span>
           </button>
 
-          <a class="nav-cta nav-buy" href="#pricing" data-cursor="BUY">
+          <a class="nav-cta nav-buy" href="#pricing" data-buy-chooser data-cursor="BUY">
             Buy Now
             <svg class="svg-ic" viewBox="0 0 24 24"><path d="M7 17L17 7M7 7h10v10"/></svg>
           </a>
@@ -118,7 +118,7 @@
     </div>
     <div style="display:grid;gap:10px">
       <button type="button" class="btn btn-secondary" style="width:100%" data-open-pitch>View Startup Pitch Sheet</button>
-      <a class="btn btn-primary" style="width:100%" href="#pricing">
+      <a class="btn btn-primary" style="width:100%" href="#pricing" data-buy-chooser>
         Buy SwiftPOS — Plans Dekho
       </a>
     </div>
@@ -140,11 +140,11 @@
         <div class="hero-grid">
           <div>
             <span class="badge badge-indigo" data-i18n="heroBadge" style="margin-bottom:14px">Voice-First · Offline-First Indian POS</span>
-            <h1 class="hero-title">
+            <h1 class="hero-title" data-cfg="hero-title">
               Speak the items.<br>
               <span class="grad">The bill is ready.</span>
             </h1>
-            <p class="hero-lead" data-i18n="heroLead">
+            <p class="hero-lead" data-i18n="heroLead" data-cfg="hero-subtitle">
               Built for India's kirana stores, pharmacies, cafes, and counters. Bill in <b>Hindi or Hinglish voice</b>, track khata &amp; GST, print 80mm receipts, and run at <b>0 Mbps internet</b>.
             </p>
 
@@ -165,7 +165,7 @@
 
             <div class="cta-row">
               <a class="btn btn-primary" href="#demo" data-cursor="DEMO">
-                Free Demo Dekho
+                <span data-cfg="hero-cta">Free Demo Dekho</span>
                 <svg class="svg-ic" viewBox="0 0 24 24"><path d="M7 17L17 7M7 7h10v10"/></svg>
               </a>
               <a class="btn btn-secondary" href="#second-screen" data-cursor="MIRROR">
@@ -537,20 +537,20 @@
          ==================================================================== -->
     <section id="demo" style="padding-top:20px"><div class="wrap">
 <span class="eyebrow">Free Demo · Sirf Jhalak</span>
-<h2 class="section-title">2 minute ka demo — pura POS licence ke baad</h2>
+<h2 class="section-title" data-cfg="demo-title">2 minute ka demo — pura POS licence ke baad</h2>
 <p class="merge-sub">Ye chhota guided demo hai taaki aap dekh sako bill kaise banta hai. Asal billing, khata aur reports licence key ke baad hi khulte hain.</p>
 <div class="demo-steps">
 <figure class="demo-card"><img src="./assets/images/shots/billing.webp" alt="Demo billing screen" width="720" height="450" loading="lazy" decoding="async"><figcaption><b>1. Item bolo ya tap karo</b><span>Hindi voice se bill me item judta hai.</span></figcaption></figure>
 <figure class="demo-card"><img src="./assets/images/shots/dashboard.webp" alt="Demo dashboard screen" width="720" height="450" loading="lazy" decoding="async"><figcaption><b>2. Din ki kamai dekho</b><span>Dashboard par bikri ek nazar me.</span></figcaption></figure>
 <figure class="demo-card"><img src="./assets/images/shots/khata.webp" alt="Demo khata screen" width="720" height="450" loading="lazy" decoding="async"><figcaption><b>3. Khata sambhalo</b><span>Udhaar saaf likha, behes khatm.</span></figcaption></figure>
 </div>
-<div class="cta-row" style="margin-top:18px"><a class="btn btn-primary" href="#pricing">Buy Now — Plans Dekho</a><a class="btn btn-secondary" href="mailto:hello@swiftpos.cv?subject=SwiftPOS%20demo%20chahiye">Demo ke liye mail karo</a></div>
+<div class="cta-row" style="margin-top:18px"><a class="btn btn-primary" href="#pricing" data-buy-chooser>Buy Now — Plans Dekho</a><a class="btn btn-secondary" href="#demo" data-cfg-whatsapp>WhatsApp par baat karo</a></div>
 </div></section>
     <section id="app-screens" style="padding-top:20px"><div class="wrap">
 <span class="eyebrow">Asal App · Koi Mockup Nahi</span>
 <h2 class="section-title">Khud dekho — app andar se kaisa hai</h2>
 <p class="merge-sub">Ye wahi screens hain jo roz counter par chalti hain. Ek app, gyarah (11) complete dukaan systems — kirana se garage tak, app khud ko dukaan ke hisaab se badal leta hai.</p>
-<div class="merge-shots"><figure class="merge-shot" data-tilt><img src="./assets/images/shots/dashboard.webp" alt="SwiftPOS dashboard screen" width="720" height="450" loading="lazy" decoding="async"><figcaption><b>Dashboard — din ki kamai ek nazar me</b><span>Aaj kitna bika, kitna munafa, kis ka khata baaki — register ginne ki zaroorat nahi.</span></figcaption></figure><figure class="merge-shot" data-tilt><img src="./assets/images/shots/billing.webp" alt="SwiftPOS billing screen" width="720" height="450" loading="lazy" decoding="async"><figcaption><b>Billing — bill seconds me</b><span>Scan, taul, voice ya tap — GST ke saath bill taiyaar, UPI QR bill par hi.</span></figcaption></figure><figure class="merge-shot" data-tilt><img src="./assets/images/shots/khata.webp" alt="SwiftPOS khata screen" width="720" height="450" loading="lazy" decoding="async"><figcaption><b>Khata — udhaar bina behes</b><span>Kaun kitne din se baaki hai saaf likha. Ek tap me WhatsApp reminder.</span></figcaption></figure><figure class="merge-shot" data-tilt><img src="./assets/images/shots/inventory.webp" alt="SwiftPOS inventory screen" width="720" height="450" loading="lazy" decoding="async"><figcaption><b>Stock — kya khatm hone wala hai</b><span>Low-stock chetaavni pehle se, taaki graahak khaali haath na jaye.</span></figcaption></figure><figure class="merge-shot" data-tilt><img src="./assets/images/shots/customers.webp" alt="SwiftPOS customers screen" width="720" height="450" loading="lazy" decoding="async"><figcaption><b>Customers — har graahak ek jagah</b><span>Khata, loyalty aur purane bill — sab ek record me.</span></figcaption></figure><figure class="merge-shot" data-tilt><img src="./assets/images/shots/orders.webp" alt="SwiftPOS orders screen" width="720" height="450" loading="lazy" decoding="async"><figcaption><b>Orders — har bill surakshit</b><span>Purana bill kabhi bhi dhundo, dobara print ya WhatsApp karo.</span></figcaption></figure><figure class="merge-shot" data-tilt><img src="./assets/images/shots/reports.webp" alt="SwiftPOS reports screen" width="720" height="450" loading="lazy" decoding="async"><figcaption><b>Reports — munafa saaf shabdon me</b><span>Din, mahina, item-wise hisaab — GST report taiyaar.</span></figcaption></figure></div></div></section>
+<div class="merge-shots"><figure class="merge-shot" data-tilt><img src="./assets/images/shots/dashboard.webp" alt="SwiftPOS dashboard screen" width="720" height="450" loading="lazy" decoding="async"><figcaption><b>Dashboard — din ki kamai ek nazar me</b><span>Aaj kitna bika, kitna munafa, kis ka khata baaki — register ginne ki zaroorat nahi.</span></figcaption></figure><figure class="merge-shot" data-tilt><img src="./assets/images/shots/billing.webp" alt="SwiftPOS billing screen" width="720" height="450" loading="lazy" decoding="async"><figcaption><b>Billing — bill seconds me</b><span>Scan, taul, voice ya tap — GST ke saath bill taiyaar, UPI QR bill par hi.</span></figcaption></figure><figure class="merge-shot" data-tilt><img src="./assets/images/shots/khata.webp" alt="SwiftPOS khata screen" width="720" height="450" loading="lazy" decoding="async"><figcaption><b>Khata — udhaar bina behes</b><span>Kaun kitne din se baaki hai saaf likha. Ek tap me WhatsApp reminder.</span></figcaption></figure><figure class="merge-shot" data-tilt><img src="./assets/images/shots/inventory.webp" alt="SwiftPOS inventory screen" width="720" height="450" loading="lazy" decoding="async"><figcaption><b>Stock — kya khatm hone wala hai</b><span>Low-stock chetaavni pehle se, taaki graahak khaali haath na jaye.</span></figcaption></figure><figure class="merge-shot" data-tilt><img src="./assets/images/shots/customers.webp" alt="SwiftPOS customers screen" width="720" height="450" loading="lazy" decoding="async"><figcaption><b>Customers — har graahak ek jagah</b><span>Khata, loyalty aur purane bill — sab ek record me.</span></figcaption></figure><figure class="merge-shot" data-tilt><img src="./assets/images/shots/orders.webp" alt="SwiftPOS orders screen" width="720" height="450" loading="lazy" decoding="async"><figcaption><b>Orders — har bill surakshit</b><span>Purana bill kabhi bhi dhundo, dobara print ya WhatsApp karo.</span></figcaption></figure><figure class="merge-shot" data-tilt><img src="./assets/images/shots/reports.webp" alt="SwiftPOS reports screen" width="720" height="450" loading="lazy" decoding="async"><figcaption><b>Reports — munafa saaf shabdon me</b><span>Din, mahina, item-wise hisaab — GST report taiyaar.</span></figcaption></figure></div><div data-cfg="features"></div></div></section>
     <section id="explorer" style="padding-top:20px">
       <div class="wrap">
         <span class="eyebrow">Verified From Live Source (FEATURES.md)</span>
@@ -863,7 +863,8 @@
       </div>
     <div class="merge-pricing"><span class="eyebrow">Plans — Saaf Keemat</span>
 <h2 class="section-title">Koi chhupa kharcha nahi</h2>
-<div class="merge-plans"><div class="merge-plan"><h3>Free Demo</h3><div class="merge-price">₹0<small>sirf demo</small></div><p>Chhota guided demo — asal POS licence ke baad hi khulta hai</p><a class="merge-cta" href="#demo">Free demo dekho</a></div><div class="merge-plan merge-plan-hot"><span class="merge-plan-tag">Sabse Zyada Chuna Gaya</span><h3>Pro — Monthly</h3><div class="merge-price">₹499<small>/mahina</small></div><p>3 devices · cloud sync + AI assistant</p><a class="merge-cta" data-buy-plan="pro_month" href="mailto:hello@swiftpos.cv?subject=Pro%20—%20Monthly%20plan%20chahiye">Pro lo</a></div><div class="merge-plan"><h3>Pro — Yearly</h3><div class="merge-price">₹3,999<small>/saal</small></div><p>3 devices · 2 mahine se zyada bachat</p><a class="merge-cta" data-buy-plan="pro_year" href="mailto:hello@swiftpos.cv?subject=Pro%20—%20Yearly%20plan%20chahiye">Saal wala lo</a></div><div class="merge-plan"><h3>Lifetime</h3><div class="merge-price">₹14,999<small>ek baar</small></div><p>3 devices · kabhi renewal nahi</p><a class="merge-cta" data-buy-plan="lifetime" href="mailto:hello@swiftpos.cv?subject=Lifetime%20plan%20chahiye">Lifetime lo</a></div></div>
+<div class="merge-plans"><div class="merge-plan"><h3>Free Demo</h3><div class="merge-price">₹0<small>sirf demo</small></div><p>Chhota guided demo — asal POS licence ke baad hi khulta hai</p><a class="merge-cta" href="#demo">Free demo dekho</a></div><div class="merge-plan merge-plan-hot"><span class="merge-plan-tag">Sabse Zyada Chuna Gaya</span><h3>Pro — Monthly</h3><div class="merge-price">₹499<small>/mahina</small></div><p>3 devices · cloud sync + AI assistant</p><a class="merge-cta" data-buy-plan="pro_month" href="#pricing">Pro lo</a></div><div class="merge-plan"><h3>Pro — Yearly</h3><div class="merge-price">₹3,999<small>/saal</small></div><p>3 devices · 2 mahine se zyada bachat</p><a class="merge-cta" data-buy-plan="pro_year" href="#pricing">Saal wala lo</a></div><div class="merge-plan"><h3>Lifetime</h3><div class="merge-price">₹14,999<small>ek baar</small></div><p>3 devices · kabhi renewal nahi</p><a class="merge-cta" data-buy-plan="lifetime" href="#pricing">Lifetime lo</a></div></div>
+<p class="merge-trust" data-cfg="pricing-note"></p>
 <ol class="merge-steps"><li><b>1. Dukaan ki kism chuno</b><span>11 systems me se apna</span></li><li><b>2. Demo dekho, plan chuno</b><span>Free demo ke baad paid plan</span></li><li><b>3. Licence key milegi</b><span>Email par turant</span></li><li><b>4. Key dalo, dukaan shuru</b><span>Minutes me pehla bill</span></li></ol>
 <p class="merge-trust">Bharose ki baat, saaf shabdon me: aapka bikri, stock aur khata data aapke phone me rehta hai — hamare server par sirf licence record (dukaan ka naam, plan, device) rehta hai. Bas.</p></div>
       </section>
@@ -962,7 +963,7 @@
             </button>
             <div class="faq-a">Default me saara data aapke khud ke phone me rehta hai. Cloud sync connect karne par bhi credentials device par hi store hote hain — beech me koi vendor proxy nahi hota.</div>
           </div>
-        <div class="faq-item"><button type="button" class="faq-q"><span>Plan lene par licence key kaise milegi?</span><svg class="svg-ic" viewBox="0 0 24 24"><polyline points="6 9 12 15 18 9"/></svg></button><div class="faq-a">Buy button se plan lo ya hello@swiftpos.cv par mail karo — licence key email par milti hai, app me dalte hi dukaan shuru. Free sirf chhota demo hai, asal POS licence se khulta hai.</div></div>
+        <div class="faq-item"><button type="button" class="faq-q"><span>Plan lene par licence key kaise milegi?</span><svg class="svg-ic" viewBox="0 0 24 24"><polyline points="6 9 12 15 18 9"/></svg></button><div class="faq-a">Buy button se plan lo — payment ke turant baad licence key yahin milti hai aur bill email par jata hai, app me key dalte hi dukaan shuru. Free sirf chhota demo hai, asal POS licence se khulta hai.</div></div>
 <div class="faq-item"><button type="button" class="faq-q"><span>GST ka hisaab aur report banegi kya?</span><svg class="svg-ic" viewBox="0 0 24 24"><polyline points="6 9 12 15 18 9"/></svg></button><div class="faq-a">Haan — har bill par GST slab ke hisaab se CGST/SGST khud judta hai, aur mahine ki GST report ek tap me taiyaar milti hai.</div></div>
         </div>
       </div>
@@ -1114,6 +1115,7 @@
   <script src="./js/simulators.js"></script>
   <script src="./js/ultra.js"></script>
   <script src="./js/animations.js"></script>
+  <script src="./js/site-config.js"></script>
   <script src="./js/buy.js"></script>
 </body>
 </html>
