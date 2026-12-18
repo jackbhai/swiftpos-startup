@@ -1,540 +1,1089 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en" data-theme="hybrid">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>SwiftPOS — AI-powered billing for Indian retail</title>
-<meta name="description" content="SwiftPOS is an offline-first, AI-powered point-of-sale platform for Indian small retailers. Hindi voice billing, GST, khata, QR ordering and WhatsApp bills.">
-<meta property="og:title" content="SwiftPOS — Voice billing for Indian retail">
-<meta property="og:description" content="Speak the items. The bill is ready. Offline-first AI POS for India's small shops.">
-<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%23000'/%3E%3Cpath d='M38 8 16 38h14l-4 18 24-32H35z' fill='%23f5b301'/%3E%3C/svg%3E">
-<script defer src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js"></script>
-<script defer src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/ScrollTrigger.min.js"></script>
-<style>
-:root{--bg:#050505;--ink:#f4f1ea;--muted:#8f8c84;--line:#26241f;--gold:#f5b301;--orange:#ff6a00;--teal:#2dd4bf}
-*{margin:0;padding:0;box-sizing:border-box}
-html{scroll-behavior:smooth}
-body{background:var(--bg);color:var(--ink);font-family:Inter,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;overflow-x:hidden;line-height:1.5}
-::selection{background:var(--gold);color:#000}
-a{color:inherit;text-decoration:none}
-.wrap{max-width:1280px;margin:0 auto;padding:0 28px;position:relative;z-index:2}
-#progress{position:fixed;top:0;left:0;height:3px;width:0;background:linear-gradient(90deg,var(--gold),var(--orange));z-index:300}
-#loader{position:fixed;inset:0;background:#000;z-index:400;display:flex;flex-direction:column;justify-content:space-between;padding:34px;transition:transform .9s cubic-bezier(.76,0,.24,1)}
-#loader.done{transform:translateY(-101%)}
-#loader{animation:loaderKill .8s ease 5s forwards}
-@keyframes loaderKill{to{transform:translateY(-101%);visibility:hidden}}
-.mega .inner{animation:megaFallback .9s cubic-bezier(.2,.8,.25,1) 4.2s forwards}
-@keyframes megaFallback{to{transform:translateY(0)}}
-#loader .pct{font-size:clamp(5rem,18vw,13rem);font-weight:900;letter-spacing:-.05em;line-height:.9}
-#loader .pct em{font-style:normal;color:var(--gold)}
-#loader .lrow{display:flex;justify-content:space-between;color:var(--muted);text-transform:uppercase;letter-spacing:.22em;font-size:.75rem;font-weight:800}
-header{position:fixed;top:0;left:0;right:0;z-index:100;mix-blend-mode:difference;color:#fff}
-.nav{display:flex;justify-content:space-between;align-items:center;height:72px}
-.logo{font-weight:900;font-size:1.25rem;letter-spacing:-.03em}
-.logo sup{color:var(--gold);font-size:.65em}
-.nav .mid{color:#bbb;font-size:.85rem;font-weight:700;letter-spacing:.08em;text-transform:uppercase}
-.nav nav{display:flex;gap:26px;font-weight:700;font-size:.92rem}
-.nav nav a{position:relative}.nav nav a::after{content:"";position:absolute;left:0;bottom:-4px;height:2px;width:0;background:var(--gold);transition:width .3s}
-.nav nav a:hover::after{width:100%}
-.hero{min-height:100svh;position:relative;padding:132px 0 40px;overflow:hidden;display:flex;flex-direction:column;justify-content:flex-end}
-.hero-glow{position:absolute;width:70vw;height:70vw;max-width:900px;max-height:900px;border-radius:50%;background:radial-gradient(circle,rgba(245,179,1,.20),rgba(255,106,0,.07) 45%,transparent 68%);top:-28%;right:-18%;filter:blur(30px);animation:glowMove 9s ease-in-out infinite alternate}
-@keyframes glowMove{to{transform:translate(-9%,12%) scale(1.18)}}
-.avail{display:flex;justify-content:space-between;gap:20px;flex-wrap:wrap;text-transform:uppercase;letter-spacing:.18em;font-size:.74rem;font-weight:800;color:var(--muted);margin-bottom:26px}
-.avail b{color:var(--ink)}
-.avail .dot{display:inline-block;width:9px;height:9px;border-radius:50%;background:#22c55e;margin-right:8px;box-shadow:0 0 0 0 rgba(34,197,94,.7);animation:pulse 1.8s infinite}
-@keyframes pulse{70%{box-shadow:0 0 0 10px rgba(34,197,94,0)}100%{box-shadow:0 0 0 0 rgba(34,197,94,0)}}
-.mega{font-weight:900;text-transform:uppercase;line-height:.86;letter-spacing:-.045em;font-size:clamp(4.2rem,15.5vw,13.5rem);position:relative;z-index:2}
-.mega .row{display:block;overflow:hidden}
-.mega .inner{display:block;transform:translateY(110%)}
-.mega .outline{color:transparent;-webkit-text-stroke:2.5px var(--ink)}
-.mega .gold{color:var(--gold)}
-.mega .amp{font-size:.42em;vertical-align:.55em;color:var(--orange);-webkit-text-stroke:0}
-.hero-bottom{display:grid;grid-template-columns:1.1fr .9fr;gap:44px;align-items:end;margin-top:38px;position:relative;z-index:3}
-.hero-copy{font-size:clamp(1.05rem,2vw,1.3rem);color:#cfcbc2;max-width:560px}
-.hero-copy b{color:#fff}
-.cta{display:flex;gap:14px;flex-wrap:wrap;margin-top:26px}
-.btn{display:inline-flex;align-items:center;gap:9px;padding:15px 28px;border-radius:999px;font-weight:900;font-size:.95rem;transition:transform .2s,background .2s,color .2s;cursor:pointer}
-.btn-gold{background:var(--gold);color:#160e00}.btn-gold:hover{background:#fff;transform:translateY(-3px)}
-.btn-line{border:1px solid #45423a;color:var(--ink)}.btn-line:hover{border-color:var(--gold);color:var(--gold);transform:translateY(-3px)}
-.scroll-hint{display:flex;align-items:center;gap:12px;color:var(--muted);text-transform:uppercase;letter-spacing:.2em;font-size:.72rem;font-weight:800;margin-top:34px}
-.scroll-hint i{width:52px;height:1px;background:var(--gold);display:block;animation:hintLine 1.8s ease-in-out infinite;transform-origin:left}
-@keyframes hintLine{0%,100%{transform:scaleX(.35)}50%{transform:scaleX(1)}}
-/* phone */
-.phone-zone{position:relative;display:flex;justify-content:center}
-.phone{width:min(330px,86vw);background:linear-gradient(180deg,#141310,#0a0a09);border:1px solid #35322a;border-radius:42px;padding:16px;box-shadow:0 50px 110px rgba(0,0,0,.8),0 0 80px rgba(245,179,1,.13);position:relative;z-index:2}
-.notch{width:104px;height:21px;background:#000;border-radius:0 0 13px 13px;margin:-16px auto 14px}
-.pos-head{display:flex;justify-content:space-between;align-items:center;margin-bottom:13px}
-.pos-head small{display:block;color:var(--muted);font-size:.72rem;font-weight:700}
-.live{font-size:.66rem;font-weight:900;color:#04241e;background:var(--teal);padding:4px 10px;border-radius:999px}
-.voice-box{background:rgba(245,179,1,.08);border:1px solid rgba(245,179,1,.4);border-radius:16px;padding:13px;margin-bottom:11px}
-.voice-row{display:flex;align-items:center;gap:11px}
-.mic{flex:0 0 auto;width:42px;height:42px;border-radius:50%;background:linear-gradient(135deg,var(--gold),var(--orange));display:flex;align-items:center;justify-content:center;animation:pulse 1.8s infinite}
-.mic svg{width:19px;height:19px;stroke:#160e00}
-.wave{display:flex;align-items:center;gap:3px;height:26px;flex:1}
-.wave i{flex:1;background:linear-gradient(180deg,var(--gold),var(--orange));border-radius:3px;animation:wave 1s ease-in-out infinite}
-@keyframes wave{0%,100%{height:20%}50%{height:100%}}
-.spoken{margin-top:10px;font-weight:800;min-height:1.5em;font-size:.92rem}
-.caret{display:inline-block;width:2px;height:1em;background:var(--gold);vertical-align:-2px;animation:blink .8s steps(1) infinite}
-@keyframes blink{50%{opacity:0}}
-.cart{display:flex;flex-direction:column;gap:8px;min-height:188px}
-.item{display:flex;justify-content:space-between;background:rgba(255,255,255,.05);border:1px solid #2c2a24;border-radius:13px;padding:10px 13px;font-size:.88rem;opacity:0;transform:translateY(16px) scale(.96);transition:all .45s cubic-bezier(.2,.9,.25,1.25)}
-.item.show{opacity:1;transform:none}
-.item small{display:block;color:var(--muted);font-size:.72rem}.item b{color:var(--gold)}
-.total{display:flex;justify-content:space-between;border-top:1px dashed #3a382f;margin-top:12px;padding-top:12px;font-weight:900}
-.total .amt{font-size:1.35rem;color:var(--teal)}
-.pay{margin-top:11px;text-align:center;background:linear-gradient(135deg,var(--teal),#0ea5e9);color:#03222b;font-weight:900;border-radius:14px;padding:13px;transition:all .3s}
-.pay.done{background:linear-gradient(135deg,#22c55e,#16a34a);color:#04150a}
-.confetti{position:absolute;width:9px;height:14px;border-radius:2px;pointer-events:none;z-index:6}
-.float-tag{position:absolute;z-index:3;background:#111009;border:1px solid #3a3524;border-radius:14px;padding:11px 15px;font-size:.8rem;font-weight:800;box-shadow:0 20px 44px rgba(0,0,0,.65)}
-.float-tag small{display:block;color:var(--muted);font-weight:600}
-.ft1{top:4%;left:-3%}.ft2{bottom:14%;right:-4%}
-.ft1 b{color:var(--teal)}.ft2 b{color:var(--gold)}
-.marquee{border-top:1px solid var(--line);border-bottom:1px solid var(--line);overflow:hidden;padding:18px 0;background:#080807;position:relative;z-index:2}
-.mtrack{display:flex;width:max-content;animation:scroll 24s linear infinite}
-.marquee:hover .mtrack{animation-play-state:paused}
-.mtrack span{display:flex;align-items:center;gap:28px;padding-right:28px;font-weight:900;text-transform:uppercase;letter-spacing:.05em;white-space:nowrap;font-size:1rem}
-.mtrack span::after{content:"✦";color:var(--gold)}
-@keyframes scroll{to{transform:translateX(-50%)}}
-section{padding:110px 0;position:relative}
-.label{color:var(--muted);text-transform:uppercase;letter-spacing:.24em;font-size:.76rem;font-weight:900;margin-bottom:34px}
-.label::before{content:"✦ ";color:var(--gold)}
-.statement{font-size:clamp(2rem,5.6vw,4.4rem);font-weight:900;line-height:1.08;letter-spacing:-.03em;text-transform:uppercase;max-width:1080px}
-.statement .w{opacity:.13;transition:opacity .3s}
-.statement .hl{color:var(--gold)}
-.big-title{font-size:clamp(3rem,9vw,7.5rem);font-weight:900;text-transform:uppercase;line-height:.92;letter-spacing:-.04em}
-.big-title .outline{color:transparent;-webkit-text-stroke:2px var(--ink)}
-.lead{color:#c9c5ba;font-size:1.12rem;max-width:680px;margin-top:26px}
-.rows-list{margin-top:56px;border-top:1px solid var(--line)}
-.srow{display:grid;grid-template-columns:90px 1fr auto;gap:24px;align-items:center;padding:30px 8px;border-bottom:1px solid var(--line);position:relative;overflow:hidden;cursor:default;transition:padding .35s}
-.srow::before{content:"";position:absolute;inset:0;background:linear-gradient(90deg,rgba(245,179,1,.16),transparent 65%);transform:scaleX(0);transform-origin:left;transition:transform .45s cubic-bezier(.76,0,.24,1)}
-.srow:hover::before{transform:scaleX(1)}
-.srow:hover{padding-left:24px}
-.srow .no{color:var(--muted);font-weight:900}
-.srow h3{font-size:clamp(1.5rem,3.6vw,2.5rem);font-weight:900;letter-spacing:-.025em;position:relative;z-index:1}
-.srow p{color:var(--muted);max-width:560px;position:relative;z-index:1}
-.srow .arrow{font-size:1.8rem;color:var(--gold);transition:transform .35s;position:relative;z-index:1}
-.srow:hover .arrow{transform:translate(6px,-6px) rotate(0deg)}
-/* projects */
-.project{display:grid;grid-template-columns:1fr 1fr;gap:54px;align-items:center;padding:64px 0;border-top:1px solid var(--line)}
-.project:nth-child(even) .p-visual{order:-1}
-.p-meta{display:flex;gap:16px;color:var(--muted);font-weight:900;text-transform:uppercase;letter-spacing:.16em;font-size:.76rem;margin-bottom:18px}
-.p-meta .st{color:var(--gold)}
-.project h3{font-size:clamp(2.4rem,5.5vw,4.2rem);font-weight:900;line-height:.98;letter-spacing:-.035em;text-transform:uppercase}
-.project p{color:#c9c5ba;font-size:1.06rem;margin:20px 0;max-width:520px}
-.p-tags{display:flex;flex-wrap:wrap;gap:9px}
-.p-tags span{border:1px solid #35322a;border-radius:999px;padding:7px 14px;font-size:.82rem;font-weight:700;color:var(--muted)}
-.p-visual{border-radius:26px;overflow:hidden;position:relative;min-height:380px;border:1px solid #2c2a24;display:flex;align-items:center;justify-content:center;padding:36px}
-.pv1{background:radial-gradient(600px 400px at 30% 20%,rgba(245,179,1,.34),transparent 60%),linear-gradient(150deg,#191407,#0a0a09)}
-.pv2{background:radial-gradient(600px 400px at 75% 25%,rgba(45,212,191,.30),transparent 60%),linear-gradient(150deg,#04140f,#0a0a09)}
-.pv3{background:radial-gradient(600px 400px at 30% 80%,rgba(56,189,248,.30),transparent 60%),linear-gradient(150deg,#04101c,#0a0a09)}
-.pv4{background:radial-gradient(600px 400px at 70% 75%,rgba(255,77,109,.28),transparent 60%),linear-gradient(150deg,#1a060d,#0a0a09)}
-.p-visual .huge{font-size:clamp(3.4rem,7vw,5.6rem);font-weight:900;line-height:.92;letter-spacing:-.04em;text-transform:uppercase;text-align:center;position:relative;z-index:2}
-.p-visual .huge small{display:block;font-size:.24em;letter-spacing:.3em;color:var(--gold);margin-top:16px}
-.orbit{position:absolute;width:340px;height:340px;border:1px dashed rgba(255,255,255,.22);border-radius:50%;animation:spin 22s linear infinite}
-.orbit::after{content:"";position:absolute;top:-7px;left:50%;width:14px;height:14px;border-radius:50%;background:var(--gold);box-shadow:0 0 22px var(--gold)}
-@keyframes spin{to{transform:rotate(360deg)}}
-.bars{display:flex;align-items:flex-end;gap:9px;height:170px;position:relative;z-index:2}
-.bars i{width:34px;border-radius:8px 8px 3px 3px;background:linear-gradient(180deg,var(--gold),var(--orange));transform-origin:bottom}
-.bars i:nth-child(even){background:linear-gradient(180deg,var(--teal),#0ea5e9)}
-.qr{width:190px;height:190px;background:#f4f1ea;border-radius:18px;padding:18px;display:grid;grid-template-columns:repeat(7,1fr);gap:5px;position:relative;z-index:2;box-shadow:0 30px 70px rgba(0,0,0,.6)}
-.qr i{background:#111;border-radius:2px}.qr i.off{background:transparent}
-.chat{width:min(360px,100%);display:flex;flex-direction:column;gap:12px;position:relative;z-index:2}
-.bubble{max-width:86%;padding:14px 18px;border-radius:20px;font-weight:700;font-size:.95rem}
-.bubble.me{align-self:flex-end;background:var(--gold);color:#160e00;border-bottom-right-radius:6px}
-.bubble.ai{align-self:flex-start;background:#1b1a16;border:1px solid #35322a;border-bottom-left-radius:6px}
-.bubble.ai b{color:var(--teal)}
-/* workflow */
-.flow-wrap{overflow:hidden}
-.flow-track{display:flex;gap:18px;width:max-content;padding:10px 4px 26px}
-.fcard{width:min(400px,84vw);background:#0c0b09;border:1px solid #2c2a24;border-radius:24px;padding:30px;flex:0 0 auto;position:relative;overflow:hidden}
-.fcard::before{content:"";position:absolute;top:0;left:0;height:4px;width:100%;background:linear-gradient(90deg,var(--gold),var(--orange));transform:scaleX(0);transform-origin:left;transition:transform .6s}
-.fcard.active::before{transform:scaleX(1)}
-.fcard .fno{font-size:3.6rem;font-weight:900;color:transparent;-webkit-text-stroke:1.6px #4a463c;line-height:1}
-.fcard.active .fno{-webkit-text-stroke-color:var(--gold)}
-.fcard h3{font-size:1.6rem;font-weight:900;margin:16px 0 10px}
-.fcard p{color:var(--muted)}
-.fcard .get{margin-top:18px;border-top:1px dashed #35322a;padding-top:14px;font-size:.9rem}
-.fcard .get b{color:var(--gold);text-transform:uppercase;letter-spacing:.12em;font-size:.72rem;display:block;margin-bottom:5px}
-.flow-prog{height:3px;background:#26241f;border-radius:3px;overflow:hidden;margin-top:8px}
-.flow-prog i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--gold),var(--orange))}
-/* stats */
-.stats{display:grid;grid-template-columns:repeat(4,1fr);border-top:1px solid var(--line);border-left:1px solid var(--line)}
-.stat{border-right:1px solid var(--line);border-bottom:1px solid var(--line);padding:38px 28px}
-.stat b{display:block;font-size:clamp(2.6rem,6vw,4.6rem);font-weight:900;letter-spacing:-.04em;line-height:1}
-.stat b em{font-style:normal;color:var(--gold)}
-.stat small{color:var(--muted);font-weight:700}
-/* founder table */
-.ftable{border-top:1px solid var(--line);margin-top:48px}
-.frow{display:grid;grid-template-columns:240px 1fr;gap:24px;padding:24px 8px;border-bottom:1px solid var(--line);align-items:baseline;transition:background .3s,padding .3s}
-.frow:hover{background:rgba(245,179,1,.05);padding-left:20px}
-.frow .k{color:var(--muted);text-transform:uppercase;letter-spacing:.2em;font-size:.74rem;font-weight:900}
-.frow .v{font-size:clamp(1.2rem,2.6vw,1.8rem);font-weight:800;letter-spacing:-.02em}
-.frow .v small{display:block;color:var(--muted);font-size:.95rem;font-weight:600;margin-top:4px}
-.links{display:flex;gap:12px;flex-wrap:wrap;margin-top:30px}
-.links a{border:1px solid #35322a;border-radius:999px;padding:11px 20px;font-weight:800;transition:all .25s}
-.links a:hover{background:var(--gold);color:#000;border-color:var(--gold);transform:translateY(-3px)}
-/* footer */
-footer{padding:110px 0 44px;border-top:1px solid var(--line);position:relative;overflow:hidden}
-footer .glow{position:absolute;width:60vw;height:60vw;border-radius:50%;background:radial-gradient(circle,rgba(245,179,1,.17),transparent 65%);bottom:-42%;left:50%;transform:translateX(-50%);filter:blur(26px)}
-.foot-meta{display:flex;justify-content:space-between;gap:18px;flex-wrap:wrap;color:var(--muted);font-weight:800;text-transform:uppercase;letter-spacing:.14em;font-size:.76rem;margin-bottom:34px;position:relative;z-index:2}
-.foot-meta b{color:var(--gold)}
-.talk{font-size:clamp(4rem,14vw,12rem);font-weight:900;text-transform:uppercase;line-height:.88;letter-spacing:-.045em;position:relative;z-index:2}
-.talk a{display:block;transition:color .3s,letter-spacing .45s}
-.talk a:hover{color:var(--gold);letter-spacing:-.02em}
-.talk .outline{color:transparent;-webkit-text-stroke:2.5px var(--ink)}
-.talk a.outline:hover{color:var(--gold);-webkit-text-stroke-color:var(--gold)}
-.foot-bottom{display:flex;justify-content:space-between;gap:18px;flex-wrap:wrap;color:var(--muted);font-size:.9rem;margin-top:56px;position:relative;z-index:2}
-.reveal{opacity:0;transform:translateY(46px)}
-@media(max-width:920px){
- .hero-bottom{grid-template-columns:1fr}.project{grid-template-columns:1fr;gap:34px}.project:nth-child(even) .p-visual{order:0}
- .stats{grid-template-columns:1fr 1fr}.nav .mid{display:none}.frow{grid-template-columns:1fr;gap:6px}
- .srow{grid-template-columns:52px 1fr}.srow .arrow{display:none}
-}
-@media(max-width:540px){.nav nav a:not(:last-child){display:none}.ft1{left:0}.ft2{right:0}section{padding:78px 0}}
-@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}.mega .inner{transform:none}.reveal{opacity:1;transform:none}}
-</style>
-<script>
-setTimeout(function(){var l=document.getElementById('loader');if(l)l.classList.add('done');
-document.querySelectorAll('.mega .inner').forEach(function(e){e.style.transform='translateY(0)';});},3800);
-</script>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>SwiftPOS — Voice-First, Offline-First AI POS for Indian Retail</title>
+  <meta name="description" content="SwiftPOS is an offline-first, Hindi voice-powered POS suite across 11 Indian retail systems — 568+ capabilities, GST, khata, dual-screen QR, thermal printing and WhatsApp bills.">
+  <meta property="og:title" content="SwiftPOS — Voice Billing Reimagined for Indian Retail">
+  <link rel="canonical" href="https://swiftpos.cv/">
+  <meta property="og:url" content="https://swiftpos.cv/">
+  <meta property="og:image" content="https://swiftpos.cv/assets/images/hero-pos-aurora.jpg">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta property="og:description" content="Speak the items in Hindi or Hinglish. GST & Khata bill ready in seconds — even at 0 Mbps internet.">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%234f46e5'/%3E%3Cpath d='M38 10 16 37h14l-4 17 22-28H35z' fill='%23ffffff'/%3E%3C/svg%3E">
+  <link rel="stylesheet" href="./css/fonts.css">
+  <link rel="stylesheet" href="./css/styles.css">
 </head>
 <body>
-<div id="progress"></div>
-<div id="loader">
-  <div class="lrow"><span>SwiftPOS</span><span>Delhi, India</span></div>
-  <div class="pct"><span id="pct">0</span><em>%</em></div>
-  <div class="lrow"><span>Voice billing</span><span>Loading experience</span></div>
-</div>
+  <!-- 3D Acoustic Wave & Spatial Aurora WebGL Canvas -->
+  <canvas id="webgl-stage" aria-hidden="true"></canvas>
+  <div id="progress" aria-hidden="true"></div>
 
-<header><div class="wrap nav">
-  <a class="logo" href="#top">SwiftPOS<sup>®</sup></a>
-  <div class="mid">AI billing · India</div>
-  <nav><a href="#modules">Product</a><a href="#flow">How it works</a><a href="#founder">Founder</a><a href="https://jackbhai.github.io/swiftpos-pro/" target="_blank" rel="noopener">Live product ↗</a></nav>
-</div></header>
+  <!-- Desktop Scroll-Spy Chapter Dock -->
+  <nav class="chapter-dock" aria-label="Page chapters">
+    <a href="#top" class="active">Hero</a>
+    <a href="#capabilities">Bento</a>
+    <a href="#systems">11 OS</a>
+    <a href="#second-screen">2nd Screen</a>
+    <a href="#explorer">Modules</a>
+    <a href="#offline-lab">Offline</a>
+    <a href="#startup">Startup</a>
+  </nav>
 
-<main id="top">
-<div class="hero">
-  <div class="hero-glow"></div>
-  <div class="wrap">
-    <div class="avail">
-      <span><span class="dot"></span><b>Early-stage startup</b> · Bootstrapped</span>
-      <span>Founded <b>2026</b> · Delhi, India</span>
-      <span>Local time <b id="clock">--:--:-- IST</b></span>
-    </div>
-    <h1 class="mega" aria-label="Voice billing, reimagined">
-      <span class="row"><span class="inner">Voice</span></span>
-      <span class="row"><span class="inner"><span class="outline">Billing</span><span class="amp">✦</span></span></span>
-      <span class="row"><span class="inner"><span class="gold">Reimagined</span></span></span>
-    </h1>
-    <div class="hero-bottom">
-      <div>
-        <p class="hero-copy">I build <b>offline-first, AI-powered billing</b> for India's small shops — kirana stores and cafes that bill in Hindi, lose sales to slow queues, and cannot afford enterprise POS subscriptions. <b>Speak the items. The bill is ready.</b></p>
-        <div class="cta">
-          <a class="btn btn-gold" href="https://jackbhai.github.io/swiftpos-pro/" target="_blank" rel="noopener">Try the live product ↗</a>
-          <a class="btn btn-line" href="#modules">See the product ↓</a>
-        </div>
-        <div class="scroll-hint"><i></i> Scroll — one bill, four seconds</div>
-      </div>
-      <div class="phone-zone">
-        <div class="float-tag ft1"><b>Voice bill ready</b><small>4 items · 6 seconds</small></div>
-        <div class="float-tag ft2"><b>WhatsApp bill sent</b><small>Khata updated</small></div>
-        <div class="phone" id="phone">
-          <div class="notch"></div>
-          <div class="pos-head"><div><b>SwiftPOS Counter</b><small>Kirana Store · Delhi</small></div><span class="live">● LIVE</span></div>
-          <div class="voice-box">
-            <div class="voice-row">
-              <div class="mic"><svg fill="none" stroke-width="2.4" viewBox="0 0 24 24"><path d="M12 2a3 3 0 0 1 3 3v6a3 3 0 0 1-6 0V5a3 3 0 0 1 3-3z"/><path d="M19 10v1a7 7 0 0 1-14 0v-1M12 18v4"/></svg></div>
-              <div class="wave" id="wave"></div>
-            </div>
-            <p class="spoken"><span id="spoken"></span><span class="caret"></span></p>
+  <div class="scroll-hud" aria-label="Scroll progress">
+    <span>SCROLL</span>
+    <b id="hudScrollPct">00%</b>
+    <button type="button" class="hud-top" id="hudTopBtn" title="Back to top" aria-label="Back to top">
+      <svg class="svg-ic" viewBox="0 0 24 24"><path d="M12 19V5M5 12l7-7 7 7"/></svg>
+    </button>
+  </div>
+
+  <!-- Magnetic Desktop Cursor -->
+  <div class="cursor-dot" id="cursorDot" aria-hidden="true"></div>
+  <div class="cursor-ring" id="cursorRing" aria-hidden="true"></div>
+
+  <!-- Floating Glass Header + Search + Lang + Theme Switcher -->
+  <header class="site-header">
+    <div class="nav-shell">
+      <div class="nav-bar" id="navBar">
+        <a class="logo" href="#top" data-cursor="HOME">
+          <span class="logo-mark" aria-hidden="true">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="currentColor">
+              <path d="M13 2L4 14h7l-1 8 9-12h-7l1-8z"/>
+            </svg>
+          </span>
+          <span>SwiftPOS<sup>®</sup></span>
+        </a>
+
+        <nav class="nav-links" aria-label="Primary navigation">
+          <a href="#capabilities">Capabilities</a>
+          <a href="#systems">11 Systems</a>
+          <a href="#second-screen">Mirror</a>
+          <a href="#explorer">Modules</a>
+          <a href="#startup">Startup</a>
+        </nav>
+
+        <div class="nav-actions">
+          <button type="button" class="cmd-trigger-btn" data-open-cmd title="Quick Jump Command Palette (Ctrl+K)" aria-label="Open quick jump">
+            <svg class="svg-ic" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="M21 21l-4.35-4.35"/></svg>
+            <kbd>Ctrl+K</kbd>
+          </button>
+
+          <div class="lang-switcher" role="group" aria-label="Language toggle">
+            <button type="button" class="lang-pill active" data-lang="en">EN</button>
+            <button type="button" class="lang-pill" data-lang="hi">HI</button>
           </div>
-          <div class="cart" id="cart"></div>
-          <div class="total"><span>Total</span><span class="amt" id="total">₹0</span></div>
-          <div class="pay" id="pay">Collect payment</div>
+
+          <div class="theme-switcher" role="group" aria-label="Switch color theme">
+            <button type="button" class="theme-pill active" data-theme-choice="hybrid">Hybrid</button>
+            <button type="button" class="theme-pill" data-theme-choice="light">Light</button>
+            <button type="button" class="theme-pill" data-theme-choice="midnight">Dark</button>
+          </div>
+
+          <button type="button" class="sfx-btn" id="sfxToggle" title="Toggle Web Audio POS Sound FX">
+            <span class="sfx-bars" aria-hidden="true"><i></i><i></i><i></i></span>
+            <span class="sfx-label">SFX</span>
+          </button>
+
+          <a class="nav-cta" href="https://jackbhai.github.io/swiftpos-pro/" target="_blank" rel="noopener" data-cursor="OPEN">
+            Live App
+            <svg class="svg-ic" viewBox="0 0 24 24"><path d="M7 17L17 7M7 7h10v10"/></svg>
+          </a>
+
+          <button type="button" class="hamburger" id="hamburgerBtn" aria-label="Open menu">
+            <span></span>
+            <span></span>
+          </button>
         </div>
       </div>
     </div>
-  </div>
-</div>
+  </header>
 
-<div class="marquee"><div class="mtrack" id="mtrack"></div></div>
-
-<section>
-  <div class="wrap">
-    <p class="label reveal">Approach &amp; vision</p>
-    <p class="statement" id="statement">Good shops deserve more than a billing app. They deserve a counter that listens in Hindi, works without internet, and belongs to them — not rented by the month.</p>
-  </div>
-</section>
-
-<section style="padding-top:20px">
-  <div class="wrap">
-    <p class="label reveal">Services &amp; toolkit</p>
-    <h2 class="big-title reveal">The<br><span class="outline">Counter</span></h2>
-    <p class="lead reveal">Eleven business systems in one product — billing, stock, customers, staff, reports and integrations — engineered to stay fast on a cheap phone, with zero internet.</p>
-    <div class="rows-list">
-      <div class="srow reveal"><span class="no">/01</span><div><h3>Voice-first billing</h3><p>Hindi and Hinglish speech becomes cart items, with quantities, weights and local product names parsed automatically.</p></div><span class="arrow">↗</span></div>
-      <div class="srow reveal"><span class="no">/02</span><div><h3>Offline-first engine</h3><p>The full counter runs with zero internet. Data lives on the shop's device and syncs when a connection returns.</p></div><span class="arrow">↗</span></div>
-      <div class="srow reveal"><span class="no">/03</span><div><h3>Khata, GST &amp; analytics</h3><p>Customer credit ledger, GSTR-ready reports, dead-stock alerts and day-close profit — the numbers owners actually check.</p></div><span class="arrow">↗</span></div>
-      <div class="srow reveal"><span class="no">/04</span><div><h3>Security by default</h3><p>Staff PINs and roles, per-order QR tokens, server-side price verification, and a security checklist on every release.</p></div><span class="arrow">↗</span></div>
+  <!-- Mobile Navigation Drawer -->
+  <div class="mobile-drawer" id="mobileDrawer" aria-label="Mobile menu">
+    <div class="mobile-drawer-links">
+      <a href="#capabilities">Interactive Bento Stack <span>01</span></a>
+      <a href="#systems">11 Retail Systems <span>02</span></a>
+      <a href="#second-screen">2nd Screen Mirror <span>03</span></a>
+      <a href="#explorer">Feature Explorer <span>04</span></a>
+      <a href="#modules">Hardware &amp; AI Lab <span>05</span></a>
+      <a href="#offline-lab">Offline Stress Lab <span>06</span></a>
+      <a href="#startup">Startup Pack &amp; FAQ <span>07</span></a>
+    </div>
+    <div style="display:grid;gap:10px">
+      <button type="button" class="btn btn-secondary" style="width:100%" data-open-pitch>View Startup Pitch Sheet</button>
+      <a class="btn btn-primary" style="width:100%" href="https://jackbhai.github.io/swiftpos-pro/" target="_blank" rel="noopener">
+        Open Live SwiftPOS Pro
+      </a>
     </div>
   </div>
-</section>
 
-<section id="modules" style="padding-top:30px">
-  <div class="wrap">
-    <p class="label reveal">Selected modules</p>
-    <h2 class="big-title reveal">Built, not<br><span class="outline">Mocked up</span></h2>
+  <main id="top">
+    <!-- ====================================================================
+         SECTION 1: KEYNOTE HERO + INTERACTIVE TITANIUM POS APP
+         ==================================================================== -->
+    <section class="hero">
+      <div class="hero-aurora" aria-hidden="true"></div>
+      <div class="wrap">
+        <div class="hero-telemetry">
+          <span><span class="dot"></span><b>Early-stage · Bootstrapped</b> · Live Product</span>
+          <span>Founded <b>2026</b> · Delhi, India</span>
+          <span>IST <b id="clock">--:--:-- IST</b></span>
+        </div>
 
-    <article class="project">
-      <div class="reveal">
-        <div class="p-meta"><span>01</span><span class="st">Live</span><span>Core product</span></div>
-        <h3>Voice<br>Billing</h3>
-        <p>Tap the mic and speak — "do kilo atta, ek litre doodh" — items land in the cart with quantities and weights parsed, tolerant of misspellings and local names. Checkout at the speed of speech.</p>
-        <div class="p-tags"><span>Speech-to-text</span><span>Hindi / Hinglish</span><span>Weight parsing</span><span>Fuzzy search</span></div>
+        <div class="hero-grid">
+          <div>
+            <span class="badge badge-indigo" data-i18n="heroBadge" style="margin-bottom:14px">Voice-First · Offline-First Indian POS</span>
+            <h1 class="hero-title">
+              Speak the items.<br>
+              <span class="grad">The bill is ready.</span>
+            </h1>
+            <p class="hero-lead" data-i18n="heroLead">
+              Built for India's kirana stores, pharmacies, cafes, and counters. Bill in <b>Hindi or Hinglish voice</b>, track khata &amp; GST, print 80mm receipts, and run at <b>0 Mbps internet</b>.
+            </p>
+
+            <div class="hero-pills-stat">
+              <div class="stat-chip">
+                <strong>11</strong>
+                <span>Shop Systems</span>
+              </div>
+              <div class="stat-chip">
+                <strong>568+</strong>
+                <span>Live Features</span>
+              </div>
+              <div class="stat-chip">
+                <strong>0 ms</strong>
+                <span>Net Needed</span>
+              </div>
+            </div>
+
+            <div class="cta-row">
+              <a class="btn btn-primary" href="https://jackbhai.github.io/swiftpos-pro/" target="_blank" rel="noopener" data-cursor="LAUNCH">
+                Try Live Product
+                <svg class="svg-ic" viewBox="0 0 24 24"><path d="M7 17L17 7M7 7h10v10"/></svg>
+              </a>
+              <a class="btn btn-secondary" href="#second-screen" data-cursor="MIRROR">
+                2nd Screen Demo
+              </a>
+              <button type="button" class="btn btn-secondary" data-open-pitch data-cursor="PITCH">
+                Pitch Sheet
+              </button>
+            </div>
+
+            <div class="hero-showcase-card">
+              <img src="./assets/images/hero-pos-aurora.jpg" alt="Titanium SwiftPOS terminal with voice soundwaves">
+              <div class="hero-showcase-meta">
+                <div class="hero-phrase-ticker" id="heroPhraseTicker">
+                  Parsing: "Do kilo atta, ek litre doodh" -> ₹162
+                </div>
+                <small>
+                  <b>Zero hardware lock-in.</b> Works offline on any Android or iOS phone — tested with 27,555+ SKUs &amp; 700+ automated tests.
+                </small>
+              </div>
+            </div>
+          </div>
+
+          <!-- Interactive Titanium Smartphone POS App -->
+          <div class="phone-zone">
+            <div class="phone-trade-pills" role="tablist" aria-label="Switch live POS trade preset">
+              <button type="button" class="trade-pill active" data-trade="kirana">Kirana</button>
+              <button type="button" class="trade-pill" data-trade="cafe">Cafe / QSR</button>
+              <button type="button" class="trade-pill" data-trade="pharmacy">Pharmacy</button>
+              <button type="button" class="trade-pill" data-trade="bakery">Bakery</button>
+            </div>
+
+            <div class="phone-stage">
+              <div class="phone" id="phone" data-cursor="TRY POS">
+                <div class="phone-screen">
+                  <div class="dynamic-island"></div>
+
+                  <div class="pos-head">
+                    <div>
+                      <b id="posShopName">Sharma Kirana Store</b>
+                      <small id="posShopSub">Uttam Nagar · Delhi · Offline</small>
+                    </div>
+                    <span class="live-badge">0ms LOCAL</span>
+                  </div>
+
+                  <div class="voice-box">
+                    <div class="voice-row">
+                      <button type="button" class="mic-btn" id="micTriggerBtn" title="Tap to speak Hindi/Hinglish order" aria-label="Voice billing mic">
+                        <svg fill="none" stroke-width="2.3" viewBox="0 0 24 24">
+                          <path d="M12 2a3 3 0 0 1 3 3v6a3 3 0 0 1-6 0V5a3 3 0 0 1 3-3z"/>
+                          <path d="M19 10v1a7 7 0 0 1-14 0v-1M12 18v4"/>
+                        </svg>
+                      </button>
+                      <div class="wave" id="wave"></div>
+                    </div>
+                    <canvas id="voiceCanvas" aria-hidden="true"></canvas>
+                    <p class="spoken"><span id="spoken"></span><span class="caret"></span></p>
+                  </div>
+
+                  <div class="voice-input-row">
+                    <input type="text" id="voiceManualInput" placeholder='Type: "2 kilo atta, 1 doodh"' aria-label="Type Hinglish order">
+                    <button type="button" id="voiceManualAdd">Parse +</button>
+                  </div>
+
+                  <div class="voice-quick-chips" id="voiceQuickChips"></div>
+
+                  <div class="cart" id="cart"></div>
+
+                  <div class="pay-mode-strip" role="group" aria-label="Select payment method">
+                    <button type="button" class="pmode active" data-mode="UPI QR">UPI QR</button>
+                    <button type="button" class="pmode" data-mode="Cash">Cash</button>
+                    <button type="button" class="pmode" data-mode="Khata">Khata Credit</button>
+                  </div>
+
+                  <div class="total-row">
+                    <span>Total (Incl. GST)</span>
+                    <span class="amt" id="total">₹0</span>
+                  </div>
+
+                  <div class="pay-actions">
+                    <button type="button" class="pay-btn" id="pay">Collect payment</button>
+                    <button type="button" class="mini-action" id="openReceiptModalBtn" title="Preview 80mm thermal bill" style="display:inline-flex;align-items:center;gap:4px">
+                      <svg class="svg-ic" viewBox="0 0 24 24"><path d="M4 2v20l3-2 3 2 3-2 3 2 3-2 3 2V2H4z"/><path d="M8 7h8M8 11h8M8 15h5"/></svg>
+                      80mm
+                    </button>
+                    <button type="button" class="mini-action" id="openWhatsappModalBtn" title="Preview WhatsApp bill" style="display:inline-flex;align-items:center;gap:4px">
+                      <svg class="svg-ic" viewBox="0 0 24 24"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
+                      WA
+                    </button>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
       </div>
-      <div class="p-visual pv1 reveal"><div class="orbit"></div><div class="huge">Speak.<br>Bill.<small>6 seconds per bill</small></div></div>
-    </article>
+    </section>
 
-    <article class="project">
-      <div class="reveal">
-        <div class="p-meta"><span>02</span><span class="st">Live</span><span>Money</span></div>
-        <h3>Khata &amp;<br>GST</h3>
-        <p>Customer credit ledger with balances that auto-adjust on the next bill, GST and GSTR-ready reports, Tally export, e-invoice JSON, and dead-stock signals before money gets stuck on shelves.</p>
-        <div class="p-tags"><span>Khata ledger</span><span>GSTR reports</span><span>Profit analytics</span><span>Day-close</span></div>
+    <!-- Marquee Strip -->
+    <div class="marquee-band" aria-hidden="true">
+      <div class="mtrack dir-left" id="mtrack1"></div>
+    </div>
+
+    <!-- ====================================================================
+         SECTION 2: SOUNDWAVE BANNER + INTERACTIVE BENTO MINI-APPS MATRIX
+         ==================================================================== -->
+    <section id="capabilities">
+      <div class="wrap">
+        <div class="soundwave-banner">
+          <img loading="lazy" decoding="async" src="./assets/images/voice-soundwave-hero.jpg" alt="Translucent glass acoustic soundwave ribbons">
+          <div class="soundwave-banner-content">
+            <span class="badge badge-live" style="margin-bottom:10px">Natural Voice Counter · Zero Training</span>
+            <h2 style="font-family:var(--font-display);font-size:clamp(1.5rem,3vw,2.25rem);font-weight:800;line-height:1.1">
+              Designed for busy Indian counters where hands are full and queues move fast.
+            </h2>
+            <p style="margin-top:8px;font-size:0.9rem;color:var(--ink-dim)">
+              Speak naturally in Hindi or Hinglish, scan barcodes, or tap quick keys — every transaction commits locally in 0.4ms.
+            </p>
+          </div>
+        </div>
+
+        <span class="eyebrow">Interactive Core Architecture</span>
+        <h2 class="section-title" data-i18n="capTitle">Every card below works live. Test it yourself.</h2>
+        <p class="section-sub">
+          Tap inside any Bento card to parse Hindi speech tokens, race local speed vs cloud latency, adjust khata, test cashier locks, or benchmark 27,555 SKUs.
+        </p>
+
+        <div class="bento-matrix">
+          <!-- Card 1: Live Hindi Token Parser -->
+          <article class="bento-card bento-span-2" data-cursor="PARSE">
+            <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px">
+              <span class="badge badge-live">Live Today · Voice NLP</span>
+              <svg class="svg-ic" viewBox="0 0 24 24" style="color:var(--accent)"><path d="M12 2a3 3 0 0 1 3 3v6a3 3 0 0 1-6 0V5a3 3 0 0 1 3-3z"/><path d="M19 10v1a7 7 0 0 1-14 0v-1M12 18v4"/></svg>
+            </div>
+            <h3>Hindi &amp; Hinglish Token Parser</h3>
+            <p>Tap a spoken phrase to inspect how SwiftPOS extracts exact quantity, decimal units, SKU match, and instant pricing.</p>
+
+            <div class="mini-actions-row">
+              <button type="button" class="mini-btn token-trigger active" data-tok="paneer">"Aadha kilo paneer"</button>
+              <button type="button" class="mini-btn token-trigger" data-tok="atta">"2 kilo chakki atta"</button>
+              <button type="button" class="mini-btn token-trigger" data-tok="dolo">"1 strip Dolo 650"</button>
+            </div>
+
+            <div class="token-strip">
+              <div class="token-pill"><span>Qty</span><b id="tokenQty">0.500</b></div>
+              <div class="token-pill"><span>Unit</span><b id="tokenUnit">kg</b></div>
+              <div class="token-pill"><span>Matched SKU</span><b id="tokenSku">Fresh Paneer</b></div>
+              <div class="token-pill"><span>Line Total</span><b id="tokenPrice" style="color:var(--emerald)">₹190</b></div>
+            </div>
+          </article>
+
+          <!-- Card 2: 0ms Speed Race -->
+          <article class="bento-card" data-cursor="RACE">
+            <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px">
+              <span class="badge badge-indigo">0ms Engine</span>
+              <svg class="svg-ic" viewBox="0 0 24 24" style="color:var(--emerald)"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg>
+            </div>
+            <h3>Local IndexedDB Speed</h3>
+            <p>Zero round-trip server lag at billing peak hours.</p>
+
+            <div class="speed-race">
+              <div class="speed-row">
+                <span>SwiftPOS</span>
+                <div class="speed-track"><div class="speed-fill-fast" id="speedBarFast"></div></div>
+                <b id="speedLabelFast" style="color:var(--emerald)">0.4ms</b>
+              </div>
+              <div class="speed-row">
+                <span>Cloud POS</span>
+                <div class="speed-track"><div class="speed-fill-slow" id="speedBarSlow"></div></div>
+                <b id="speedLabelSlow" style="color:var(--rose)">1,420ms</b>
+              </div>
+            </div>
+
+            <div class="mini-actions-row">
+              <button type="button" class="mini-btn" id="speedTestBtn">Run Speed Race</button>
+            </div>
+          </article>
+
+          <!-- Card 3: Mini Khata Ledger -->
+          <article class="bento-card" data-cursor="KHATA">
+            <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px">
+              <span class="badge badge-indigo">Khata + GST</span>
+              <svg class="svg-ic" viewBox="0 0 24 24" style="color:var(--accent)"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg>
+            </div>
+            <h3>Auto Khata Balance</h3>
+            <p>Credit adjusts on the next bill with zero paper notebook errors.</p>
+
+            <div class="micro-ui" style="display:flex;justify-content:space-between;align-items:center">
+              <span>Verma Ji Due</span>
+              <b id="khataCustomerBal" style="font-size:1.1rem;color:var(--accent)">₹1,250</b>
+            </div>
+
+            <div class="mini-actions-row">
+              <button type="button" class="mini-btn" id="khataAddBtn">+ ₹250 Udhaar</button>
+              <button type="button" class="mini-btn" id="khataSettleBtn">- ₹500 Settle</button>
+            </div>
+          </article>
+
+          <!-- Card 4: Security Role Guard Toggle -->
+          <article class="bento-card" data-cursor="LOCK">
+            <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px">
+              <span class="badge badge-live">Zero Proxy</span>
+              <svg class="svg-ic" viewBox="0 0 24 24" style="color:var(--emerald)"><rect x="3" y="11" width="18" height="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
+            </div>
+            <h3>Staff PIN &amp; Margin Guard</h3>
+            <p>Switch roles to hide cost &amp; profit margins from counter staff.</p>
+
+            <div class="micro-ui" style="display:flex;justify-content:space-between">
+              <span>Cost: <b id="secCostVal" class="security-mask">₹38/kg</b></span>
+              <span>Margin: <b id="secMarginVal" class="security-mask" style="color:var(--emerald)">21%</b></span>
+            </div>
+
+            <div class="mini-actions-row">
+              <button type="button" class="mini-btn active" id="secOwnerBtn">Owner View</button>
+              <button type="button" class="mini-btn" id="secCashierBtn">Cashier Lock</button>
+            </div>
+            <small id="secStatusNote" style="display:block;margin-top:8px;font-size:0.71rem;color:var(--muted)">
+              Owner PIN Verified · Cost &amp; Margin visible
+            </small>
+          </article>
+
+          <!-- Card 5: 27,555+ SKU Importer -->
+          <article class="bento-card" data-cursor="IMPORT">
+            <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px">
+              <span class="badge badge-indigo">Universal Importer</span>
+              <svg class="svg-ic" viewBox="0 0 24 24" style="color:var(--cyan)"><ellipse cx="12" cy="5" rx="9" ry="3"/><path d="M21 12c0 1.66-4 3-9 3s-9-1.34-9-3"/><path d="M3 5v14c0 1.66 4 3 9 3s9-1.34 9-3V5"/></svg>
+            </div>
+            <h3>27,555+ SKU Benchmark</h3>
+            <p>Auto-maps 40+ CSV/JSON field aliases without freezing the UI.</p>
+
+            <div class="micro-ui">
+              <div style="display:flex;justify-content:space-between">
+                <span>Loaded Catalogue</span>
+                <b id="skuCountDisplay" style="color:var(--cyan)">27,555 SKUs</b>
+              </div>
+              <div class="sku-prog-track"><i id="skuProgFill"></i></div>
+            </div>
+
+            <div class="mini-actions-row">
+              <button type="button" class="mini-btn" id="skuImportBtn">Simulate 27k Import</button>
+            </div>
+          </article>
+        </div>
       </div>
-      <div class="p-visual pv2 reveal"><div class="bars" id="bars"></div></div>
-    </article>
+    </section>
 
-    <article class="project">
-      <div class="reveal">
-        <div class="p-meta"><span>03</span><span class="st">Live</span><span>Checkout</span></div>
-        <h3>QR &amp;<br>Barcode</h3>
-        <p>Continuous barcode scanning, customer QR-menu ordering with per-order tokens, split payments, loyalty points and WhatsApp bills — one flow, no queue.</p>
-        <div class="p-tags"><span>Barcode scan</span><span>QR ordering</span><span>Split payment</span><span>WhatsApp bill</span></div>
+    <!-- ====================================================================
+         SECTION 3: THEATRE — 11 BUSINESS SYSTEMS EXPLORER
+         ==================================================================== -->
+    <section id="systems" class="theatre-band">
+      <div class="wrap">
+        <span class="eyebrow eyebrow-cyan">11 Adaptive Retail OS Modes</span>
+        <h2 class="section-title" data-i18n="sysTitle">One app. Eleven tailored shop personalities.</h2>
+        <p class="section-sub">
+          Tap any vertical to watch SwiftPOS re-wire screens, shop vocabulary, GST defaults, and captured receipt fields live.
+        </p>
+
+        <div class="systems-deck" id="systemsDeck">
+          <div class="systems-list" id="systemsList" role="tablist" aria-label="11 Business Systems"></div>
+
+          <div class="sys-stage" id="systemStage" data-cursor="INSPECT">
+            <div class="sys-stage-art">
+              <img loading="lazy" decoding="async" src="./assets/images/systems-bento-glass.jpg" alt="Isometric frosted glass retail systems network">
+              <div class="sys-stage-head">
+                <div>
+                  <span class="badge badge-live">SYSTEM RE-WIRE ACTIVE</span>
+                  <h3 id="sysTitle" style="margin-top:6px">Kirana &amp; Supermarket</h3>
+                </div>
+                <a class="btn btn-theatre" style="padding:8px 15px;font-size:0.78rem" href="https://jackbhai.github.io/swiftpos-pro/" target="_blank" rel="noopener">
+                  Open Live App
+                  <svg class="svg-ic" viewBox="0 0 24 24"><path d="M7 17L17 7M7 7h10v10"/></svg>
+                </a>
+              </div>
+            </div>
+
+            <div class="sys-stage-body">
+              <div class="sys-kpis">
+                <div class="sys-kpi">
+                  <span>Shop Vocabulary</span>
+                  <b id="sysVocab">Product · Customer</b>
+                </div>
+                <div class="sys-kpi">
+                  <span>Default Tax</span>
+                  <b id="sysGst">Multi-slab GST</b>
+                </div>
+                <div class="sys-kpi">
+                  <span>Receipt Format</span>
+                  <b id="sysReceipt">Compact 58mm / QR</b>
+                </div>
+              </div>
+
+              <div>
+                <p style="font-family:var(--font-mono);font-size:0.68rem;color:var(--theatre-muted);text-transform:uppercase;margin-bottom:8px">
+                  Captured Per-Bill Fields &amp; Modules
+                </p>
+                <div class="sys-fields" id="sysFields"></div>
+              </div>
+
+              <div class="sys-workflow">
+                <b>Documented Counter Workflow</b>
+                <span id="sysWorkflow"></span>
+              </div>
+            </div>
+          </div>
+        </div>
       </div>
-      <div class="p-visual pv3 reveal"><div class="orbit"></div><div class="qr" id="qr"></div></div>
-    </article>
+    </section>
 
-    <article class="project">
-      <div class="reveal">
-        <div class="p-meta"><span>04</span><span class="st">In development</span><span>AI</span></div>
-        <h3>AI Shop<br>Assistant</h3>
-        <p>Ask in plain language — "kal kitni sale hui, kaunsa item dead stock hai?" — and get answers from the shop's own sales and inventory data. Voice-first onboarding follows, so first-time smartphone users need no training.</p>
-        <div class="p-tags"><span>Natural language</span><span>Sales answers</span><span>Voice reports</span><span>Roadmap</span></div>
+    <!-- ====================================================================
+         SECTION 4: DUAL-SCREEN CUSTOMER DISPLAY LIVE MIRROR
+         ==================================================================== -->
+    <section id="second-screen">
+      <div class="wrap">
+        <span class="eyebrow">Live Customer Display Mirror</span>
+        <h2 class="section-title" data-i18n="mirrorTitle">Cashier &amp; customer, perfectly in sync.</h2>
+        <p class="section-sub">
+          Tap items on the Cashier panel (left) and watch the Customer-Facing Second Screen (right) mirror the giant scanned item, GST split, total, and dynamic amount-locked UPI QR instantaneously.
+        </p>
+
+        <div class="mirror-grid">
+          <div class="bento-card" data-cursor="CASHIER">
+            <img loading="lazy" decoding="async" class="mirror-hero-art" src="./assets/images/customer-display-duo.jpg" alt="Dual-screen titanium POS terminal and anodized customer display">
+            <div style="display:flex;justify-content:space-between;align-items:center">
+              <h3 style="margin-bottom:0">Cashier Quick-Scan Panel</h3>
+              <span class="badge badge-indigo">Tap to Add</span>
+            </div>
+            <div class="mirror-catalog" id="mirrorCatalogBtns"></div>
+            <div class="cta-row" style="margin-top:14px">
+              <button type="button" class="btn btn-primary" style="padding:10px 18px;font-size:0.82rem" id="mirrorPayBtn">Verify UPI Payment</button>
+              <button type="button" class="btn btn-secondary" style="padding:10px 16px;font-size:0.82rem" id="mirrorClearBtn">Clear Bill</button>
+            </div>
+          </div>
+
+          <div class="mirror-display" data-cursor="CUSTOMER">
+            <div>
+              <div class="mirror-display-head">
+                <div>
+                  <span style="font-family:var(--font-mono);font-size:0.64rem;color:#94a3b8;text-transform:uppercase">Customer Second Screen</span>
+                  <h3 style="font-family:var(--font-display);font-size:1.25rem;color:#fff">Welcome to SwiftPOS</h3>
+                </div>
+                <span class="mirror-sync-tag" id="mirrorSyncTag">SYNCED 0ms</span>
+              </div>
+
+              <div class="mirror-last-banner" style="margin-top:12px">
+                <span>Last Scanned Item</span>
+                <b id="mirrorLastItem">Chakki Atta 2 kg — ₹96</b>
+              </div>
+
+              <div class="mirror-list" id="mirrorCartList" style="margin-top:12px"></div>
+            </div>
+
+            <div class="mirror-footer">
+              <div>
+                <div style="font-family:var(--font-mono);font-size:0.68rem;color:#94a3b8">
+                  <span id="mirrorItemCount">2 items</span> · Incl. GST <b id="mirrorGstAmt" style="color:#cbd5e1">₹4.57</b>
+                </div>
+                <div class="mirror-total-amt" id="mirrorTotalAmt">₹162</div>
+                <span style="font-size:0.7rem;color:#94a3b8">Scan dynamic QR with GPay, PhonePe or Paytm</span>
+              </div>
+              <div class="mirror-qr-wrap" id="mirrorQrBox"></div>
+            </div>
+          </div>
+        </div>
       </div>
-      <div class="p-visual pv4 reveal"><div class="chat">
-        <div class="bubble me">Kal kitni sale hui?</div>
-        <div class="bubble ai">Kal ki sale <b>₹18,420</b> thi — pichhle din se 12% zyada. Sabse zyada bika: doodh aur atta.</div>
-        <div class="bubble me">Dead stock kya hai?</div>
-        <div class="bubble ai"><b>3 items</b> 30 din se nahi bike. Discount lagau?</div>
-      </div></div>
-    </article>
-  </div>
-</section>
+    </section>
 
-<section id="flow" style="padding-top:30px">
-  <div class="wrap">
-    <p class="label reveal">How a shop goes live</p>
-    <h2 class="big-title reveal">Idea to<br><span class="outline">Counter</span></h2>
-    <p class="lead reveal">One workflow, six steps — scroll to run it. No terminals to buy, no staff training week, no internet dependency.</p>
-  </div>
-  <div class="wrap flow-wrap"><div class="flow-track" id="flowTrack"></div><div class="flow-prog"><i id="flowProg"></i></div></div>
-</section>
+    <!-- ====================================================================
+         SECTION 5: SEARCHABLE REAL-PRODUCT FEATURE EXPLORER (568+)
+         ==================================================================== -->
+    <section id="explorer" style="padding-top:20px">
+      <div class="wrap">
+        <span class="eyebrow">Verified From Live Source (FEATURES.md)</span>
+        <h2 class="section-title">Explore real shipped capabilities.</h2>
+        <div class="explorer-toolbar">
+          <div class="explorer-filters" id="explorerFilters" role="tablist" aria-label="Filter capabilities"></div>
+          <input type="search" class="explorer-search" id="explorerSearch" placeholder='Search: "UPI", "FEFO", "Khata", "KOT"...' aria-label="Search features">
+        </div>
+        <div class="explorer-count" id="explorerCount"></div>
+        <div class="exp-grid" id="explorerGrid"></div>
+      </div>
+    </section>
 
-<section style="padding-top:20px">
-  <div class="wrap">
-    <p class="label reveal">Proof of work</p>
-    <div class="stats">
-      <div class="stat reveal"><b><span class="count" data-to="11">0</span></b><small>integrated business systems</small></div>
-      <div class="stat reveal"><b><span class="count" data-to="568">0</span><em>+</em></b><small>features shipped</small></div>
-      <div class="stat reveal"><b><span class="count" data-to="700">0</span><em>+</em></b><small>automated tests per release</small></div>
-      <div class="stat reveal"><b><span class="count" data-to="100">0</span><em>%</em></b><small>offline-first counter</small></div>
+    <!-- ====================================================================
+         SECTION 6: HARDWARE TEMPLATES SWITCHER + AI ASSISTANT PLAYGROUND
+         ==================================================================== -->
+    <section id="modules">
+      <div class="wrap">
+        <span class="eyebrow">Built, Not Mocked Up</span>
+        <h2 class="section-title">Receipt Templates, Hardware &amp; AI Lab</h2>
+        <p class="section-sub">
+          Switch across thermal/KOT/UPI receipt templates, trigger ESC/POS pulses, or preview the upcoming Hinglish AI Shop Assistant.
+        </p>
+
+        <div class="showcase-grid">
+          <article class="bento-card" data-cursor="TEST HW">
+            <img loading="lazy" decoding="async" class="showcase-art-banner" src="./assets/images/hardware-studio-clean.jpg" alt="Minimalist 80mm thermal printer and frosted UPI QR display">
+            <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px">
+              <span class="badge badge-live">Live · 21 Built-In Templates</span>
+              <span style="font-family:var(--font-mono);font-size:0.7rem;color:var(--muted)">Bluetooth / USB</span>
+            </div>
+            <h3>Thermal &amp; Receipt Template Studio</h3>
+            <p style="margin-bottom:10px">Switch formats below to test 58mm, 80mm GST, Mithai FSSAI, Pharmacy Rx, Kitchen KOT, and UPI Pay-First slips.</p>
+
+            <div class="tpl-tabs" id="tplTabs" role="tablist" aria-label="Select receipt template">
+              <button type="button" class="tpl-pill active" data-tpl="gst80">80mm GST</button>
+              <button type="button" class="tpl-pill" data-tpl="compact58">58mm Roll</button>
+              <button type="button" class="tpl-pill" data-tpl="mithai">Mithai FSSAI</button>
+              <button type="button" class="tpl-pill" data-tpl="pharmacy">Pharmacy Rx</button>
+              <button type="button" class="tpl-pill" data-tpl="kot">Kitchen KOT</button>
+              <button type="button" class="tpl-pill" data-tpl="upiqr">UPI Pay-First</button>
+            </div>
+
+            <div class="thermal-paper" id="hwPaper">
+              <div style="text-align:center;font-weight:800;border-bottom:1px dashed #94a3b8;padding-bottom:6px;margin-bottom:6px">
+                SHARMA KIRANA · 80MM GST THERMAL<br>GSTIN: 07AABCS1429B1Z5 · #SW-089
+              </div>
+              <div style="display:flex;justify-content:space-between"><span>Chakki Atta 2.0kg (5%)</span><b>₹96.00</b></div>
+              <div style="display:flex;justify-content:space-between"><span>Full Cream Doodh 1L (0%)</span><b>₹66.00</b></div>
+              <div style="display:flex;justify-content:space-between;border-top:1px dashed #94a3b8;margin-top:6px;padding-top:6px">
+                <span>CGST+SGST: ₹4.57</span><b>PAID ₹162.00</b>
+              </div>
+            </div>
+
+            <div class="hw-controls">
+              <button type="button" class="hw-btn" id="hwPrintTestBtn" style="display:inline-flex;align-items:center;justify-content:center;gap:6px">
+                <svg class="svg-ic" viewBox="0 0 24 24"><polyline points="6 9 6 2 18 2 18 9"/><path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><rect x="6" y="14" width="12" height="8"/></svg>
+                Test Print
+              </button>
+              <button type="button" class="hw-btn" id="hwDrawerKickBtn" style="display:inline-flex;align-items:center;justify-content:center;gap:6px">
+                <svg class="svg-ic" viewBox="0 0 24 24"><rect x="2" y="6" width="20" height="12" rx="2"/><circle cx="12" cy="12" r="2"/><path d="M6 12h.01M18 12h.01"/></svg>
+                Kick Cash Drawer
+              </button>
+            </div>
+            <p id="hwStatusLog" style="font-family:var(--font-mono);font-size:0.68rem;color:var(--accent);margin-top:9px">
+              Ready → Tap a template above or Test Print.
+            </p>
+          </article>
+
+          <article class="bento-card" data-cursor="ASK AI">
+            <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px">
+              <span class="badge badge-dev">In Development · AI Roadmap</span>
+              <span style="font-family:var(--font-mono);font-size:0.7rem;color:var(--muted)">Vertex / Azure / Claude</span>
+            </div>
+            <h3>AI Shopkeeper Assistant</h3>
+            <p>Ask natural Hinglish questions over the shop's inventory &amp; daily sales ledger (in development; voice billing is live today).</p>
+
+            <div class="ai-prompts" id="aiPromptPills">
+              <button type="button" class="ai-prompt-pill active" data-q="Kal kitni sale hui?">Kal kitni sale hui?</button>
+              <button type="button" class="ai-prompt-pill" data-q="Dead stock kya hai?">Dead stock?</button>
+              <button type="button" class="ai-prompt-pill" data-q="Kis customer ka khata baaki hai?">Khata baaki?</button>
+              <button type="button" class="ai-prompt-pill" data-q="Aaj ka GST aur munafa?">GST &amp; munafa?</button>
+            </div>
+
+            <div class="chat-stream" id="aiChatStream">
+              <div class="bubble me">Kal kitni sale hui?</div>
+              <div class="bubble ai">
+                Kal ki total sale <b>₹18,420</b> rahi (64 invoices) — pichhle din se <b>+12%</b> zyada. Top movers: Full Cream Doodh (38L) aur Chakki Atta (24kg).
+              </div>
+            </div>
+
+            <div class="voice-input-row" style="margin-top:10px;margin-bottom:14px">
+              <input type="text" id="aiCustomInput" placeholder="Ask simulated shop question..." aria-label="Ask AI shopkeeper assistant">
+              <button type="button" id="aiCustomSend">Ask</button>
+            </div>
+
+            <div>
+              <span style="font-family:var(--font-mono);font-size:0.68rem;color:var(--muted);text-transform:uppercase">
+                Real-Time Margin &amp; Day-Close Telemetry
+              </span>
+              <div class="bars" id="bars" aria-label="Animated revenue bars"></div>
+            </div>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <!-- ====================================================================
+         SECTION 7: THEATRE — OFFLINE-FIRST STRESS LAB
+         ==================================================================== -->
+    <section id="offline-lab" class="theatre-band">
+      <div class="wrap">
+        <span class="eyebrow eyebrow-emerald">Zero-Internet Resilience</span>
+        <h2 class="section-title" data-i18n="offTitle">Cut the internet. Keep billing.</h2>
+        <p class="section-sub">
+          Toggle offline mode below, ring up instant bills into IndexedDB (0.4ms), and watch the sync worker + self-repair doctor flush them when connectivity returns.
+        </p>
+
+        <div class="offline-lab">
+          <div class="bento-card" data-cursor="STRESS LAB">
+            <span id="netStatusBadge" style="font-family:var(--font-mono);font-size:0.74rem;font-weight:700;display:block;margin-bottom:12px">
+              ZERO INTERNET · INDEXEDDB ACTIVE
+            </span>
+
+            <div class="net-toggle-bar" role="group" aria-label="Network simulation toggle">
+              <button type="button" class="net-mode-btn offline active" id="netOfflineBtn">Cut Internet (0 Mbps)</button>
+              <button type="button" class="net-mode-btn online" id="netOnlineBtn">Restore Internet</button>
+            </div>
+
+            <div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:18px">
+              <button type="button" class="btn btn-primary" style="padding:11px 20px;font-size:0.84rem" id="labCreateBillBtn">
+                + Create Instant Bill
+              </button>
+              <button type="button" class="btn theatre-btn-alt" style="padding:11px 16px;font-size:0.82rem" id="labRepairBtn">
+                Run Auto-Repair Doctor
+              </button>
+            </div>
+
+            <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:18px">
+              <div class="micro-ui" style="margin-top:0">
+                <span style="display:block;color:var(--theatre-muted);font-size:0.66rem">PENDING QUEUE</span>
+                <strong id="syncQueueCount" class="theatre-stat-amber" style="font-size:1.5rem">2</strong>
+              </div>
+              <div class="micro-ui" style="margin-top:0">
+                <span style="display:block;color:var(--theatre-muted);font-size:0.66rem">SYNCED CLOUD</span>
+                <strong id="syncedTotalCount" class="theatre-stat-emerald" style="font-size:1.5rem">48</strong>
+              </div>
+            </div>
+          </div>
+
+          <div class="bento-card">
+            <img loading="lazy" decoding="async" src="./assets/images/midnight-mesh-engine.jpg" alt="Edge data engine 3D illustration" style="width:100%;height:125px;object-fit:cover;border-radius:12px;margin-bottom:14px;opacity:0.88">
+
+            <svg class="svg-pipeline" viewBox="0 0 420 62" fill="none" aria-label="Local IndexedDB to Cloud Sync data pipeline">
+              <rect x="2" y="10" width="106" height="42" rx="10" fill="rgba(99,102,241,0.16)" stroke="#6366f1"/>
+              <text x="55" y="35" fill="var(--theatre-svg-ink)" font-size="11" font-family="monospace" font-weight="700" text-anchor="middle">POS Counter</text>
+
+              <line x1="108" y1="31" x2="156" y2="31" stroke="#10b981" stroke-width="2.5" class="pipe-flow"/>
+
+              <rect x="156" y="10" width="112" height="42" rx="10" fill="rgba(16,185,129,0.16)" stroke="#10b981"/>
+              <text x="212" y="35" fill="var(--theatre-svg-ink)" font-size="11" font-family="monospace" font-weight="700" text-anchor="middle">IndexedDB 0.4ms</text>
+
+              <line x1="268" y1="31" x2="314" y2="31" stroke="#06b6d4" stroke-width="2.5" class="pipe-flow paused"/>
+
+              <rect x="314" y="10" width="104" height="42" rx="10" fill="rgba(6,182,212,0.15)" stroke="#06b6d4"/>
+              <text x="366" y="35" fill="var(--theatre-svg-ink)" font-size="11" font-family="monospace" font-weight="700" text-anchor="middle">Cloud Sync</text>
+            </svg>
+
+            <div class="sync-meter"><i id="syncMeterBar"></i></div>
+            <div class="sync-log" id="syncLabLog">
+              <div>[Ready] Persistent IndexedDB active — zero dropped bills offline.</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ====================================================================
+         SECTION 8: IDEA TO COUNTER HORIZONTAL WORKFLOW (SWIPEABLE)
+         ==================================================================== -->
+    <section id="flow">
+      <div class="wrap">
+        <span class="eyebrow">6-Step Onboarding · Drag or Scroll</span>
+        <h2 class="section-title">Idea to live counter in minutes.</h2>
+        <div class="flow-controls" id="flowStepPills"></div>
+      </div>
+      <div class="wrap flow-wrap">
+        <div class="flow-track" id="flowTrack" data-cursor="DRAG"></div>
+        <div class="flow-prog"><i id="flowProg"></i></div>
+      </div>
+    </section>
+
+    <!-- ====================================================================
+         SECTION 9: COMPARISON MATRIX + OWNERSHIP PRICING CALCULATOR
+         ==================================================================== -->
+    <section id="compare" style="padding-top:10px">
+      <div class="wrap">
+        <span class="eyebrow">Why Shops Switch</span>
+        <h2 class="section-title">Built for Indian shops — not enterprise IT budgets.</h2>
+
+        <div class="compare-wrap">
+          <table class="compare-table" aria-label="SwiftPOS vs Paper Notebook vs Legacy POS comparison">
+            <thead>
+              <tr>
+                <th>Capability</th>
+                <th class="col-swift">SwiftPOS (2026)</th>
+                <th>Legacy Cloud / Desktop POS</th>
+                <th>Paper Bahi-Khata</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td>Hindi &amp; Hinglish Voice Billing</td>
+                <td class="col-swift" style="color:var(--emerald)">Live today (&lt; 6s bills)</td>
+                <td>Rarely supported</td>
+                <td>Manual writing</td>
+              </tr>
+              <tr>
+                <td>Works Without Internet (0 Mbps)</td>
+                <td class="col-swift" style="color:var(--emerald)">0.4ms IndexedDB local engine</td>
+                <td>Web POS stalls / desktop lock</td>
+                <td>Yes (no backups)</td>
+              </tr>
+              <tr>
+                <td>Multi-Trade Adaptive Systems</td>
+                <td class="col-swift">11 built-in shop modes</td>
+                <td>Separate apps / paid add-ons</td>
+                <td>Unstructured</td>
+              </tr>
+              <tr>
+                <td>Hardware Required</td>
+                <td class="col-swift">Any existing smartphone</td>
+                <td>₹25k–₹50k desktop terminal</td>
+                <td>Paper registers</td>
+              </tr>
+              <tr>
+                <td>Monthly Cost Trap</td>
+                <td class="col-swift" style="color:var(--emerald)">₹0 Starter · Optional ₹499/mo Pro</td>
+                <td>₹1,500–₹3,000/counter/mo</td>
+                <td>Hidden leakage &amp; errors</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <section id="pricing" style="padding-top:20px">
+      <div class="wrap">
+        <div class="stats-4">
+          <div class="stat-box"><b><span class="count" data-to="11">0</span></b><small>Business systems</small></div>
+          <div class="stat-box"><b><span class="count" data-to="568">0</span>+</b><small>Shipped features</small></div>
+          <div class="stat-box"><b><span class="count" data-to="700">0</span>+</b><small>Automated tests</small></div>
+          <div class="stat-box"><b><span class="count" data-to="27555">0</span>+</b><small>SKUs benchmarked</small></div>
+        </div>
+
+        <div class="bento-card pricing-calc">
+          <div class="calc-sliders">
+            <span class="badge badge-live" style="margin-bottom:10px">Owned, Not Rented Monthly</span>
+            <h3 style="font-size:clamp(1.45rem,2.6vw,2rem)">Calculate Your 5-Year POS Savings</h3>
+            <p style="margin-bottom:18px">
+              Starter offline counter is <b>₹0 forever</b> (1 device). Add optional <b>₹499/mo</b> Pro cloud sync &amp; AI across unlimited shop devices.
+            </p>
+
+            <label for="calcCounters">
+              <span>Shop Billing Counters</span>
+              <b style="color:var(--accent)" id="calcCountersVal">2 counters</b>
+            </label>
+            <input type="range" id="calcCounters" min="1" max="10" value="2">
+
+            <label for="calcYears">
+              <span>Years Using POS</span>
+              <b style="color:var(--accent)" id="calcYearsVal">3 years</b>
+            </label>
+            <input type="range" id="calcYears" min="1" max="5" value="3">
+
+            <label style="display:flex;align-items:center;justify-content:flex-start;gap:9px;cursor:pointer">
+              <input type="checkbox" id="calcIncludeCloud" checked style="width:17px;height:17px;accent-color:var(--accent)">
+              <span>Include Optional Pro Cloud Sync &amp; AI (₹499/mo/shop)</span>
+            </label>
+          </div>
+
+          <div style="display:grid;gap:12px;align-content:center">
+            <div class="compare-bar-box">
+              <div style="display:flex;justify-content:space-between;font-size:0.84rem">
+                <span>Typical Cloud SaaS Rent (₹1,500/counter/mo)</span>
+                <b id="rentTotalCost" style="color:var(--rose)">₹1,08,000</b>
+              </div>
+              <div class="bar-track"><div class="bar-fill-rent" id="rentBarFill" style="width:100%"></div></div>
+            </div>
+
+            <div class="compare-bar-box">
+              <div style="display:flex;justify-content:space-between;font-size:0.84rem">
+                <span>SwiftPOS (Owned Core + Optional Cloud/AI)</span>
+                <b id="swiftTotalCost" style="color:var(--emerald)">₹17,964</b>
+              </div>
+              <div class="bar-track"><div class="bar-fill-swift" id="swiftBarFill" style="width:17%"></div></div>
+            </div>
+
+            <div class="compare-bar-box" style="border-color:rgba(16,185,129,0.4);background:var(--emerald-soft)">
+              <span style="font-family:var(--font-mono);font-size:0.68rem;color:var(--emerald);text-transform:uppercase;font-weight:700">
+                Shopkeeper Capital Saved
+              </span>
+              <div id="calcSavingsAmount" style="font-family:var(--font-display);font-size:2.1rem;font-weight:800;color:var(--emerald);line-height:1.1;margin-top:4px">
+                ₹90,036
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ====================================================================
+         SECTION 10: STARTUP READINESS, FAQ & FOUNDER
+         ==================================================================== -->
+    <section id="startup">
+      <div class="wrap">
+        <div style="display:flex;justify-content:space-between;align-items:flex-end;flex-wrap:wrap;gap:14px">
+          <div>
+            <span class="eyebrow">Accelerator &amp; Cloud Ecosystem</span>
+            <h2 class="section-title">Startup Program Readiness</h2>
+          </div>
+          <button type="button" class="btn btn-primary" data-open-pitch style="padding:11px 20px;font-size:0.84rem">
+            Open Printable Pitch Sheet
+          </button>
+        </div>
+        <p class="section-sub">
+          100% factual telemetry for Google, Microsoft, AWS, ElevenLabs &amp; Cloudflare reviewers: bootstrapped in Delhi (2026), live product shipped, planning to raise.
+        </p>
+
+        <div class="program-tabs" id="programTabs" role="tablist" aria-label="Startup Program Details">
+          <button type="button" class="prog-tab active" data-prog="google">Google for Startups</button>
+          <button type="button" class="prog-tab" data-prog="microsoft">Microsoft for Startups</button>
+          <button type="button" class="prog-tab" data-prog="aws">AWS Activate</button>
+          <button type="button" class="prog-tab" data-prog="elevenlabs">ElevenLabs Grant</button>
+          <button type="button" class="prog-tab" data-prog="cloudflare">Cloudflare Startups</button>
+        </div>
+
+        <div class="two-col">
+          <div class="bento-card">
+            <span class="badge badge-indigo" style="margin-bottom:10px">Cloud &amp; AI Roadmap</span>
+            <h3 id="progTitle">Google for Startups (Cloud / Vertex AI / Gemini)</h3>
+            <p id="progAsk" style="margin-top:6px">
+              Using Google Cloud &amp; Vertex AI (Gemini) for Hindi/regional voice understanding and the in-development AI shopkeeper assistant.
+            </p>
+            <ul class="truth-list" id="progFitList">
+              <li>Under 2 years old (Founded 2026 in Delhi)</li>
+              <li>Live working offline-first MVP deployed at jackbhai.github.io/swiftpos-pro/</li>
+              <li>Bootstrapped, early-stage, planning to raise</li>
+            </ul>
+          </div>
+
+          <div class="bento-card">
+            <span class="badge badge-live" style="margin-bottom:10px">Verified Ground Truth</span>
+            <h3>Transparent Stage &amp; Security</h3>
+            <ul class="truth-list">
+              <li><b>Honest Stage:</b> Early-stage, bootstrapped, live product — zero inflated vanity traction claims.</li>
+              <li><b>Live vs Roadmap:</b> Hindi voice billing is <b>live</b>; AI shop assistant is <b>in development</b>.</li>
+              <li><b>Zero Proxy Privacy:</b> BYO cloud credentials live strictly on device; no vendor proxy server.</li>
+              <li><b>Device Locks:</b> App-lock PIN, auto-lock timer, and cashier margin isolation built in.</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section id="faq" style="padding-top:10px">
+      <div class="wrap">
+        <span class="eyebrow">Quick Answers</span>
+        <h2 class="section-title" data-i18n="faqTitle">Frequently Asked Questions</h2>
+
+        <div class="faq-grid">
+          <div class="faq-item open">
+            <button type="button" class="faq-q">
+              <span>Internet chala jaye toh billing rukti hai kya?</span>
+              <svg class="svg-ic" viewBox="0 0 24 24"><polyline points="6 9 12 15 18 9"/></svg>
+            </button>
+            <div class="faq-a">Bilkul nahi. SwiftPOS browser ke local IndexedDB me 0.4ms me bill save karta hai. Internet wapas aane par optional cloud sync automatic backup kar deta hai.</div>
+          </div>
+
+          <div class="faq-item">
+            <button type="button" class="faq-q">
+              <span>Kya alag desktop ya mehnga POS terminal kharidna padega?</span>
+              <svg class="svg-ic" viewBox="0 0 24 24"><polyline points="6 9 12 15 18 9"/></svg>
+            </button>
+            <div class="faq-a">Nahi. Dukaan ke paas jo bhi Android phone ya tablet pehle se hai, usi par PWA ki tarah install ho kar chal jata hai. USB aur Bluetooth thermal printers bhi seedha connect hote hain.</div>
+          </div>
+
+          <div class="faq-item">
+            <button type="button" class="faq-q">
+              <span>Voice billing me Hindi / Hinglish aur weights samajh aate hain?</span>
+              <svg class="svg-ic" viewBox="0 0 24 24"><polyline points="6 9 12 15 18 9"/></svg>
+            </button>
+            <div class="faq-a">Haan, Hindi voice billing live hai — "do kilo atta, aadha kilo paneer, barah ande" jaise spoken commands automatic quantity, weight aur matching SKU ke saath cart me add hote hain.</div>
+          </div>
+
+          <div class="faq-item">
+            <button type="button" class="faq-q">
+              <span>Kya mera dukaan ka data kisi third-party server par jata hai?</span>
+              <svg class="svg-ic" viewBox="0 0 24 24"><polyline points="6 9 12 15 18 9"/></svg>
+            </button>
+            <div class="faq-a">Default me saara data aapke khud ke phone me rehta hai. Cloud sync connect karne par bhi credentials device par hi store hote hain — beech me koi vendor proxy nahi hota.</div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section id="founder" style="padding-top:10px">
+      <div class="wrap">
+        <div class="two-col">
+          <div class="bento-card">
+            <span class="eyebrow">Founder &amp; Builder</span>
+            <h2 style="font-family:var(--font-display);font-size:2.1rem;font-weight:800;margin-bottom:8px">Pranshu Rakheja</h2>
+            <p style="margin-bottom:18px">
+              19-year-old builder from Uttam Nagar, Delhi — shipping SwiftPOS end-to-end from a smartphone with AI-assisted workflows.
+            </p>
+            <div class="ftable">
+              <div class="frow"><span class="k">Role</span><span>Founder &amp; Builder (Product, Code, QA)</span></div>
+              <div class="frow"><span class="k">Stage</span><span>Bootstrapped (2026) · Planning to raise</span></div>
+              <div class="frow"><span class="k">Model</span><span>Starter ₹0 offline · Pro ₹499/mo multi-device</span></div>
+              <div class="frow"><span class="k">Location</span><span>Delhi, India</span></div>
+            </div>
+            <div class="cta-row" style="margin-top:18px">
+              <a class="btn btn-secondary" style="padding:10px 18px;font-size:0.84rem" href="https://github.com/jackbhai" target="_blank" rel="noopener">GitHub ↗</a>
+              <a class="btn btn-secondary" style="padding:10px 18px;font-size:0.84rem" href="https://www.instagram.com/jackbhaii" target="_blank" rel="noopener">Instagram ↗</a>
+              <a class="btn btn-primary" style="padding:10px 18px;font-size:0.84rem" href="https://jackbhai.github.io/swiftpos-pro/" target="_blank" rel="noopener">Live POS ↗</a>
+            </div>
+          </div>
+
+          <div class="bento-card" data-cursor="CONNECT">
+            <img loading="lazy" decoding="async" src="./assets/images/founder-clean-studio.jpg" alt="Minimalist studio workspace with SwiftPOS mobile analytics" style="width:100%;height:165px;object-fit:cover;border-radius:14px;margin-bottom:14px;border:1px solid var(--line)">
+            <h3>Start a Conversation</h3>
+            <p style="margin-bottom:12px">Prepare a structured brief for pilot shops, partnerships, or startup program evaluations.</p>
+
+            <form id="inquiryForm">
+              <div class="inquiry-grid">
+                <div class="field">
+                  <label for="inqName">Name</label>
+                  <input type="text" id="inqName" placeholder="Your name" required>
+                </div>
+                <div class="field">
+                  <label for="inqType">Category</label>
+                  <select id="inqType">
+                    <option value="Pilot Shop Onboarding">Pilot Shop</option>
+                    <option value="Startup Program / Cloud Credits">Startup Program</option>
+                    <option value="Investor / Angel Intro">Investor Intro</option>
+                    <option value="Partner / Distributor">Partnership</option>
+                  </select>
+                </div>
+                <div class="field full">
+                  <label for="inqOrg">Shop / Organization</label>
+                  <input type="text" id="inqOrg" placeholder="e.g. Sharma Kirana / Google for Startups">
+                </div>
+                <div class="field full">
+                  <label for="inqMsg">Message</label>
+                  <textarea id="inqMsg" rows="2" placeholder="Counters needed or program notes..."></textarea>
+                </div>
+              </div>
+              <div class="cta-row" style="margin-top:14px">
+                <button type="submit" class="btn btn-primary" style="padding:10px 18px;font-size:0.84rem">Generate &amp; Copy Brief</button>
+                <button type="button" class="btn btn-secondary" style="padding:10px 16px;font-size:0.84rem" id="copyInquiryBtn">Copy Text</button>
+              </div>
+            </form>
+            <div id="inquiryResultBox" style="display:none;margin-top:14px;padding:12px;border-radius:12px;background:var(--emerald-soft);border:1px solid rgba(16,185,129,0.35)"></div>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer id="contact">
+    <div class="wrap">
+      <div class="foot-meta">
+        <span>Partnerships · Pilot Shops · Startup Programs</span>
+        <span>Delhi, IN · <b id="clock2">--:--:-- IST</b></span>
+        <span><a href="mailto:hello@swiftpos.cv" style="color:inherit">hello@swiftpos.cv</a> · Usually replies within 24h</span>
+      </div>
+      <div class="talk">
+        <a href="mailto:hello@swiftpos.cv">hello@swiftpos.cv ↗</a>
+      </div>
+      <div class="foot-bottom">
+        <span><b>SwiftPOS®</b> · Voice &amp; Offline AI Billing for Indian Retail</span>
+        <span>Founded 2026 · Bootstrapped · © 2026 SwiftPOS</span>
+      </div>
+    </div>
+  </footer>
+
+  <!-- Thermal & WhatsApp Receipt Preview Modal -->
+  <div class="modal-backdrop" id="billModal" role="dialog" aria-modal="true" aria-labelledby="billModalTitle">
+    <div class="modal-card">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px">
+        <h3 id="billModalTitle" style="font-family:var(--font-display);font-size:1.05rem;font-weight:800">Receipt Preview</h3>
+        <button type="button" id="closeBillModal" style="padding:5px 12px;border-radius:999px;border:1px solid var(--line-strong);font-size:0.78rem">Close</button>
+      </div>
+      <div id="billModalBody"></div>
     </div>
   </div>
-</section>
 
-<section id="founder" style="padding-top:30px">
-  <div class="wrap">
-    <p class="label reveal">About the founder</p>
-    <h2 class="big-title reveal">Pranshu<br><span class="outline">Rakheja</span></h2>
-    <p class="lead reveal">19-year-old builder from Uttam Nagar, Delhi — shipping SwiftPOS end-to-end from a phone, with AI-assisted development. Product, code, testing and releases, in public.</p>
-    <div class="ftable">
-      <div class="frow reveal"><span class="k">Name</span><span class="v">Pranshu Rakheja</span></div>
-      <div class="frow reveal"><span class="k">Role</span><span class="v">Founder &amp; builder<small>Product, engineering, releases</small></span></div>
-      <div class="frow reveal"><span class="k">Status</span><span class="v">Bootstrapped<small>Early-stage, building independently</small></span></div>
-      <div class="frow reveal"><span class="k">Building</span><span class="v">SwiftPOS<small>Ships real product, not mockups</small></span></div>
-      <div class="frow reveal"><span class="k">Business model</span><span class="v">One-time licence + cloud &amp; AI<small>Owned by the shop, not rented monthly</small></span></div>
-      <div class="frow reveal"><span class="k">Based in</span><span class="v">Delhi, India<small>Building for India's small retailers</small></span></div>
-    </div>
-    <div class="links reveal">
-      <a href="https://github.com/jackbhai" target="_blank" rel="noopener">GitHub ↗</a>
-      <a href="https://jackbhai.github.io/swiftpos-pro/" target="_blank" rel="noopener">Live product ↗</a>
-      <a href="https://www.instagram.com/jackbhaii" target="_blank" rel="noopener">Instagram ↗</a>
-    </div>
-  </div>
-</section>
-
-<footer id="contact">
-  <div class="glow"></div>
-  <div class="wrap">
-    <div class="foot-meta">
-      <span>Partnerships · Pilot shops · Startup programs</span>
-      <span>Delhi, IN · <b id="clock2">--:--:-- IST</b></span>
-      <span>Usually replies within 24h</span>
-    </div>
-    <div class="talk">
-      <a href="https://github.com/jackbhai" target="_blank" rel="noopener">Let's</a>
-      <a class="outline" href="https://www.instagram.com/jackbhaii" target="_blank" rel="noopener">Talk ↗</a>
-    </div>
-    <p class="lead" style="margin-top:30px;position:relative;z-index:2">For partnerships, pilot shops and startup-program enquiries, reach out on GitHub or Instagram. A company-domain email is being set up with our custom domain.</p>
-    <div class="foot-bottom">
-      <span><strong style="color:var(--ink)">SwiftPOS</strong> · AI-powered billing for Indian retail</span>
-      <span>Founded 2026 · Bootstrapped</span>
-      <span>© 2026 SwiftPOS</span>
+  <!-- Printable Startup Fact Sheet / Pitch Modal -->
+  <div class="modal-backdrop" id="pitchModal" role="dialog" aria-modal="true" aria-labelledby="pitchModalTitle">
+    <div class="modal-card" style="width:min(640px,100%)">
+      <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:10px">
+        <div>
+          <span class="badge badge-indigo">Executive Fact Sheet · Verified</span>
+          <h3 id="pitchModalTitle" style="font-family:var(--font-display);font-size:1.3rem;font-weight:800;margin-top:6px">SwiftPOS — Startup Program Summary</h3>
+        </div>
+        <button type="button" class="no-print" id="closePitchModal" style="padding:5px 12px;border-radius:999px;border:1px solid var(--line-strong);font-size:0.78rem">Close</button>
+      </div>
+      <p style="font-size:0.86rem;color:var(--ink-dim)">
+        Offline-first, Hindi voice-powered point-of-sale suite built for India's small retail counters (kirana, pharmacy, cafe, bakery, electronics, salon, hardware &amp; garage).
+      </p>
+      <div class="pitch-sheet-grid">
+        <div class="pitch-kv"><span>Founder &amp; Base</span><b>Pranshu Rakheja · Delhi, India</b></div>
+        <div class="pitch-kv"><span>Stage &amp; Status</span><b>Bootstrapped (2026) · Planning to raise</b></div>
+        <div class="pitch-kv"><span>Product Scale</span><b>11 Systems · 568+ Features · 700+ Tests</b></div>
+        <div class="pitch-kv"><span>Business Model</span><b>₹0 Starter + Optional ₹499/mo Cloud/AI</b></div>
+      </div>
+      <ul class="truth-list" style="margin-bottom:14px">
+        <li><b>Live Today:</b> Hindi/Hinglish voice billing, 0.4ms IndexedDB engine, GST/GSTR &amp; Khata, UPI QR, WhatsApp bills, Bluetooth/USB ESC/POS print.</li>
+        <li><b>In Development:</b> Natural-language AI shopkeeper assistant &amp; voice-first onboarding.</li>
+        <li><b>Cloud/AI Roadmap:</b> Google Vertex AI (Gemini), Azure OpenAI, AWS Bedrock, ElevenLabs Hindi Voice, Cloudflare Workers/R2.</li>
+        <li><b>Live Product:</b> https://jackbhai.github.io/swiftpos-pro/</li>
+      </ul>
+      <div class="cta-row no-print" style="margin-top:10px">
+        <button type="button" class="btn btn-primary" style="padding:9px 18px;font-size:0.82rem" id="copyPitchBtn">Copy Pitch Pack</button>
+        <button type="button" class="btn btn-secondary" style="padding:9px 16px;font-size:0.82rem" id="printPitchBtn">Print / Save PDF</button>
+      </div>
     </div>
   </div>
-</footer>
-</main>
 
-<script>
-// IST clock
-function clock(){const t=new Date().toLocaleTimeString('en-IN',{timeZone:'Asia/Kolkata',hour12:false});
-  document.getElementById('clock').textContent=t+' IST';document.getElementById('clock2').textContent=t+' IST';}
-clock();setInterval(clock,1000);
+  <!-- Keyboard Command Palette (Ctrl+K / Cmd+K) -->
+  <div class="cmd-backdrop" id="cmdBackdrop" role="dialog" aria-modal="true" aria-label="Quick command palette">
+    <div class="cmd-card">
+      <div class="cmd-head">
+        <svg class="svg-ic" viewBox="0 0 24 24" style="color:var(--muted)"><circle cx="11" cy="11" r="7"/><path d="M21 21l-4.35-4.35"/></svg>
+        <input type="text" id="cmdInput" placeholder="Jump to section, system, template, or switch theme..." aria-label="Search commands">
+        <button type="button" id="cmdCloseBtn" style="font-family:var(--font-mono);font-size:0.68rem;color:var(--muted);padding:3px 7px;border:1px solid var(--line);border-radius:6px">ESC</button>
+      </div>
+      <div class="cmd-list" id="cmdList"></div>
+    </div>
+  </div>
 
-// Loader percentage
-(function(){let p=0;const el=document.getElementById('pct');
-  const iv=setInterval(()=>{p+=Math.ceil(Math.random()*14);if(p>=100){p=100;clearInterval(iv);
-    setTimeout(()=>{document.getElementById('loader').classList.add('done');heroIn();},260);}
-    el.textContent=p;},95);})();
+  <!-- Non-blocking In-Page Toast -->
+  <div class="toast-banner" id="toastBanner" role="status" aria-live="polite"></div>
 
-// Waveform
-const wave=document.getElementById('wave');
-for(let i=0;i<22;i++){const b=document.createElement('i');b.style.animationDelay=(i*.07)+'s';b.style.animationDuration=(.7+Math.random()*.7)+'s';wave.appendChild(b);}
-
-// Voice billing demo
-const script=[
- {say:'"Do kilo atta, ek litre doodh…"',items:[['Aata 2 kg','Voice added',96],['Doodh 1 L','Voice added',66]]},
- {say:'"Barah ande aur ek bread bhi"',items:[['Ande × 12','Voice added',84],['Bread','Voice added',30]]}];
-const spoken=document.getElementById('spoken'),cart=document.getElementById('cart'),
-      totalEl=document.getElementById('total'),pay=document.getElementById('pay');
-const wait=ms=>new Promise(r=>setTimeout(r,ms));
-async function typeText(t){spoken.textContent='';for(const ch of t){spoken.textContent+=ch;await wait(38);}}
-async function demo(){while(true){
-  cart.innerHTML='';totalEl.textContent='₹0';pay.textContent='Collect payment';pay.classList.remove('done');
-  let total=0;
-  for(const step of script){await typeText(step.say);await wait(350);
-    for(const [name,note,price] of step.items){
-      const d=document.createElement('div');d.className='item';
-      d.innerHTML='<div>'+name+'<small>'+note+'</small></div><b>₹'+price+'</b>';
-      cart.appendChild(d);requestAnimationFrame(()=>d.classList.add('show'));
-      total+=price;totalEl.textContent='₹'+total;await wait(520);}
-    await wait(650);}
-  pay.textContent='Payment collected · Bill sent on WhatsApp';pay.classList.add('done');confetti();
-  await wait(3400);}}
-demo();
-function confetti(){const host=document.getElementById('phone'),colors=['#f5b301','#ff6a00','#2dd4bf','#ff4d6d','#38bdf8'];
-  for(let i=0;i<32;i++){const c=document.createElement('div');c.className='confetti';
-    c.style.background=colors[i%5];c.style.left='50%';c.style.top='78%';host.appendChild(c);
-    const a=Math.random()*Math.PI*2,d=90+Math.random()*150;
-    c.animate([{transform:'translate(0,0) rotate(0)',opacity:1},
-      {transform:'translate('+(Math.cos(a)*d)+'px,'+(Math.sin(a)*d-70)+'px) rotate('+(Math.random()*640-320)+'deg)',opacity:0}],
-      {duration:1100+Math.random()*600,easing:'cubic-bezier(.2,.8,.3,1)'}).onfinish=()=>c.remove();}}
-
-// Marquee
-const words=['Hindi voice billing','Offline-first','GST reports','Khata ledger','WhatsApp bills','Barcode checkout','QR ordering','Loyalty points','Dead-stock alerts','Bluetooth printing'];
-document.getElementById('mtrack').innerHTML=[...words,...words].map(w=>'<span>'+w+'</span>').join('');
-
-// Statement word split
-const st=document.getElementById('statement');
-st.innerHTML=st.textContent.trim().split(/\s+/).map(w=>{
-  const hl=['Hindi,','internet,','them'].includes(w)?' hl':'';
-  return '<span class="w'+hl+'">'+w+'</span>';}).join(' ');
-
-// Bars + QR pattern
-const bars=document.getElementById('bars'),hs=[52,84,64,112,92,140,118,164,128,150,104,170];
-hs.forEach(h=>{const b=document.createElement('i');b.dataset.h=h;b.style.height='10px';bars.appendChild(b);});
-const qr=document.getElementById('qr');
-for(let i=0;i<49;i++){const c=document.createElement('i');
-  const corner=(i<3||(i>6&&i<10)||(i>13&&i<17))||(i%7>3&&i<17)||(i>34&&i%7<3);
-  if(!corner&&Math.random()<.45)c.className='off';qr.appendChild(c);}
-
-// Workflow cards
-const flowData=[
- ['01','Install','The shop opens SwiftPOS on the phone it already owns. No terminals, no server, no setup visit.','Live counter in minutes'],
- ['02','Speak','Items are added by voice in Hindi, barcode scan, or search — whichever is fastest at that moment.','First bill in seconds'],
- ['03','Bill','GST-ready bill with split payment, loyalty points and a WhatsApp copy for the customer.','Paper optional'],
- ['04','Khata','Credit customers are tracked automatically; balances adjust on the next bill.','No notebook, no disputes'],
- ['05','Sync','When internet returns, data syncs to the cloud for backup and multi-device access.','Offline never blocks billing'],
- ['06','Grow','Dead-stock alerts, profit analytics and AI answers help the owner decide what to stock next.','Decisions from real data']];
-document.getElementById('flowTrack').innerHTML=flowData.map(f=>
- '<article class="fcard"><div class="fno">'+f[0]+'</div><h3>'+f[1]+'</h3><p>'+f[2]+'</p><div class="get"><b>You get</b>'+f[3]+'</div></article>').join('');
-
-// Progress bar
-addEventListener('scroll',()=>{const d=document.documentElement;
-  document.getElementById('progress').style.width=(d.scrollTop/(d.scrollHeight-d.clientHeight)*100)+'%';},{passive:true});
-
-// Hero entrance
-function heroIn(){
-  if(window.gsap){
-    gsap.to('.mega .inner',{y:0,duration:1.15,stagger:.13,ease:'power4.out'});
-    gsap.from('.hero-copy,.hero .cta,.scroll-hint',{y:44,opacity:0,duration:.95,stagger:.13,ease:'power3.out',delay:.5});
-    gsap.from('#phone',{y:130,opacity:0,rotate:5,duration:1.3,ease:'power4.out',delay:.4});
-    gsap.from('.float-tag',{scale:.6,opacity:0,duration:.8,stagger:.18,ease:'back.out(2)',delay:1});
-  }else{document.querySelectorAll('.mega .inner').forEach(e=>e.style.transform='none');}
-}
-
-// GSAP scroll choreography
-if(window.gsap&&window.ScrollTrigger){
-  gsap.registerPlugin(ScrollTrigger);
-  gsap.utils.toArray('.reveal').forEach(el=>gsap.to(el,{opacity:1,y:0,duration:1,ease:'power3.out',
-    scrollTrigger:{trigger:el,start:'top 88%'}}));
-  // Statement words light up while scrolling
-  gsap.to('#statement .w',{opacity:1,stagger:.06,ease:'none',
-    scrollTrigger:{trigger:'#statement',start:'top 82%',end:'bottom 45%',scrub:1}});
-  // Big titles slide
-  gsap.utils.toArray('.big-title').forEach(t=>gsap.from(t,{x:-70,opacity:0,duration:1,ease:'power3.out',
-    scrollTrigger:{trigger:t,start:'top 88%'}}));
-  // Project visuals parallax
-  gsap.utils.toArray('.p-visual .huge,.p-visual .bars,.p-visual .qr,.p-visual .chat').forEach(v=>
-    gsap.fromTo(v,{y:46},{y:-46,ease:'none',scrollTrigger:{trigger:v.closest('.project'),start:'top bottom',end:'bottom top',scrub:1}}));
-  // Bars grow
-  ScrollTrigger.create({trigger:'#bars',start:'top 86%',once:true,
-    onEnter:()=>document.querySelectorAll('#bars i').forEach((b,i)=>
-      gsap.to(b,{height:b.dataset.h+'px',duration:.9,delay:i*.06,ease:'back.out(1.6)'}))});
-  // Counters
-  document.querySelectorAll('.count').forEach(c=>{
-    ScrollTrigger.create({trigger:c,start:'top 90%',once:true,onEnter:()=>{
-      const to=+c.dataset.to,o={v:0};
-      gsap.to(o,{v:to,duration:1.6,ease:'power3.out',onUpdate:()=>c.textContent=Math.round(o.v)});}});});
-  // Workflow horizontal scroll (desktop + mobile, scrubbed)
-  const track=document.getElementById('flowTrack');
-  const getX=()=>-(track.scrollWidth-document.querySelector('.flow-wrap').clientWidth+40);
-  gsap.to(track,{x:getX,ease:'none',
-    scrollTrigger:{trigger:'#flow',start:'top 18%',end:()=>'+='+(track.scrollWidth*.75),
-      scrub:1,pin:false,invalidateOnRefresh:true,
-      onUpdate:s=>{document.getElementById('flowProg').style.width=(s.progress*100)+'%';
-        const cards=track.children,idx=Math.min(cards.length-1,Math.floor(s.progress*cards.length));
-        [...cards].forEach((c,i)=>c.classList.toggle('active',i===idx));}}});
-  // Footer talk lines
-  gsap.from('.talk a',{y:110,opacity:0,duration:1.05,stagger:.14,ease:'power4.out',
-    scrollTrigger:{trigger:'.talk',start:'top 88%'}});
-  // Floating tags + phone gentle motion
-  gsap.to('.ft1',{y:-14,duration:2.2,yoyo:true,repeat:-1,ease:'sine.inOut'});
-  gsap.to('.ft2',{y:12,duration:2.6,yoyo:true,repeat:-1,ease:'sine.inOut'});
-}else{
-  document.querySelectorAll('.reveal').forEach(e=>{e.style.opacity=1;e.style.transform='none';});
-  document.querySelectorAll('#statement .w').forEach(e=>e.style.opacity=1);
-}
-
-// Phone 3D tilt (hover devices)
-if(matchMedia('(hover:hover)').matches){
-  const phone=document.getElementById('phone');
-  phone.addEventListener('pointermove',e=>{const r=phone.getBoundingClientRect(),
-    x=(e.clientX-r.left)/r.width-.5,y=(e.clientY-r.top)/r.height-.5;
-    phone.style.transform='perspective(1000px) rotateY('+(x*14)+'deg) rotateX('+(-y*12)+'deg)';});
-  phone.addEventListener('pointerleave',()=>phone.style.transform='');
-}
-</script>
+  <!-- Synchronous Ordered Scripts -->
+  <script src="./vendor/three.min.js"></script>
+  <script src="./vendor/gsap.min.js"></script>
+  <script src="./vendor/ScrollTrigger.min.js"></script>
+  <script src="./vendor/lenis.min.js"></script>
+  <script src="./js/audio-engine.js"></script>
+  <script src="./js/webgl-stage.js"></script>
+  <script src="./js/simulators.js"></script>
+  <script src="./js/ultra.js"></script>
+  <script src="./js/animations.js"></script>
 </body>
 </html>
