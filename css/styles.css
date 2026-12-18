@@ -2704,3 +2704,60 @@ img, video, canvas, svg { max-width: 100%; }
 .merge-trust{max-width:760px;opacity:.88;border-left:3px solid #10b981;padding-left:14px}
 @media(max-width:480px){.merge-plan-hot{transform:none}.merge-shots{grid-template-columns:1fr}}
 @media (prefers-reduced-motion: reduce){.merge-shot,.merge-plan{transition:none!important;transform:none!important}}
+
+/* === 19 Dec improvement: no 3D bg, light motion, header fit, buy top === */
+html,body{overflow-x:clip;max-width:100%}
+body::before{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;
+ background:radial-gradient(60% 40% at 20% 0%,rgba(99,102,241,.18),transparent 60%),radial-gradient(50% 35% at 85% 10%,rgba(16,185,129,.14),transparent 60%);
+ animation:meshBreathe 14s ease-in-out infinite alternate}
+@keyframes meshBreathe{from{opacity:.55;transform:scale(1)}to{opacity:1;transform:scale(1.06)}}
+@keyframes floaty{0%,100%{transform:translateY(0)}50%{transform:translateY(-8px)}}
+@keyframes ctaShine{0%{background-position:-200% 0}100%{background-position:200% 0}}
+@keyframes chipPulse{0%,100%{box-shadow:0 0 0 0 rgba(16,185,129,.35)}50%{box-shadow:0 0 0 6px rgba(16,185,129,0)}}
+.hero-showcase-card{animation:floaty 7s ease-in-out infinite}
+.stat-chip .dot,.hero-telemetry .dot{animation:chipPulse 2.4s infinite}
+.nav-buy{position:relative;overflow:hidden;background:linear-gradient(110deg,#059669,#10b981 40%,#34d399 50%,#10b981 60%,#059669);background-size:200% 100%;animation:ctaShine 3.5s linear infinite;color:#fff!important;font-weight:800;white-space:nowrap}
+.demo-steps{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;margin-top:20px}
+.demo-card{margin:0;border-radius:18px;overflow:hidden;background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.09);transition:transform .35s ease}
+.demo-card:hover{transform:translateY(-6px)}
+.demo-card img{width:100%;height:auto;display:block}
+.demo-card figcaption{padding:14px 16px;display:grid;gap:4px}
+.demo-card figcaption span{opacity:.75;font-size:.9rem}
+.site-header{max-width:100vw}
+.nav-shell{max-width:100%;box-sizing:border-box}
+.nav-bar{max-width:100%;box-sizing:border-box;min-width:0}
+.nav-actions{min-width:0;flex-shrink:1}
+.logo{white-space:nowrap;min-width:0}
+@media (max-width:900px){.demo-steps{grid-template-columns:1fr}}
+@media (max-width:760px){
+ .lang-switcher,.theme-switcher,.sfx-btn,.cmd-trigger-btn kbd{display:none!important}
+ .nav-links{display:none!important}
+ .nav-bar{gap:8px;padding-left:10px;padding-right:10px}
+ .nav-actions{gap:8px}
+ .nav-buy{padding:9px 14px!important;font-size:.85rem}
+ .logo{font-size:1rem}
+}
+@media (max-width:380px){
+ .logo sup{display:none}
+ .nav-buy{padding:8px 11px!important;font-size:.8rem}
+ .hamburger{flex:0 0 auto}
+ .hero-title{font-size:clamp(1.9rem,11vw,2.6rem)}
+}
+@media (prefers-reduced-motion:reduce){body::before,.hero-showcase-card,.nav-buy{animation:none!important}}
+
+/* Loader — % counter + word reveal + curtain lift (halka, 1.1s) */
+#loader{position:fixed;inset:0;z-index:9999;background:#07090f;display:flex;align-items:center;justify-content:center;transition:transform .55s cubic-bezier(.76,0,.24,1)}
+#loader.loader-done{transform:translateY(-100%)}
+.loader-inner{text-align:center;padding:24px;width:min(420px,86vw)}
+.loader-word{font-size:clamp(2.6rem,12vw,4.2rem);font-weight:900;letter-spacing:-.03em;color:#fff;animation:loaderWord .7s cubic-bezier(.22,1,.36,1) both}
+.loader-word span{background:linear-gradient(90deg,#10b981,#6366f1);-webkit-background-clip:text;background-clip:text;color:transparent}
+.loader-tag{color:rgba(255,255,255,.65);margin:6px 0 26px;animation:loaderWord .7s .12s cubic-bezier(.22,1,.36,1) both}
+.loader-bar{height:3px;background:rgba(255,255,255,.12);border-radius:99px;overflow:hidden}
+.loader-bar i{display:block;height:100%;width:0;background:linear-gradient(90deg,#10b981,#6366f1);border-radius:99px}
+.loader-pct{margin-top:14px;font-size:2rem;font-weight:800;color:#fff;font-variant-numeric:tabular-nums}
+@keyframes loaderWord{from{opacity:0;transform:translateY(26px)}to{opacity:1;transform:none}}
+/* Marquee strip (reference-style pacing, apni copy) */
+.sp-marquee{overflow:hidden;white-space:nowrap;border-block:1px solid rgba(255,255,255,.08);padding:14px 0}
+.sp-marquee-track{display:inline-block;animation:spMarquee 26s linear infinite;font-weight:800;letter-spacing:.02em}
+@keyframes spMarquee{to{transform:translateX(-50%)}}
+@media (prefers-reduced-motion:reduce){.sp-marquee-track{animation:none}}

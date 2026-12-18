@@ -15,14 +15,14 @@
   <meta name="robots" content="index, follow">
   <meta property="og:type" content="website">
   <meta property="og:site_name" content="SwiftPOS">
-  <script type="application/ld+json">{"@context": "https://schema.org", "@graph": [{"@type": "Organization", "@id": "https://swiftpos.cv/#org", "name": "SwiftPOS", "url": "https://swiftpos.cv/", "email": "hello@swiftpos.cv", "foundingDate": "2026", "foundingLocation": {"@type": "Place", "name": "Delhi, India"}, "description": "Offline-first, Hindi voice-powered POS suite for Indian retail — 11 retail systems, GST, khata, dual-screen QR, thermal printing and WhatsApp bills.", "contactPoint": {"@type": "ContactPoint", "email": "hello@swiftpos.cv", "contactType": "partnerships"}}, {"@type": "WebSite", "@id": "https://swiftpos.cv/#site", "url": "https://swiftpos.cv/", "name": "SwiftPOS", "publisher": {"@id": "https://swiftpos.cv/#org"}}, {"@type": "SoftwareApplication", "name": "SwiftPOS", "applicationCategory": "BusinessApplication", "operatingSystem": "Web", "url": "https://swiftpos.cv/", "publisher": {"@id": "https://swiftpos.cv/#org"}, "offers": [{"@type":"Offer","name":"Free","price":"0","priceCurrency":"INR"},{"@type":"Offer","name":"Pro Monthly","price":"499","priceCurrency":"INR"},{"@type":"Offer","name":"Pro Yearly","price":"3999","priceCurrency":"INR"},{"@type":"Offer","name":"Lifetime","price":"14999","priceCurrency":"INR"}]}]}</script>
+  <script type="application/ld+json">{"@context": "https://schema.org", "@graph": [{"@type": "Organization", "@id": "https://swiftpos.cv/#org", "name": "SwiftPOS", "url": "https://swiftpos.cv/", "email": "hello@swiftpos.cv", "foundingDate": "2026", "foundingLocation": {"@type": "Place", "name": "Delhi, India"}, "description": "Offline-first, Hindi voice-powered POS suite for Indian retail — 11 retail systems, GST, khata, dual-screen QR, thermal printing and WhatsApp bills.", "contactPoint": {"@type": "ContactPoint", "email": "hello@swiftpos.cv", "contactType": "partnerships"}}, {"@type": "WebSite", "@id": "https://swiftpos.cv/#site", "url": "https://swiftpos.cv/", "name": "SwiftPOS", "publisher": {"@id": "https://swiftpos.cv/#org"}}, {"@type": "SoftwareApplication", "name": "SwiftPOS", "applicationCategory": "BusinessApplication", "operatingSystem": "Web", "url": "https://swiftpos.cv/", "publisher": {"@id": "https://swiftpos.cv/#org"}, "offers": [{"@type":"Offer","name":"Pro Monthly","price":"499","priceCurrency":"INR"},{"@type":"Offer","name":"Pro Yearly","price":"3999","priceCurrency":"INR"},{"@type":"Offer","name":"Lifetime","price":"14999","priceCurrency":"INR"}]}]}</script>
   <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%234f46e5'/%3E%3Cpath d='M38 10 16 37h14l-4 17 22-28H35z' fill='%23ffffff'/%3E%3C/svg%3E">
   <link rel="stylesheet" href="./css/fonts.css">
   <link rel="stylesheet" href="./css/styles.css">
 </head>
 <body>
-  <!-- 3D Acoustic Wave & Spatial Aurora WebGL Canvas -->
-  <canvas id="webgl-stage" aria-hidden="true"></canvas>
+<div id="loader" aria-hidden="true"><div class="loader-inner"><div class="loader-word">Swift<span>POS</span></div><div class="loader-tag">Bolo. Bill taiyaar.</div><div class="loader-bar"><i id="loaderFill"></i></div><div class="loader-pct" id="loaderPct">0%</div></div></div>
+<script>(function(){var l=document.getElementById('loader');if(!l)return;var rm=matchMedia('(prefers-reduced-motion: reduce)').matches;if(rm||sessionStorage.getItem('sp-loaded')){l.remove();return}sessionStorage.setItem('sp-loaded','1');var pct=document.getElementById('loaderPct'),fill=document.getElementById('loaderFill'),t0=performance.now(),D=1100;function step(t){var k=Math.min(1,(t-t0)/D),e=1-Math.pow(1-k,3),v=Math.round(e*100);pct.textContent=v+'%';fill.style.width=v+'%';if(k<1)requestAnimationFrame(step);else{l.classList.add('loader-done');setTimeout(function(){l.remove()},550)}}requestAnimationFrame(step);setTimeout(function(){if(l.parentNode)l.remove()},2600)})();</script>
   <div id="progress" aria-hidden="true"></div>
 
   <!-- Desktop Scroll-Spy Chapter Dock -->
@@ -91,8 +91,8 @@
             <span class="sfx-label">SFX</span>
           </button>
 
-          <a class="nav-cta" href="https://jackbhai.github.io/swiftpos-pro/" target="_blank" rel="noopener" data-cursor="OPEN">
-            Live App
+          <a class="nav-cta nav-buy" href="#pricing" data-cursor="BUY">
+            Buy Now
             <svg class="svg-ic" viewBox="0 0 24 24"><path d="M7 17L17 7M7 7h10v10"/></svg>
           </a>
 
@@ -118,8 +118,8 @@
     </div>
     <div style="display:grid;gap:10px">
       <button type="button" class="btn btn-secondary" style="width:100%" data-open-pitch>View Startup Pitch Sheet</button>
-      <a class="btn btn-primary" style="width:100%" href="https://jackbhai.github.io/swiftpos-pro/" target="_blank" rel="noopener">
-        Open Live SwiftPOS Pro
+      <a class="btn btn-primary" style="width:100%" href="#pricing">
+        Buy SwiftPOS — Plans Dekho
       </a>
     </div>
   </div>
@@ -164,8 +164,8 @@
             </div>
 
             <div class="cta-row">
-              <a class="btn btn-primary" href="https://jackbhai.github.io/swiftpos-pro/" target="_blank" rel="noopener" data-cursor="LAUNCH">
-                Try Live Product
+              <a class="btn btn-primary" href="#demo" data-cursor="DEMO">
+                Free Demo Dekho
                 <svg class="svg-ic" viewBox="0 0 24 24"><path d="M7 17L17 7M7 7h10v10"/></svg>
               </a>
               <a class="btn btn-secondary" href="#second-screen" data-cursor="MIRROR">
@@ -434,7 +434,7 @@
                   <span class="badge badge-live">SYSTEM RE-WIRE ACTIVE</span>
                   <h3 id="sysTitle" style="margin-top:6px">Kirana &amp; Supermarket</h3>
                 </div>
-                <a class="btn btn-theatre" style="padding:8px 15px;font-size:0.78rem" href="https://jackbhai.github.io/swiftpos-pro/" target="_blank" rel="noopener">
+                <a class="btn btn-theatre" style="padding:8px 15px;font-size:0.78rem" href="https://app.swiftpos.cv/" target="_blank" rel="noopener">
                   Open Live App
                   <svg class="svg-ic" viewBox="0 0 24 24"><path d="M7 17L17 7M7 7h10v10"/></svg>
                 </a>
@@ -535,6 +535,17 @@
     <!-- ====================================================================
          SECTION 5: SEARCHABLE REAL-PRODUCT FEATURE EXPLORER (568+)
          ==================================================================== -->
+    <section id="demo" style="padding-top:20px"><div class="wrap">
+<span class="eyebrow">Free Demo · Sirf Jhalak</span>
+<h2 class="section-title">2 minute ka demo — pura POS licence ke baad</h2>
+<p class="merge-sub">Ye chhota guided demo hai taaki aap dekh sako bill kaise banta hai. Asal billing, khata aur reports licence key ke baad hi khulte hain.</p>
+<div class="demo-steps">
+<figure class="demo-card"><img src="./assets/images/shots/billing.webp" alt="Demo billing screen" width="720" height="450" loading="lazy" decoding="async"><figcaption><b>1. Item bolo ya tap karo</b><span>Hindi voice se bill me item judta hai.</span></figcaption></figure>
+<figure class="demo-card"><img src="./assets/images/shots/dashboard.webp" alt="Demo dashboard screen" width="720" height="450" loading="lazy" decoding="async"><figcaption><b>2. Din ki kamai dekho</b><span>Dashboard par bikri ek nazar me.</span></figcaption></figure>
+<figure class="demo-card"><img src="./assets/images/shots/khata.webp" alt="Demo khata screen" width="720" height="450" loading="lazy" decoding="async"><figcaption><b>3. Khata sambhalo</b><span>Udhaar saaf likha, behes khatm.</span></figcaption></figure>
+</div>
+<div class="cta-row" style="margin-top:18px"><a class="btn btn-primary" href="#pricing">Buy Now — Plans Dekho</a><a class="btn btn-secondary" href="mailto:hello@swiftpos.cv?subject=SwiftPOS%20demo%20chahiye">Demo ke liye mail karo</a></div>
+</div></section>
     <section id="app-screens" style="padding-top:20px"><div class="wrap">
 <span class="eyebrow">Asal App · Koi Mockup Nahi</span>
 <h2 class="section-title">Khud dekho — app andar se kaisa hai</h2>
@@ -852,8 +863,8 @@
       </div>
     <div class="merge-pricing"><span class="eyebrow">Plans — Saaf Keemat</span>
 <h2 class="section-title">Koi chhupa kharcha nahi</h2>
-<div class="merge-plans"><div class="merge-plan"><h3>Free</h3><div class="merge-price">₹0<small>hamesha ke liye</small></div><p>1 device · poora offline billing, khata, GST</p><a class="merge-cta" href="mailto:hello@swiftpos.cv?subject=Free%20plan%20chahiye">Free me shuru karo</a></div><div class="merge-plan merge-plan-hot"><span class="merge-plan-tag">Sabse Zyada Chuna Gaya</span><h3>Pro — Monthly</h3><div class="merge-price">₹499<small>/mahina</small></div><p>3 devices · cloud sync + AI assistant</p><a class="merge-cta" data-buy-plan="pro_month" href="mailto:hello@swiftpos.cv?subject=Pro%20—%20Monthly%20plan%20chahiye">Pro lo</a></div><div class="merge-plan"><h3>Pro — Yearly</h3><div class="merge-price">₹3,999<small>/saal</small></div><p>3 devices · 2 mahine se zyada bachat</p><a class="merge-cta" data-buy-plan="pro_year" href="mailto:hello@swiftpos.cv?subject=Pro%20—%20Yearly%20plan%20chahiye">Saal wala lo</a></div><div class="merge-plan"><h3>Lifetime</h3><div class="merge-price">₹14,999<small>ek baar</small></div><p>3 devices · kabhi renewal nahi</p><a class="merge-cta" data-buy-plan="lifetime" href="mailto:hello@swiftpos.cv?subject=Lifetime%20plan%20chahiye">Lifetime lo</a></div></div>
-<ol class="merge-steps"><li><b>1. Dukaan ki kism chuno</b><span>11 systems me se apna</span></li><li><b>2. Plan chuno</b><span>Free se shuru, jab chaho badlo</span></li><li><b>3. Licence key milegi</b><span>Email par turant</span></li><li><b>4. Key dalo, dukaan shuru</b><span>Minutes me pehla bill</span></li></ol>
+<div class="merge-plans"><div class="merge-plan"><h3>Free Demo</h3><div class="merge-price">₹0<small>sirf demo</small></div><p>Chhota guided demo — asal POS licence ke baad hi khulta hai</p><a class="merge-cta" href="#demo">Free demo dekho</a></div><div class="merge-plan merge-plan-hot"><span class="merge-plan-tag">Sabse Zyada Chuna Gaya</span><h3>Pro — Monthly</h3><div class="merge-price">₹499<small>/mahina</small></div><p>3 devices · cloud sync + AI assistant</p><a class="merge-cta" data-buy-plan="pro_month" href="mailto:hello@swiftpos.cv?subject=Pro%20—%20Monthly%20plan%20chahiye">Pro lo</a></div><div class="merge-plan"><h3>Pro — Yearly</h3><div class="merge-price">₹3,999<small>/saal</small></div><p>3 devices · 2 mahine se zyada bachat</p><a class="merge-cta" data-buy-plan="pro_year" href="mailto:hello@swiftpos.cv?subject=Pro%20—%20Yearly%20plan%20chahiye">Saal wala lo</a></div><div class="merge-plan"><h3>Lifetime</h3><div class="merge-price">₹14,999<small>ek baar</small></div><p>3 devices · kabhi renewal nahi</p><a class="merge-cta" data-buy-plan="lifetime" href="mailto:hello@swiftpos.cv?subject=Lifetime%20plan%20chahiye">Lifetime lo</a></div></div>
+<ol class="merge-steps"><li><b>1. Dukaan ki kism chuno</b><span>11 systems me se apna</span></li><li><b>2. Demo dekho, plan chuno</b><span>Free demo ke baad paid plan</span></li><li><b>3. Licence key milegi</b><span>Email par turant</span></li><li><b>4. Key dalo, dukaan shuru</b><span>Minutes me pehla bill</span></li></ol>
 <p class="merge-trust">Bharose ki baat, saaf shabdon me: aapka bikri, stock aur khata data aapke phone me rehta hai — hamare server par sirf licence record (dukaan ka naam, plan, device) rehta hai. Bas.</p></div>
       </section>
 
@@ -895,7 +906,7 @@
             </p>
             <ul class="truth-list" id="progFitList">
               <li>Under 2 years old (Founded 2026 in Delhi)</li>
-              <li>Live working offline-first MVP deployed at jackbhai.github.io/swiftpos-pro/</li>
+              <li>Live working offline-first MVP deployed at app.swiftpos.cv</li>
               <li>Bootstrapped, early-stage, planning to raise</li>
             </ul>
           </div>
@@ -951,7 +962,7 @@
             </button>
             <div class="faq-a">Default me saara data aapke khud ke phone me rehta hai. Cloud sync connect karne par bhi credentials device par hi store hote hain — beech me koi vendor proxy nahi hota.</div>
           </div>
-        <div class="faq-item"><button type="button" class="faq-q"><span>Plan lene par licence key kaise milegi?</span><svg class="svg-ic" viewBox="0 0 24 24"><polyline points="6 9 12 15 18 9"/></svg></button><div class="faq-a">hello@swiftpos.cv par mail karo ya Free plan se shuru karo — licence key email par milti hai, app me dalte hi dukaan shuru. Free plan me key ki zaroorat nahi.</div></div>
+        <div class="faq-item"><button type="button" class="faq-q"><span>Plan lene par licence key kaise milegi?</span><svg class="svg-ic" viewBox="0 0 24 24"><polyline points="6 9 12 15 18 9"/></svg></button><div class="faq-a">Buy button se plan lo ya hello@swiftpos.cv par mail karo — licence key email par milti hai, app me dalte hi dukaan shuru. Free sirf chhota demo hai, asal POS licence se khulta hai.</div></div>
 <div class="faq-item"><button type="button" class="faq-q"><span>GST ka hisaab aur report banegi kya?</span><svg class="svg-ic" viewBox="0 0 24 24"><polyline points="6 9 12 15 18 9"/></svg></button><div class="faq-a">Haan — har bill par GST slab ke hisaab se CGST/SGST khud judta hai, aur mahine ki GST report ek tap me taiyaar milti hai.</div></div>
         </div>
       </div>
@@ -973,9 +984,9 @@
               <div class="frow"><span class="k">Location</span><span>Delhi, India</span></div>
             </div>
             <div class="cta-row" style="margin-top:18px">
-              <a class="btn btn-secondary" style="padding:10px 18px;font-size:0.84rem" href="https://github.com/jackbhai" target="_blank" rel="noopener">GitHub ↗</a>
+              <a class="btn btn-secondary" style="padding:10px 18px;font-size:0.84rem" href="mailto:hello@swiftpos.cv">hello@swiftpos.cv</a>
               <a class="btn btn-secondary" style="padding:10px 18px;font-size:0.84rem" href="https://www.instagram.com/jackbhaii" target="_blank" rel="noopener">Instagram ↗</a>
-              <a class="btn btn-primary" style="padding:10px 18px;font-size:0.84rem" href="https://jackbhai.github.io/swiftpos-pro/" target="_blank" rel="noopener">Live POS ↗</a>
+              <a class="btn btn-primary" style="padding:10px 18px;font-size:0.84rem" href="https://app.swiftpos.cv/" target="_blank" rel="noopener">App Kholo ↗</a>
             </div>
           </div>
 
@@ -1071,7 +1082,7 @@
         <li><b>Live Today:</b> Hindi/Hinglish voice billing, 0.4ms IndexedDB engine, GST/GSTR &amp; Khata, UPI QR, WhatsApp bills, Bluetooth/USB ESC/POS print.</li>
         <li><b>In Development:</b> Natural-language AI shopkeeper assistant &amp; voice-first onboarding.</li>
         <li><b>Cloud/AI Roadmap:</b> Google Vertex AI (Gemini), Azure OpenAI, AWS Bedrock, ElevenLabs Hindi Voice, Cloudflare Workers/R2.</li>
-        <li><b>Live Product:</b> https://jackbhai.github.io/swiftpos-pro/</li>
+        <li><b>Live Product:</b> https://app.swiftpos.cv/</li>
       </ul>
       <div class="cta-row no-print" style="margin-top:10px">
         <button type="button" class="btn btn-primary" style="padding:9px 18px;font-size:0.82rem" id="copyPitchBtn">Copy Pitch Pack</button>
@@ -1096,12 +1107,10 @@
   <div class="toast-banner" id="toastBanner" role="status" aria-live="polite"></div>
 
   <!-- Synchronous Ordered Scripts -->
-  <script src="./vendor/three.min.js"></script>
   <script src="./vendor/gsap.min.js"></script>
   <script src="./vendor/ScrollTrigger.min.js"></script>
   <script src="./vendor/lenis.min.js"></script>
   <script src="./js/audio-engine.js"></script>
-  <script src="./js/webgl-stage.js"></script>
   <script src="./js/simulators.js"></script>
   <script src="./js/ultra.js"></script>
   <script src="./js/animations.js"></script>
