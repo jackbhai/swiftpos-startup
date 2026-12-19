@@ -10,10 +10,12 @@
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="SwiftPOS">
 <meta property="og:url" content="https://swiftpos.cv/">
-<meta property="og:image" content="https://swiftpos.cv/assets/images/hero-pos-aurora.jpg">
+<meta property="og:image" content="https://swiftpos.cv/assets/images/og-share.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
 <meta name="twitter:card" content="summary_large_image">
 <link rel="canonical" href="https://swiftpos.cv/">
-<meta name="theme-color" content="#0b1726">
+<meta name="theme-color" content="#06101c">
 <meta name="robots" content="index, follow">
 <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"Organization","@id":"https://swiftpos.cv/#org","name":"SwiftPOS","url":"https://swiftpos.cv/","email":"hello@swiftpos.cv","foundingDate":"2026","foundingLocation":{"@type":"Place","name":"Delhi, India"},"founder":{"@type":"Person","name":"Pranshu Rakheja","jobTitle":"Founder and Builder","email":"hello@swiftpos.cv"}},{"@type":"SoftwareApplication","name":"SwiftPOS","applicationCategory":"BusinessApplication","operatingSystem":"Web, Android, Windows","url":"https://swiftpos.cv/","offers":[{"@type":"Offer","name":"Free","price":"0","priceCurrency":"INR"},{"@type":"Offer","name":"Pro Monthly","price":"499","priceCurrency":"INR"},{"@type":"Offer","name":"Pro Yearly","price":"3999","priceCurrency":"INR"},{"@type":"Offer","name":"Lifetime","price":"14999","priceCurrency":"INR"}]},{"@type":"FAQPage","mainEntity":[{"@type":"Question","name":"Does SwiftPOS work without internet?","acceptedAnswer":{"@type":"Answer","text":"Yes. Billing, stock, khata and reports work fully offline on your phone. Internet is needed only for activation, optional sync to your own database, and WhatsApp sending."}},{"@type":"Question","name":"Where does my shop data live, and how does cloud sync work?","acceptedAnswer":{"@type":"Answer","text":"Your sales, stock and khata stay on your phone. Multi-device sync connects to your own database (Supabase, Firebase or REST) — your data never touches our servers. Optional AI features use your own Gemini or OpenAI key."}},{"@type":"Question","name":"What happens if my plan expires?","acceptedAnswer":{"@type":"Answer","text":"You get a 10-day grace period first. After that new billing pauses, but your old bills and full data always remain visible and exportable. Your data is never held hostage."}},{"@type":"Question","name":"Can I move my items from Vyapar, Busy or Excel?","acceptedAnswer":{"@type":"Answer","text":"Yes. SwiftPOS imports Vyapar, Busy and Tally CSV exports and Excel or CSV files, with a dry-run check before anything is written."}}]}]}</script>
 <link rel="icon" type="image/svg+xml" href="./assets/logo/favicon.svg">
@@ -285,10 +287,9 @@ table.cmp .yes{color:var(--green);font-weight:800}
 .d-chip{position:absolute;top:16px;padding:6px 13px;border-radius:99px;font-size:.76rem;font-weight:850;letter-spacing:.03em;z-index:3}
 .d-chip-calm{right:16px;background:rgba(0,230,140,.16);border:1px solid rgba(0,230,140,.5);color:#b9f5dd}
 .d-chip-chaos{left:16px;background:rgba(255,176,32,.14);border:1px solid rgba(255,176,32,.5);color:#ffd9a0}
-.d-bill,.d-paper{position:absolute;top:58px;width:min(430px,80%);border-radius:16px;padding:16px 18px}
-.d-bill{right:5%}.d-paper{left:5%}
+.d-bill,.d-paper{position:absolute;left:50%;top:58px;transform:translateX(-50%);width:min(430px,86%);border-radius:16px;padding:16px 18px}
 .d-bill{background:rgba(9,22,34,.88);border:1px solid rgba(0,230,140,.45);box-shadow:0 22px 50px rgba(0,0,0,.45)}
-.d-paper{background:#efe6d4;color:#3a3126;transform:rotate(-1.2deg);box-shadow:0 22px 50px rgba(0,0,0,.5);font-family:'JetBrains Mono',ui-monospace,monospace}
+.d-paper{background:#efe6d4;color:#3a3126;transform:translateX(-50%) rotate(-1.2deg);box-shadow:0 22px 50px rgba(0,0,0,.5);font-family:'JetBrains Mono',ui-monospace,monospace}
 .d-bill-head,.d-paper-head{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-bottom:10px;font-size:.95rem}
 .d-live{color:#7dffc9;font-weight:800;font-size:.78rem}
 .d-paper-head span{color:#8a7a5f;font-size:.78rem}
@@ -317,7 +318,7 @@ table.cmp .yes{color:var(--green);font-weight:800}
 .d-steps{display:flex;gap:4px}
 .d-step{flex:1;text-align:center;min-width:0}
 .d-step i{display:block;width:15px;height:15px;margin:0 auto 7px;border-radius:50%;border:2px solid rgba(255,255,255,.28);background:transparent;transition:transform .3s,opacity .3s}
-.d-step small{display:block;color:var(--muted);font-size:.66rem;font-weight:750;line-height:1.3}
+.d-step small{display:block;color:var(--muted);font-size:.68rem;font-weight:750;line-height:1.3;overflow-wrap:anywhere}
 .d-step.done i{background:rgba(0,230,140,.55);border-color:var(--green)}
 .d-step.on i{background:var(--green);border-color:var(--green);transform:scale(1.35);box-shadow:0 0 14px rgba(0,230,140,.75)}
 .d-step.on small{color:#b9f5dd}
@@ -345,7 +346,7 @@ table.cmp .yes{color:var(--green);font-weight:800}
 .d-issue.fixed{border-color:rgba(0,230,140,.55)}
 .d-issue.fixed em{color:#7dffc9}
 @media(max-width:820px){.d-grid{grid-template-columns:1fr}.d-doctor{grid-template-columns:1fr}.d-chaos{height:370px}}
-@media(max-width:420px){.d-layer{padding:16px}.d-bill,.d-paper{width:84%;padding:13px 14px}.d-row,.d-prow{font-size:.82rem}}
+@media(max-width:420px){.d-layer{padding:16px}.d-bill,.d-paper{width:92%;padding:13px 14px}.d-row,.d-prow{font-size:.82rem}}
 /* lite mode: weak phones + reduced motion */
 html.lite .aurora i,html.lite .marquee-track,html.lite .switch-note .dot,html.lite .d-spin,html.lite .d-batch-first::after{animation:none!important}
 html.lite .glass{backdrop-filter:none;-webkit-backdrop-filter:none}
@@ -362,16 +363,27 @@ html.lite .ww .w,html.lite .rise{transition-duration:.01s;transition-delay:0s}
   html{scroll-behavior:auto}
 }
 </style>
+<link rel="stylesheet" href="./css/ultra-glass.css">
 </head>
 <body>
 <div id="progressBeam" aria-hidden="true"></div>
-<div class="aurora" aria-hidden="true"><i></i><i></i></div>
+<div class="aurora" aria-hidden="true"><i></i><i></i><i></i></div>
+<div class="bg-grid" aria-hidden="true"></div>
+<div class="bg-grain" aria-hidden="true"></div>
+<div class="trade-motifs" id="tradeMotifs" aria-hidden="true">
+  <span class="motif motif-1"></span>
+  <span class="motif motif-2"></span>
+  <span class="motif motif-3"></span>
+</div>
+<canvas id="sparkCanvas" aria-hidden="true"></canvas>
+<div class="demo-toast" id="demoToast" role="status" aria-live="polite"></div>
 
 <header><div class="wrap">
   <div class="nav glass">
     <a class="brand" href="#top"><img src="./assets/logo/icon.svg" alt="">SwiftPOS</a>
     <nav>
       <a href="#shops">Shop types</a>
+      <a href="#gallery">Screens</a>
       <a href="#demo">Live demo</a>
       <a href="#capabilities">Features</a>
       <a href="#pricing">Pricing</a>
@@ -382,7 +394,7 @@ html.lite .ww .w,html.lite .rise{transition-duration:.01s;transition-delay:0s}
   </div>
 </div>
   <div class="wrap"><div class="quickjump" aria-label="Quick links">
-    <a href="#shops">Shop types</a><a href="#demo">Live demo</a><a href="#capabilities">Features</a><a href="#pricing">Pricing</a><a href="#faq">FAQ</a><a href="#founder">Founder</a>
+    <a href="#shops">Shop types</a><a href="#gallery">Screens</a><a href="#studio">Hardware</a><a href="#demo">Live demo</a><a href="#capabilities">Features</a><a href="#pricing">Pricing</a><a href="#faq">FAQ</a><a href="#founder">Founder</a>
   </div></div>
 </header>
 
@@ -391,8 +403,8 @@ html.lite .ww .w,html.lite .rise{transition-duration:.01s;transition-delay:0s}
   <section class="hero"><div class="wrap">
     <div class="hero-grid">
       <div>
-        <span class="badge rise">Offline-first billing for Indian shops</span>
-        <h1 class="ww" data-cfg="hero-title">Billing software made for <span class="hl">your shop,</span> not every shop.</h1>
+        <span class="badge rise"><span class="badge-dot" aria-hidden="true"></span>Offline-first billing for Indian shops</span>
+        <h1 class="ww" data-cfg="hero-title">Billing software made for <span class="hl">your shop,<svg class="hl-underline" viewBox="0 0 260 12" preserveAspectRatio="none" aria-hidden="true"><defs><linearGradient id="hlGrad" x1="0" x2="1" y1="0" y2="0"><stop offset="0%" stop-color="#00e68c"/><stop offset="60%" stop-color="#00bfa6"/><stop offset="100%" stop-color="#38bdf8"/></linearGradient></defs><path d="M3 9 C 65 2, 185 2, 257 8"/></svg></span> not every shop.</h1>
         <p class="lead ww" data-cfg="hero-subtitle">GST bills, khata, stock and WhatsApp bills in seconds — even with no internet. Your shop data stays on your phone, not on our server.</p>
         <div class="cta-row rise">
           <a class="btn btn-p" href="#pricing" data-buy-plan="free"><span data-cfg="hero-cta">Start free — ₹0, no card needed</span></a>
@@ -401,9 +413,12 @@ html.lite .ww .w,html.lite .rise{transition-duration:.01s;transition-delay:0s}
         <p class="micro-trust rise">7-day refund · 10-day grace · Own your data · <span data-gst-doc="Payment receipt">Payment receipt</span></p>
       </div>
       <div class="hero-phone rise">
-        <span class="hero-chip hero-chip-a glass"><b>GST bill</b> in seconds</span>
+        <div class="hero-halo" aria-hidden="true"></div>
+        <div class="hero-orbit" aria-hidden="true"></div>
+        <span class="hero-chip hero-chip-a glass"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="var(--accent)" stroke-width="2.4" stroke-linecap="round"><path d="M13 2 4 14h6l-1 8 9-12h-6l1-8z"/></svg><span><b>Bill</b> in seconds</span></span>
         <figure class="phone"><img id="heroShot" src="./assets/shots/trades/grocery-billing.webp" alt="SwiftPOS billing screen on a phone" width="390" height="844" fetchpriority="high"><figcaption id="heroCap">Grocery / Kirana billing</figcaption></figure>
-        <span class="hero-chip hero-chip-b glass">Works <b>fully offline</b></span>
+        <span class="hero-chip hero-chip-b glass"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="var(--accent)" stroke-width="2.3" stroke-linecap="round"><path d="M5 12a10 10 0 0 1 14 0M8.5 15.5a5 5 0 0 1 7 0"/><circle cx="12" cy="19" r="1" fill="var(--accent)"/><path d="m3 3 18 18"/></svg><span><b>0 Mbps</b> still bills</span></span>
+        <span class="hero-chip hero-chip-c glass"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="var(--accent)" stroke-width="2.3" stroke-linecap="round"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><path d="M14 14h3v3h-3zM21 14v.01M14 21v.01M18 18h3v3h-3z"/></svg><span>Exact <b>UPI QR</b></span></span>
       </div>
     </div>
     <div class="stats">
@@ -440,6 +455,81 @@ html.lite .ww .w,html.lite .rise{transition-duration:.01s;transition-delay:0s}
     </div>
   </div></section>
 
+  <!-- REAL APP SCREEN GALLERY (3D DECK + FULLSCREEN LIGHTBOX) -->
+  <section id="gallery"><div class="wrap">
+    <div class="gal-head">
+      <div>
+        <span class="eyebrow">Inside the real app</span>
+        <h2 class="title ww">Actual AMOLED screens. Zero mockups.</h2>
+        <p class="sub">Tap any phone to inspect it full-screen. Fast dark UI built to stay sharp on sunny counters and save battery all day.</p>
+      </div>
+      <div class="gal-arrows" aria-label="Scroll screenshots">
+        <button type="button" class="gal-arrow" id="galPrev" aria-label="Previous screens">‹</button>
+        <button type="button" class="gal-arrow" id="galNext" aria-label="Next screens">›</button>
+      </div>
+    </div>
+    <div class="gal-track" id="galTrack">
+      <button type="button" class="gal-card" data-shot="./assets/shots/trades/grocery-billing.webp" data-title="Grocery / Kirana Billing" data-sub="Barcode scan, loose weight, GST, discount &amp; quick cart"><figure class="phone"><img src="./assets/shots/trades/grocery-billing.webp" alt="SwiftPOS Grocery billing screen" width="390" height="844" loading="lazy" decoding="async"></figure><div class="gal-meta"><b>Grocery Billing</b><small>Zoom ↗</small></div></button>
+      <button type="button" class="gal-card" data-shot="./assets/shots/trades/garage-main.webp" data-title="Auto Garage Job Cards" data-sub="JC-1044 Hyundai i20 &amp; JC-1043 Honda City — stages, tech &amp; bill in one tap"><figure class="phone"><img src="./assets/shots/trades/garage-main.webp" alt="SwiftPOS Auto Garage job cards screen" width="390" height="844" loading="lazy" decoding="async"></figure><div class="gal-meta"><b>Garage Job Cards</b><small>Zoom ↗</small></div></button>
+      <button type="button" class="gal-card" data-shot="./assets/shots/trades/restaurant-main.webp" data-title="Restaurant Live Orders &amp; KDS" data-sub="Order board, kitchen display, avg prep time &amp; one-tap billing"><figure class="phone"><img src="./assets/shots/trades/restaurant-main.webp" alt="SwiftPOS Restaurant live orders screen" width="390" height="844" loading="lazy" decoding="async"></figure><div class="gal-meta"><b>Live Kitchen Board</b><small>Zoom ↗</small></div></button>
+      <button type="button" class="gal-card" data-shot="./assets/shots/trades/salon-main.webp" data-title="Salon Appointments &amp; Slots" data-sub="Day schedule, chair resources, waitlist &amp; expected revenue"><figure class="phone"><img src="./assets/shots/trades/salon-main.webp" alt="SwiftPOS Salon appointments screen" width="390" height="844" loading="lazy" decoding="async"></figure><div class="gal-meta"><b>Salon Bookings</b><small>Zoom ↗</small></div></button>
+      <button type="button" class="gal-card" data-shot="./assets/images/shots/reports.webp" data-title="Revenue, GST &amp; Profit Reports" data-sub="Daily revenue vs profit chart, margin %, GST collected &amp; CSV export"><figure class="phone"><img src="./assets/images/shots/reports.webp" alt="SwiftPOS Analytics and profit reports screen" width="390" height="844" loading="lazy" decoding="async"></figure><div class="gal-meta"><b>Profit &amp; GST Reports</b><small>Zoom ↗</small></div></button>
+      <button type="button" class="gal-card" data-shot="./assets/images/shots/inventory.webp" data-title="Inventory &amp; Stock Control" data-sub="1,527+ active items, low-stock &amp; expiry filters, Camera Intake &amp; CSV import"><figure class="phone"><img src="./assets/images/shots/inventory.webp" alt="SwiftPOS Inventory screen" width="390" height="844" loading="lazy" decoding="async"></figure><div class="gal-meta"><b>Smart Inventory</b><small>Zoom ↗</small></div></button>
+      <button type="button" class="gal-card" data-shot="./assets/images/shots/customers.webp" data-title="Customers, Loyalty &amp; Dues" data-sub="Gold/VIP tiers, lifetime spend, loyalty points, credit due &amp; WhatsApp outreach"><figure class="phone"><img src="./assets/images/shots/customers.webp" alt="SwiftPOS Customers and loyalty screen" width="390" height="844" loading="lazy" decoding="async"></figure><div class="gal-meta"><b>Customers &amp; Loyalty</b><small>Zoom ↗</small></div></button>
+      <button type="button" class="gal-card" data-shot="./assets/shots/trades/sweets-billing.webp" data-title="Sweets / Mithai Counter" data-sub="Per-kg &amp; box billing for Kaju Katli, Laddu, Jalebi &amp; festival gift boxes"><figure class="phone"><img src="./assets/shots/trades/sweets-billing.webp" alt="SwiftPOS Sweets billing screen" width="390" height="844" loading="lazy" decoding="async"></figure><div class="gal-meta"><b>Mithai Counter</b><small>Zoom ↗</small></div></button>
+      <button type="button" class="gal-card" data-shot="./assets/images/shots/khata.webp" data-title="Khata &amp; Credit Ledger" data-sub="Customer-wise dues, payment history &amp; WhatsApp reminders"><figure class="phone"><img src="./assets/images/shots/khata.webp" alt="SwiftPOS Khata ledger screen" width="390" height="844" loading="lazy" decoding="async"></figure><div class="gal-meta"><b>Khata Ledger</b><small>Zoom ↗</small></div></button>
+      <button type="button" class="gal-card" data-shot="./assets/images/shots/orders.webp" data-title="Orders &amp; Home Delivery" data-sub="Pending to delivered — customer, items, amount &amp; status on every card"><figure class="phone"><img src="./assets/images/shots/orders.webp" alt="SwiftPOS Orders and delivery screen" width="390" height="844" loading="lazy" decoding="async"></figure><div class="gal-meta"><b>Orders &amp; Delivery</b><small>Zoom ↗</small></div></button>
+    </div>
+  </div></section>
+
+  <!-- HARDWARE & OFFLINE ENGINE STUDIO -->
+  <section id="studio"><div class="wrap">
+    <span class="eyebrow">Architecture &amp; hardware</span>
+    <h2 class="title ww">Engineered for real Indian counters.</h2>
+    <p class="sub">No heavy IT setup. Your phone runs the core engine offline, connects cleanly to thermal printers &amp; displays, and never sends your shop records to our server.</p>
+    <details class="studio-acc glass rise">
+      <summary><span>Offline engine, printers, second screen &amp; 14 systems<small>Tap to open the hardware &amp; architecture view</small></span><span class="chev"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><polyline points="6 9 12 15 18 9"/></svg></span></summary>
+      <div class="studio-acc-body">
+    <div class="studio-grid">
+      <article class="studio-card rise">
+        <img src="./assets/images/midnight-mesh-engine.webp" alt="SwiftPOS offline-first local core engine visualization" width="1040" height="585" loading="lazy" decoding="async">
+        <div class="studio-copy">
+          <span class="studio-chip">0 Mbps core engine</span>
+          <h3>Offline-first IndexedDB storage</h3>
+          <p>Everything bills locally on your phone at instant speed. Connect your own Supabase, Firebase or REST database whenever you want multi-device sync.</p>
+        </div>
+      </article>
+      <article class="studio-card rise">
+        <img src="./assets/images/hardware-studio-dark.webp" alt="Bluetooth and USB thermal printer with glass UPI QR stand" width="960" height="620" loading="lazy" decoding="async">
+        <div class="studio-copy">
+          <span class="studio-chip">Printers &amp; QR</span>
+          <h3>58mm / 80mm thermal &amp; UPI stand</h3>
+          <p>Bluetooth &amp; USB printers, barcode scanners, cash drawer kick pulse, or skip hardware and share WhatsApp bills straight from your phone.</p>
+        </div>
+      </article>
+    </div>
+    <div class="studio-grid studio-grid-rev">
+      <article class="studio-card rise">
+        <img src="./assets/images/display-duo-dark.webp" alt="Phone counter billing paired with a customer-facing second display" width="960" height="620" loading="lazy" decoding="async">
+        <div class="studio-copy">
+          <span class="studio-chip">Second screen</span>
+          <h3>Live customer-facing display</h3>
+          <p>Mirror the cart, discount savings and exact-amount UPI QR onto a second phone or tablet at the counter.</p>
+        </div>
+      </article>
+      <article class="studio-card rise">
+        <img src="./assets/images/systems-bento-glass.webp" alt="14 modular trade systems connected cleanly inside SwiftPOS" width="1040" height="585" loading="lazy" decoding="async">
+        <div class="studio-copy">
+          <span class="studio-chip">14 modular systems</span>
+          <h3>One platform, reshaped per shop</h3>
+          <p>Pick your trade once — screens, wording, capture fields, receipt templates and defaults adapt cleanly without clutter from other industries.</p>
+        </div>
+      </article>
+    </div>
+      </div>
+    </details>
+  </div></section>
+
   <!-- LIVE DEMO -->
   <section id="demo"><div class="wrap">
     <span class="eyebrow">Live demo</span>
@@ -470,10 +560,21 @@ html.lite .ww .w,html.lite .rise{transition-duration:.01s;transition-delay:0s}
           <button type="button" data-fmt="a4">A4 GST</button>
           <button type="button" data-fmt="wa">WhatsApp Bill</button>
         </div>
-        <div class="receipt" id="receipt" aria-live="polite"></div>
+        <div class="printer-shell">
+          <div class="printer-bar">
+            <span class="printer-led" id="printerLed"><i></i><span id="printerLedTx">ONLINE · READY</span></span>
+            <span>THERMAL PREVIEW</span>
+          </div>
+          <div class="printer-slot" aria-hidden="true"></div>
+          <div class="receipt-stage">
+            <div class="receipt-scan" id="receiptScan" aria-hidden="true"></div>
+            <div class="receipt" id="receipt" aria-live="polite"></div>
+          </div>
+        </div>
         <div class="cta-row" style="justify-content:flex-start;margin-top:18px">
-          <a class="btn btn-p" href="#pricing" data-buy-plan="free" id="demoClaim">Claim this setup — start free</a>
-          <button class="btn btn-g" type="button" id="demoClear">Clear bill</button>
+          <button class="btn btn-p" type="button" id="demoPaid">Mark demo bill paid</button>
+          <a class="btn btn-g" href="#pricing" data-buy-plan="free" id="demoClaim">Claim setup — free</a>
+          <button class="btn btn-g" type="button" id="demoClear">Clear</button>
         </div>
       </div>
     </div>
@@ -486,7 +587,10 @@ html.lite .ww .w,html.lite .rise{transition-duration:.01s;transition-delay:0s}
     <p class="sub">Paper khata, a slow app and a queue on one side — your SwiftPOS counter on the other. Drag the handle, then tap through the trade previews below. Every card is an interactive preview with sample data.</p>
     <div class="d-head">
       <span class="d-tag">Interactive preview · sample data</span>
-      <button type="button" class="d-sound" id="dSound" aria-pressed="false"><span class="d-sound-dot" aria-hidden="true"></span>Sound FX: <b id="dSoundState">Off</b></button>
+      <div class="d-controls">
+        <button type="button" class="d-sound" id="dMotion" aria-pressed="true"><span class="d-sound-dot" aria-hidden="true"></span>Motion: <b id="dMotionState">Full</b></button>
+        <button type="button" class="d-sound" id="dSound" aria-pressed="false"><span class="d-sound-dot" aria-hidden="true"></span>Sound FX: <b id="dSoundState">Off</b></button>
+      </div>
     </div>
     <div class="d-chaos glass rise" id="dChaos" style="--p:52">
       <div class="d-layer d-calm" aria-hidden="true">
@@ -521,7 +625,15 @@ html.lite .ww .w,html.lite .rise{transition-duration:.01s;transition-delay:0s}
       <article class="d-card glass rise">
         <div class="d-card-head"><h3>Restaurant order tracker</h3><span class="d-tag">Interactive preview</span></div>
         <p>Table 6 · 2 × Paneer Tikka, 4 × Garlic Naan. Tap to move the order through the kitchen.</p>
-        <div class="d-steps" data-steps="Received,KOT sent,Cooking,Ready,Served,Billed"></div>
+        <div class="d-scene">
+          <div class="d-pot" id="dPot" aria-hidden="true">
+            <i class="d-steam s1"></i><i class="d-steam s2"></i><i class="d-steam s3"></i>
+            <svg width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="var(--accent)" stroke-width="1.9" stroke-linecap="round"><path d="M3 16h18M5 16a7 7 0 0 1 14 0"/><circle cx="12" cy="7" r="1.4"/></svg>
+          </div>
+          <div class="d-scene-copy"><b id="dSceneTitle">Order received</b><small id="dSceneSub">Sent from table 6 QR menu</small></div>
+          <button type="button" class="d-btn d-btn-ghost d-waiter" id="dWaiterBtn" style="margin-top:0;padding:8px 12px;font-size:.78rem">Call waiter</button>
+        </div>
+        <div class="d-steps" id="dRestSteps" data-steps="Received,KOT sent,Cooking,Ready,Served,Billed"></div>
         <button type="button" class="d-btn" data-advance>Move to KOT sent</button>
       </article>
 
@@ -540,7 +652,7 @@ html.lite .ww .w,html.lite .rise{transition-duration:.01s;transition-delay:0s}
       <article class="d-card glass rise">
         <div class="d-card-head"><h3>Kirana home delivery</h3><span class="d-tag">Interactive preview</span></div>
         <p>Order #218 · Atta, rice, dal and oil for Gupta ji, two streets away. Tap to move it.</p>
-        <div class="d-track"><span class="d-track-fill" id="dDelFill"></span><span class="d-parcel" id="dParcel" aria-hidden="true"></span></div>
+        <div class="d-track"><span class="d-track-fill" id="dDelFill"></span><span class="d-parcel" id="dParcel" aria-hidden="true"><span class="d-parcel-ic"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M21 8 12 3 3 8v8l9 5 9-5V8z"/><path d="m3 8 9 5 9-5M12 13v8"/></svg></span></span></div>
         <div class="d-steps" data-steps="Pending,Packed,Out for delivery,Delivered" id="dDelSteps"></div>
         <button type="button" class="d-btn" data-advance>Mark packed</button>
       </article>
@@ -558,7 +670,10 @@ html.lite .ww .w,html.lite .rise{transition-duration:.01s;transition-delay:0s}
       <article class="d-card glass rise d-card-wide">
         <div class="d-card-head"><h3>Data Doctor mini-peek</h3><span class="d-tag">Interactive preview · sample data</span></div>
         <div class="d-doctor">
-          <div class="d-ring" aria-hidden="true"><span class="d-ring-num" id="dHealth">68</span><small>data health</small></div>
+          <div class="d-ring" id="dRing" aria-hidden="true">
+            <svg class="d-ring-svg" viewBox="0 0 130 130"><circle class="d-ring-track" cx="65" cy="65" r="56"/><circle class="d-ring-prog" cx="65" cy="65" r="56"/></svg>
+            <span class="d-ring-num" id="dHealth">68</span><small>data health</small>
+          </div>
           <div class="d-issues">
             <div class="d-issue" data-issue><span>12 items have no barcode</span><em>pending</em></div>
             <div class="d-issue" data-issue><span>3 items priced below cost</span><em>pending</em></div>
@@ -623,6 +738,7 @@ html.lite .ww .w,html.lite .rise{transition-duration:.01s;transition-delay:0s}
       <div class="roi-panel glass rise">
         <p style="color:var(--muted);font-weight:700">Counter time saved every month</p>
         <p class="roi-out" id="roiHours">15 hours</p>
+        <span class="roi-badge">Save ₹1,989/yr · almost 4 months FREE · ~₹11/day</span>
         <p style="color:var(--muted);margin-top:12px">Pro Yearly is ₹3,999 a year — about <b style="color:var(--text)">₹11 a day</b>. Monthly ₹499 × 12 = ₹5,988, so Yearly saves exactly <b style="color:var(--text)">₹1,989</b>, almost 4 months free.</p>
         <p style="color:var(--muted);margin-top:10px" id="roiValue"></p>
         <div class="cta-row" style="justify-content:flex-start;margin-top:16px">
@@ -652,7 +768,7 @@ html.lite .ww .w,html.lite .rise{transition-duration:.01s;transition-delay:0s}
     <div class="merge-plans">
       <div class="merge-plan"><h3>Free</h3><div class="merge-price">₹0<small>forever</small></div><p>1 device. Full billing for a single counter, offline-first.</p><a class="merge-cta" href="#pricing" data-buy-plan="free">Start free</a></div>
       <div class="merge-plan merge-plan-hot"><span class="merge-plan-tag">Most chosen</span><h3>Pro — Monthly</h3><div class="merge-price">₹499<small>/month</small></div><p>3 devices. Sync via your own database — your data never touches our servers.</p><a class="merge-cta" href="#pricing" data-buy-plan="pro_month">Get Pro</a></div>
-      <div class="merge-plan"><h3>Pro — Yearly</h3><div class="merge-price">₹3,999<small>/year</small></div><p>3 devices. Save ₹1,989 a year — almost 4 months free, about ₹11 a day.</p><a class="merge-cta" href="#pricing" data-buy-plan="pro_year">Get Yearly</a></div>
+      <div class="merge-plan merge-plan-best"><span class="merge-plan-tag merge-plan-tag-best">Best value · Save ₹1,989</span><h3>Pro — Yearly</h3><div class="merge-price">₹3,999<small>/year</small></div><p>3 devices. Save ₹1,989 a year — almost 4 months free, about ₹11 a day.</p><a class="merge-cta" href="#pricing" data-buy-plan="pro_year">Get Yearly</a></div>
       <div class="merge-plan"><h3>Lifetime</h3><div class="merge-price">₹14,999<small>one-time</small></div><p>3 devices. Pay once, never renew again. Break-even in about 2.5 years versus monthly.</p><a class="merge-cta" href="#pricing" data-buy-plan="lifetime">Get Lifetime</a></div>
     </div>
     <p class="merge-trust" data-cfg="pricing-note"></p>
@@ -722,7 +838,10 @@ html.lite .ww .w,html.lite .rise{transition-duration:.01s;transition-delay:0s}
     <span class="eyebrow">Founder</span>
     <h2 class="title ww">Built by one person, answerable to every shop.</h2>
     <div class="founder-grid glass rise">
-      <img src="./assets/images/founder-clean-studio.webp" alt="SwiftPOS founder workspace in Delhi" width="900" height="600" loading="lazy" decoding="async">
+      <div class="founder-visual" aria-label="SwiftPOS app dashboard preview">
+        <figure class="phone founder-phone"><img src="./assets/images/shots/dashboard.webp" alt="SwiftPOS dashboard screen from the real app" width="390" height="844" loading="lazy" decoding="async"><figcaption>The real SwiftPOS dashboard</figcaption></figure>
+        <div class="founder-visual-cap"><img src="./assets/logo/icon.svg" alt="" width="26" height="26"><span><b>One builder, end to end</b><small>Product, code and QA — Delhi, India</small></span></div>
+      </div>
       <div>
         <h3 style="font-family:var(--disp);font-size:1.5rem;margin-bottom:8px">Pranshu Rakheja</h3>
         <p style="color:var(--muted);margin-bottom:12px">Founder and builder of SwiftPOS — a 19-year-old builder from Delhi, shipping the product end-to-end (product, code and QA) with AI-assisted workflows. Bootstrapped in 2026, based in Delhi, India.</p>
@@ -1018,7 +1137,16 @@ function renderReceipt(){
   el.className='receipt'+(demoFmt==='wa'?' wa':'');
   el.style.maxWidth=demoFmt==='58'?'300px':demoFmt==='80'?'360px':'100%';
   el.style.margin='0 auto';
-  var head='<h4>'+shop+'</h4><div class="rc-sub">'+(demoFmt==='a4'?'TAX INVOICE · Demo GSTIN (sample)':'GST Bill · Delhi, India')+'<br>Bill #1042 · '+(document.getElementById('netKill').checked?'Saved offline on device':'Just now')+'</div>';
+  if(demoFmt==='wa'){
+    if(!lines.length){
+      el.innerHTML='<span class="wa-chip">WhatsApp Bill Preview</span><h4>'+shop+'</h4><div class="rc-line"></div><p style="padding:10px 0;font-size:.88rem">Tap items on the left to preview the exact WhatsApp message your customer receives.</p><div class="wa-ticks">Just now ✓✓</div>';
+      return;
+    }
+    var waLines=lines.map(function(l){return '• '+escHtml(l.name)+' ('+l.qty+'×₹'+l.price+') = <b>'+inr2(l.price*l.qty)+'</b>';}).join('<br>');
+    el.innerHTML='<span class="wa-chip">WhatsApp Bill Preview</span><h4>🧾 '+shop+'</h4><div class="rc-sub" style="text-align:left">Sample Bill #1042 · '+(document.getElementById('netKill').checked?'Saved offline on device':'Sent instantly')+'</div><div class="rc-line"></div><div style="font-size:.85rem;line-height:1.7">'+waLines+'</div><div class="rc-line"></div><div style="display:flex;justify-content:space-between;font-weight:800;font-size:.95rem"><span>Total (incl. sample GST)</span><span>₹'+rounded.toLocaleString('en-IN')+'</span></div><div class="rc-note" style="margin-top:8px">UPI payee: '+shop+' · Thank you for shopping! 🙏<br>Demo preview — not a real payment.</div><div class="wa-ticks">Just now ✓✓</div>';
+    return;
+  }
+  var head='<h4>'+shop+'</h4><div class="rc-sub">'+(demoFmt==='a4'?'TAX INVOICE · Demo GSTIN (sample)':'Sample GST Bill · Delhi, India')+'<br>Bill #1042 · '+(document.getElementById('netKill').checked?'Saved offline on device':'Just now')+'</div>';
   if(!lines.length){
     el.innerHTML=head+'<div class="rc-line"></div><p style="text-align:center;padding:14px 0">Tap items on the left<br>to build your first bill.</p><div class="rc-line"></div><div class="rc-note" style="text-align:center">Demo preview — your real bills print from the app.</div>';
     return;
@@ -1035,7 +1163,8 @@ function renderReceipt(){
     +'<tr class="rc-total"><td>TOTAL</td><td class="r">₹'+rounded.toLocaleString('en-IN')+'.00</td></tr>'
     +'</table><div class="rc-line"></div>'
     +'<div class="rc-qr">'+fakeQr(shop+rounded)+'<div><b>Scan to pay ₹'+rounded.toLocaleString('en-IN')+'</b><br><span class="rc-note">Payee: '+shop+'<br>Demo QR — not a real payment</span></div></div>'
-    +'<div class="rc-note" style="text-align:center;margin-top:10px">Thank you! Visit again.</div>';
+    +'<div class="rc-barcode" aria-hidden="true"></div>'
+    +'<div class="rc-note" style="text-align:center;margin-top:8px">Thank you! Visit again.</div>';
 }
 function updateNet(){
   var off=document.getElementById('netKill').checked;
@@ -1135,10 +1264,22 @@ document.querySelectorAll('.faq-q').forEach(function(btn){
 });
 })();
 </script>
+<div class="sp-lb" id="spLb" role="dialog" aria-modal="true" aria-hidden="true" aria-label="Full screen app preview">
+  <button type="button" class="sp-lb-close" id="spLbClose" aria-label="Close preview">×</button>
+  <div class="sp-lb-frame">
+    <button type="button" class="sp-lb-nav" id="spLbPrev" aria-label="Previous screenshot">‹</button>
+    <img class="sp-lb-img" id="spLbImg" src="./assets/shots/trades/grocery-billing.webp" alt="SwiftPOS screen preview">
+    <button type="button" class="sp-lb-nav" id="spLbNext" aria-label="Next screenshot">›</button>
+  </div>
+  <div class="sp-lb-cap"><span id="spLbTitle"></span><small id="spLbSub"></small></div>
+</div>
+
 <script src="./js/site-config.js"></script>
 <script src="./js/account.js"></script>
 <script src="./js/buy.js"></script>
 <script src="./js/contact.js"></script>
 <script src="./js/depth.js" defer></script>
+<script src="./js/motion-pro.js" defer></script>
+<script src="./js/trade-props.js" defer></script>
 </body>
 </html>

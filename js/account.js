@@ -57,20 +57,20 @@
     return e;
   }
   var CSS = {
-    back: 'position:fixed;inset:0;background:rgba(0,0,0,.76);z-index:9999;display:flex;align-items:flex-end;justify-content:center;padding:0;overflow-y:auto',
-    box: 'background:#0e1e33;color:#eef6f3;border:1px solid rgba(255,255,255,.14);border-radius:20px 20px 0 0;max-width:460px;width:100%;padding:24px 22px calc(22px + env(safe-area-inset-bottom));font-family:system-ui;max-height:94dvh;overflow-y:auto;margin:auto 0 0',
-    h: 'margin:0 0 4px;font-size:20px;letter-spacing:-.01em',
-    sub: 'margin:0 0 15px;color:#9fb3ad;font-size:13.5px;line-height:1.55',
-    label: 'display:block;font-size:12.5px;color:#9fb3ad;font-weight:650;margin:12px 0 5px',
-    input: 'width:100%;box-sizing:border-box;background:#101613;color:#eef3f0;border:1px solid #26332f;border-radius:11px;padding:12px 13px;font-size:15px;font-family:inherit',
-    btn: 'width:100%;background:linear-gradient(135deg,#2fe6b8,#12b98a);color:#03231a;border:0;border-radius:12px;padding:14px;font-size:16px;font-weight:800;cursor:pointer;margin-top:16px;font-family:inherit',
-    ghost: 'width:100%;background:none;color:#9fb3ad;border:1px solid #26332f;border-radius:12px;padding:12px;font-size:14.5px;font-weight:650;cursor:pointer;margin-top:9px;font-family:inherit',
-    google: 'width:100%;background:#fff;color:#1f2937;border:0;border-radius:12px;padding:13px;font-size:15px;font-weight:750;cursor:pointer;margin-top:10px;font-family:inherit',
+    back: 'position:fixed;inset:0;background:rgba(3,9,18,.74);z-index:9999;display:flex;align-items:flex-end;justify-content:center;padding:0;overflow-y:auto',
+    box: 'background:linear-gradient(165deg,rgba(14,30,52,.92),rgba(6,16,28,.96));color:#f2f8f6;border:1px solid rgba(255,255,255,.18);border-radius:24px 24px 0 0;max-width:460px;width:100%;padding:24px 22px calc(22px + env(safe-area-inset-bottom));font-family:"Plus Jakarta Sans",system-ui,sans-serif;max-height:94dvh;overflow-y:auto;margin:auto 0 0',
+    h: 'margin:0 0 4px;font-size:21px;font-family:"Space Grotesk",system-ui,sans-serif;letter-spacing:-.01em',
+    sub: 'margin:0 0 15px;color:#9cb4ae;font-size:13.5px;line-height:1.55',
+    label: 'display:block;font-size:12.5px;color:#9cb4ae;font-weight:650;margin:12px 0 5px',
+    input: 'width:100%;box-sizing:border-box;background:rgba(4,12,24,.72);color:#f2f8f6;border:1px solid rgba(255,255,255,.16);border-radius:12px;padding:12px 13px;font-size:15px;font-family:inherit;outline-color:#00e68c',
+    btn: 'width:100%;background:linear-gradient(105deg,#00e68c,#00bfa6);color:#022118;border:0;border-radius:13px;padding:14px;font-size:16px;font-weight:800;cursor:pointer;margin-top:16px;font-family:inherit;box-shadow:0 14px 34px -10px rgba(0,230,140,.55)',
+    ghost: 'width:100%;background:rgba(255,255,255,.05);color:#cfe0d9;border:1px solid rgba(255,255,255,.16);border-radius:13px;padding:12px;font-size:14.5px;font-weight:650;cursor:pointer;margin-top:9px;font-family:inherit',
+    google: 'width:100%;background:#fff;color:#1f2937;border:0;border-radius:13px;padding:13px;font-size:15px;font-weight:750;cursor:pointer;margin-top:10px;font-family:inherit;box-shadow:0 10px 24px -10px rgba(0,0,0,.5)',
     msg: 'color:#ffb4a2;font-size:13.5px;min-height:18px;margin:10px 0 0;line-height:1.5',
-    ok: 'color:#2fe6b8;font-size:13.5px;min-height:18px;margin:10px 0 0;line-height:1.5',
+    ok: 'color:#00e68c;font-size:13.5px;min-height:18px;margin:10px 0 0;line-height:1.5',
     tabs: 'display:flex;gap:8px;margin:0 0 6px',
-    tab: 'flex:1;background:#101613;color:#9fb3ad;border:1px solid #26332f;border-radius:11px;padding:11px;font-size:14.5px;font-weight:750;cursor:pointer;font-family:inherit',
-    tabOn: 'flex:1;background:rgba(47,230,184,.14);color:#2fe6b8;border:1px solid #2fe6b8;border-radius:11px;padding:11px;font-size:14.5px;font-weight:750;cursor:pointer;font-family:inherit'
+    tab: 'flex:1;background:rgba(255,255,255,.05);color:#9cb4ae;border:1px solid rgba(255,255,255,.14);border-radius:12px;padding:11px;font-size:14.5px;font-weight:750;cursor:pointer;font-family:inherit',
+    tabOn: 'flex:1;background:rgba(0,230,140,.14);color:#2fe6b8;border:1px solid #00e68c;border-radius:12px;padding:11px;font-size:14.5px;font-weight:750;cursor:pointer;font-family:inherit'
   };
   function gstRegistered() {
     return !!(window.SwiftPOS && window.SwiftPOS.gstRegistered === true);
@@ -81,7 +81,9 @@
   }
   function openSheet() {
     var back = el('div', CSS.back);
+    back.className = 'sp-sheet-back';
     var box = el('div', CSS.box);
+    box.className = 'sp-sheet-box';
     box.setAttribute('role', 'dialog'); box.setAttribute('aria-modal', 'true');
     back.appendChild(box); document.body.appendChild(back);
     document.body.style.overflow = 'hidden';

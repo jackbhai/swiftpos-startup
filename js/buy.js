@@ -151,17 +151,17 @@
     return e;
   }
   var CSS = {
-    back: 'position:fixed;inset:0;background:rgba(0,0,0,.76);z-index:9999;display:flex;align-items:flex-end;justify-content:center;padding:0;overflow-y:auto',
-    box: 'background:#0e1e33;color:#eef6f3;border:1px solid rgba(255,255,255,.14);border-radius:20px 20px 0 0;max-width:480px;width:100%;padding:24px 22px calc(22px + env(safe-area-inset-bottom));font-family:system-ui;max-height:94dvh;overflow-y:auto;margin:auto 0 0',
-    h: 'margin:0 0 4px;font-size:20px;letter-spacing:-.01em',
-    sub: 'margin:0 0 15px;color:#9fb3ad;font-size:13.5px;line-height:1.55',
-    label: 'display:block;font-size:12.5px;color:#9fb3ad;font-weight:650;margin:12px 0 5px',
-    input: 'width:100%;box-sizing:border-box;background:#101613;color:#eef3f0;border:1px solid #26332f;border-radius:11px;padding:12px 13px;font-size:15px;font-family:inherit',
-    btn: 'width:100%;background:linear-gradient(135deg,#2fe6b8,#12b98a);color:#03231a;border:0;border-radius:12px;padding:14px;font-size:16px;font-weight:800;cursor:pointer;margin-top:16px;font-family:inherit',
-    ghost: 'width:100%;background:none;color:#9fb3ad;border:1px solid #26332f;border-radius:12px;padding:12px;font-size:14.5px;font-weight:650;cursor:pointer;margin-top:9px;font-family:inherit',
+    back: 'position:fixed;inset:0;background:rgba(3,9,18,.74);z-index:9999;display:flex;align-items:flex-end;justify-content:center;padding:0;overflow-y:auto',
+    box: 'background:linear-gradient(165deg,rgba(14,30,52,.92),rgba(6,16,28,.96));color:#f2f8f6;border:1px solid rgba(255,255,255,.18);border-radius:24px 24px 0 0;max-width:480px;width:100%;padding:24px 22px calc(22px + env(safe-area-inset-bottom));font-family:"Plus Jakarta Sans",system-ui,sans-serif;max-height:94dvh;overflow-y:auto;margin:auto 0 0',
+    h: 'margin:0 0 4px;font-size:21px;font-family:"Space Grotesk",system-ui,sans-serif;letter-spacing:-.01em',
+    sub: 'margin:0 0 15px;color:#9cb4ae;font-size:13.5px;line-height:1.55',
+    label: 'display:block;font-size:12.5px;color:#9cb4ae;font-weight:650;margin:12px 0 5px',
+    input: 'width:100%;box-sizing:border-box;background:rgba(4,12,24,.72);color:#f2f8f6;border:1px solid rgba(255,255,255,.16);border-radius:12px;padding:12px 13px;font-size:15px;font-family:inherit;outline-color:#00e68c',
+    btn: 'width:100%;background:linear-gradient(105deg,#00e68c,#00bfa6);color:#022118;border:0;border-radius:13px;padding:14px;font-size:16px;font-weight:800;cursor:pointer;margin-top:16px;font-family:inherit;box-shadow:0 14px 34px -10px rgba(0,230,140,.55)',
+    ghost: 'width:100%;background:rgba(255,255,255,.05);color:#cfe0d9;border:1px solid rgba(255,255,255,.16);border-radius:13px;padding:12px;font-size:14.5px;font-weight:650;cursor:pointer;margin-top:9px;font-family:inherit',
     msg: 'color:#ffb4a2;font-size:13.5px;min-height:18px;margin:10px 0 0;line-height:1.5',
-    summary: 'background:#101613;border:1px solid #22302b;border-radius:13px;padding:14px 15px;display:flex;justify-content:space-between;align-items:center;gap:12px',
-    badge: 'display:inline-block;background:rgba(47,230,184,.14);border:1px solid #2fe6b8;color:#2fe6b8;font-weight:800;font-size:11.5px;letter-spacing:.04em;padding:3px 10px;border-radius:99px;margin:0 0 8px',
+    summary: 'background:rgba(255,255,255,.055);border:1px solid rgba(255,255,255,.14);border-radius:14px;padding:14px 15px;display:flex;justify-content:space-between;align-items:center;gap:12px',
+    badge: 'display:inline-block;background:rgba(0,230,140,.14);border:1px solid rgba(0,230,140,.55);color:#2fe6b8;font-weight:800;font-size:11.5px;letter-spacing:.04em;padding:3px 10px;border-radius:99px;margin:0 0 8px',
     row2: 'display:flex;gap:10px',
     col: 'flex:1;min-width:0'
   };
@@ -176,7 +176,9 @@
   }
   function openSheet() {
     var back = el('div', CSS.back);
+    back.className = 'sp-sheet-back';
     var box = el('div', CSS.box);
+    box.className = 'sp-sheet-box';
     box.setAttribute('role', 'dialog'); box.setAttribute('aria-modal', 'true');
     back.appendChild(box); document.body.appendChild(back);
     document.body.style.overflow = 'hidden';
@@ -211,7 +213,7 @@
       var on = i + 1 === current, done = i + 1 < current;
       wrap.appendChild(el('div',
         'flex:1;text-align:center;font-size:12px;font-weight:750;padding:8px 4px;border-radius:99px;border:1px solid ' +
-        (on ? '#2fe6b8' : '#26332f') + ';color:' + (on ? '#2fe6b8' : done ? '#cfe8de' : '#7e948c') +
+        (on ? '#2fe6b8' : 'rgba(255,255,255,.16)') + ';color:' + (on ? '#2fe6b8' : done ? '#cfe8de' : '#7e948c') +
         ';background:' + (on ? 'rgba(47,230,184,.12)' : 'transparent'), label));
     });
     return wrap;
@@ -231,8 +233,8 @@
   }
 
   function planCard(p, onPick) {
-    var card = el('button', 'width:100%;text-align:left;background:#101613;color:#eef3f0;border:1px solid ' +
-      (isTargeted(p) ? '#2fe6b8' : '#26332f') + ';border-radius:14px;padding:15px;margin:0 0 10px;cursor:pointer;font-family:inherit');
+    var card = el('button', 'width:100%;text-align:left;background:rgba(255,255,255,.05);color:#f2f8f6;border:1px solid ' +
+      (isTargeted(p) ? '#00e68c' : 'rgba(255,255,255,.14)') + ';border-radius:14px;padding:15px;margin:0 0 10px;cursor:pointer;font-family:inherit');
     var badge = planBadge(p);
     if (badge) card.appendChild(el('span', CSS.badge, badge));
     var top = el('div', 'display:flex;justify-content:space-between;align-items:baseline;gap:10px');
@@ -457,7 +459,7 @@
       var optBox = box;
       if (isFree) {
         var det = document.createElement('details');
-        det.style.cssText = 'margin-top:16px;border:1px solid #22302b;border-radius:13px;padding:12px 14px';
+        det.style.cssText = 'margin-top:16px;border:1px solid rgba(255,255,255,.14);border-radius:13px;padding:12px 14px';
         var sum = document.createElement('summary');
         sum.textContent = 'Optional details (WhatsApp, address, GSTIN, UPI, printer)';
         sum.style.cssText = 'cursor:pointer;font-weight:750;font-size:14px;color:#cfe8de';
@@ -499,7 +501,7 @@
         ['Mobile', digitsOf(phone.value)],
         ['Email', customer.email || '']
       ];
-      var info = el('div', 'border:1px solid #22302b;border-radius:13px;padding:6px 15px;background:#101613');
+      var info = el('div', 'border:1px solid rgba(255,255,255,.14);border-radius:13px;padding:6px 15px;background:rgba(255,255,255,.055)');
       rows.forEach(function (r) {
         if (!r[1]) return;
         var row = el('div', 'display:flex;justify-content:space-between;gap:14px;padding:9px 0;border-bottom:1px solid rgba(255,255,255,.05);font-size:14px');
@@ -543,7 +545,7 @@
       if (!isFree) {
         box.appendChild(el('label', CSS.label, 'Coupon code (optional)'));
         var couponRow = el('div', 'display:flex;gap:8px');
-        var couponBtn = el('button', 'background:#101613;color:#2fe6b8;border:1px solid #26332f;border-radius:11px;padding:0 18px;font-size:14.5px;font-weight:750;cursor:pointer;font-family:inherit', 'Apply');
+        var couponBtn = el('button', 'background:rgba(255,255,255,.055);color:#2fe6b8;border:1px solid rgba(255,255,255,.16);border-radius:11px;padding:0 18px;font-size:14.5px;font-weight:750;cursor:pointer;font-family:inherit', 'Apply');
         couponRow.appendChild(coupon); couponRow.appendChild(couponBtn);
         box.appendChild(couponRow);
         box.appendChild(couponMsg);
@@ -768,7 +770,7 @@
         ? 'This is your licence key. Keep it safe — enter it in the app to open your shop. It is also saved in your account.'
         : 'Your payment is confirmed. The details and ' + docName() + ' are saved in your account.'));
     if (res.key) {
-      box.appendChild(el('div', 'background:#101613;border:1.5px dashed #22d3a5;border-radius:13px;padding:17px 13px;text-align:center;font-size:19px;font-weight:850;letter-spacing:1px;word-break:break-all', res.key));
+      box.appendChild(el('div', 'background:rgba(4,12,24,.78);border:1.5px dashed #00e68c;border-radius:14px;padding:17px 13px;text-align:center;font-family:"JetBrains Mono",ui-monospace,monospace;font-size:19px;font-weight:850;letter-spacing:1.2px;word-break:break-all', res.key));
     }
     var rows = [];
     if (res.planLabel) rows.push(['Plan', res.planLabel]);
@@ -779,7 +781,7 @@
         : d.toLocaleDateString('en-IN', { day: 'numeric', month: 'long', year: 'numeric' })]);
     } else if (res.key) rows.push(['Valid till', 'Lifetime — never expires']);
     if (rows.length) {
-      var info = el('div', 'margin-top:15px;border:1px solid #22302b;border-radius:13px;padding:6px 15px');
+      var info = el('div', 'margin-top:15px;border:1px solid rgba(255,255,255,.14);border-radius:13px;padding:6px 15px');
       rows.forEach(function (r) {
         var row = el('div', 'display:flex;justify-content:space-between;gap:14px;padding:9px 0;border-bottom:1px solid rgba(255,255,255,.05);font-size:14px');
         row.appendChild(el('span', 'color:#9fb3ad', r[0]));
