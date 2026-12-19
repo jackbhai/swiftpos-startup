@@ -136,7 +136,7 @@
     owner.placeholder = 'Dukaan malik ka naam'; owner.autocomplete = 'name';
     var phone = field('Mobile number *', el('input', CSS.input));
     phone.placeholder = '10 digit mobile'; phone.inputMode = 'tel'; phone.autocomplete = 'tel';
-    var email = field('Email * (licence key + bill yahan jayega)', el('input', CSS.input));
+    var email = field('Email * (licence key + bill yahan jayega — apna Google wala email do, key bhool jao to Google login se wapas milegi)', el('input', CSS.input));
     email.placeholder = 'dukaan@email.com'; email.inputMode = 'email'; email.autocomplete = 'email';
     var store = field('Dukaan ki kism', el('select', CSS.input));
     STORES.forEach(function (s) { var o = el('option', '', s[1]); o.value = s[0]; store.appendChild(o); });
