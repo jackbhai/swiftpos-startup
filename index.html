@@ -440,13 +440,13 @@ html.lite .ww .w,html.lite .rise{transition-duration:.01s;transition-delay:0s}
           <span class="poster-pill"><i aria-hidden="true"></i>Offline-first billing for India</span>
           <h2>Billing made<br><span class="hl">for your shop.</span></h2>
           <p class="poster-sub">GST bills, khata, stock, UPI QR &amp; WhatsApp. Works at 0 Mbps — data stays on your phone.</p>
-          <div class="poster-chips"><span>14 Shop Types</span><span>576 Features</span><span>₹0 to Start</span></div>
+          <div class="poster-chips"><span>14 Shop Types</span><span>576 Features</span><span>₹0 to Start</span><span class="poster-trade-chip" id="posterTradeChip">Now showing: Grocery / Kirana</span></div>
           <p class="poster-foot">swiftpos.cv · Built in Delhi, India</p>
         </div>
         <div class="poster-phones" aria-hidden="true">
-          <figure class="pp-l"><img src="./assets/shots/trades/garage-main.webp" alt="" width="390" height="844" loading="lazy" decoding="async"></figure>
-          <figure class="pp-c"><img src="./assets/shots/trades/grocery-billing.webp" alt="" width="390" height="844" loading="lazy" decoding="async"></figure>
-          <figure class="pp-r"><img src="./assets/images/shots/reports.webp" alt="" width="390" height="844" loading="lazy" decoding="async"></figure>
+          <figure class="pp-l"><img id="posterShotL" src="./assets/shots/trades/grocery-main.webp" alt="" width="390" height="844" loading="lazy" decoding="async"></figure>
+          <figure class="pp-c"><img id="posterShotC" src="./assets/shots/trades/grocery-billing.webp" alt="" width="390" height="844" loading="lazy" decoding="async"></figure>
+          <figure class="pp-r"><img id="posterShotR" src="./assets/shots/trades/grocery-billing.webp" alt="" width="390" height="844" loading="lazy" decoding="async"></figure>
         </div>
       </div>
     </div>
@@ -1018,6 +1018,21 @@ function setShot(img,src,fallback){
   img.onerror=function(){img.onerror=null;img.src=fallback;};
   img.src=src;
 }
+function crossfadeShot(img,src,fallback){
+  if(!img||img.getAttribute('src')===src)return;
+  var pre=new Image();
+  pre.onload=function(){
+    var top=img.cloneNode(false);
+    top.removeAttribute('id');
+    top.className='pp-fade';
+    top.src=src;
+    img.parentNode.appendChild(top);
+    requestAnimationFrame(function(){requestAnimationFrame(function(){top.classList.add('in');});});
+    setTimeout(function(){img.src=src;top.remove();},620);
+  };
+  pre.onerror=function(){if(fallback&&src!==fallback)crossfadeShot(img,fallback,null);};
+  pre.src=src;
+}
 function render(t){
   document.getElementById('tradeName').textContent=t.name;
   document.getElementById('tradeTag').textContent=t.tag;
@@ -1031,6 +1046,11 @@ function render(t){
   if(hero){setShot(hero,'./assets/shots/trades/'+t.id+'-billing.webp','./assets/images/shots/billing.webp');hero.alt='SwiftPOS billing screen for '+t.name;}
   var heroCap=document.getElementById('heroCap');
   if(heroCap)heroCap.textContent=t.name+' billing';
+  crossfadeShot(document.getElementById('posterShotL'),'./assets/shots/trades/'+t.id+'-main.webp','./assets/images/shots/dashboard.webp');
+  crossfadeShot(document.getElementById('posterShotC'),'./assets/shots/trades/'+t.id+'-billing.webp','./assets/images/shots/billing.webp');
+  crossfadeShot(document.getElementById('posterShotR'),'./assets/shots/trades/'+t.id+'-billing.webp','./assets/images/shots/billing.webp');
+  var posterChip=document.getElementById('posterTradeChip');
+  if(posterChip)posterChip.textContent='Now showing: '+t.name;
   var killer=document.getElementById('tradeKiller');
   if(killer)killer.textContent=t.killer||'';
   var buyBtn=document.getElementById('tradeBuy');
