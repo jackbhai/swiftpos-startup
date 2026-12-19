@@ -9,14 +9,20 @@
   <link rel="canonical" href="https://swiftpos.cv/">
   <meta property="og:url" content="https://swiftpos.cv/">
   <meta property="og:image" content="https://swiftpos.cv/assets/images/hero-pos-aurora.jpg">
+  <meta property="og:image:alt" content="SwiftPOS point-of-sale billing screen">
   <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="SwiftPOS — Voice-First, Offline-First AI POS for Indian Retail">
+  <meta name="twitter:description" content="Speak the items in Hindi or Hinglish. GST &amp; Khata bill ready in seconds — even at 0 Mbps internet.">
+  <meta name="twitter:image" content="https://swiftpos.cv/assets/images/hero-pos-aurora.jpg">
   <meta property="og:description" content="Speak the items in Hindi or Hinglish. GST & Khata bill ready in seconds — even at 0 Mbps internet.">
-  <meta name="theme-color" content="#4f46e5">
+  <meta name="theme-color" content="#0b1726">
   <meta name="robots" content="index, follow">
   <meta property="og:type" content="website">
   <meta property="og:site_name" content="SwiftPOS">
   <script type="application/ld+json">{"@context": "https://schema.org", "@graph": [{"@type": "Organization", "@id": "https://swiftpos.cv/#org", "name": "SwiftPOS", "url": "https://swiftpos.cv/", "email": "hello@swiftpos.cv", "foundingDate": "2026", "foundingLocation": {"@type": "Place", "name": "Delhi, India"}, "description": "Offline-first, Hindi voice-powered POS suite for Indian retail — 11 retail systems, GST, khata, dual-screen QR, thermal printing and WhatsApp bills.", "contactPoint": {"@type": "ContactPoint", "email": "hello@swiftpos.cv", "contactType": "partnerships"}}, {"@type": "WebSite", "@id": "https://swiftpos.cv/#site", "url": "https://swiftpos.cv/", "name": "SwiftPOS", "publisher": {"@id": "https://swiftpos.cv/#org"}}, {"@type": "SoftwareApplication", "name": "SwiftPOS", "applicationCategory": "BusinessApplication", "operatingSystem": "Web", "url": "https://swiftpos.cv/", "publisher": {"@id": "https://swiftpos.cv/#org"}, "offers": [{"@type":"Offer","name":"Pro Monthly","price":"499","priceCurrency":"INR"},{"@type":"Offer","name":"Pro Yearly","price":"3999","priceCurrency":"INR"},{"@type":"Offer","name":"Lifetime","price":"14999","priceCurrency":"INR"}]}]}</script>
-  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%234f46e5'/%3E%3Cpath d='M38 10 16 37h14l-4 17 22-28H35z' fill='%23ffffff'/%3E%3C/svg%3E">
+  <link rel="icon" type="image/svg+xml" href="./assets/logo/favicon.svg">
+  <link rel="icon" type="image/png" sizes="32x32" href="./assets/logo/favicon-32.png">
+  <link rel="apple-touch-icon" sizes="180x180" href="./assets/logo/favicon-180.png">
   <link rel="stylesheet" href="./css/fonts.css">
   <link rel="stylesheet" href="./css/styles.css">
 </head>
@@ -53,11 +59,7 @@
     <div class="nav-shell">
       <div class="nav-bar" id="navBar">
         <a class="logo" href="#top" data-cursor="HOME">
-          <span class="logo-mark" aria-hidden="true">
-            <svg width="15" height="15" viewBox="0 0 24 24" fill="currentColor">
-              <path d="M13 2L4 14h7l-1 8 9-12h-7l1-8z"/>
-            </svg>
-          </span>
+          <img class="logo-mark-img" src="./assets/logo/icon.svg" alt="" width="30" height="30" aria-hidden="true">
           <span>SwiftPOS<sup>®</sup></span>
         </a>
 
@@ -91,6 +93,7 @@
             <span class="sfx-label">SFX</span>
           </button>
 
+          <a class="nav-login" href="./account.html" data-account-nav>Log in</a>
           <a class="nav-cta nav-buy" href="#pricing" data-buy-chooser data-cursor="BUY">
             Buy Now
             <svg class="svg-ic" viewBox="0 0 24 24"><path d="M7 17L17 7M7 7h10v10"/></svg>
@@ -115,6 +118,7 @@
       <a href="#modules">Hardware &amp; AI Lab <span>05</span></a>
       <a href="#offline-lab">Offline Stress Lab <span>06</span></a>
       <a href="#startup">Startup Pack &amp; FAQ <span>07</span></a>
+      <a href="./account.html" data-account-nav>Log in</a>
     </div>
     <div style="display:grid;gap:10px">
       <button type="button" class="btn btn-secondary" style="width:100%" data-open-pitch>View Startup Pitch Sheet</button>
@@ -1043,7 +1047,13 @@
         <a href="mailto:hello@swiftpos.cv">hello@swiftpos.cv ↗</a>
       </div>
       <div class="foot-bottom">
-        <span><b>SwiftPOS®</b> · Voice &amp; Offline AI Billing for Indian Retail</span>
+        <span><img src="./assets/logo/icon.svg" alt="" width="20" height="20" style="vertical-align:-4px;border-radius:5px"> <b>SwiftPOS®</b> · Voice &amp; Offline AI Billing for Indian Retail</span>
+        <span class="foot-legal">
+          <a href="./account.html">My Account</a>
+          <a href="https://admin.swiftpos.cv/terms">Terms of Service</a>
+          <a href="https://admin.swiftpos.cv/privacy">Privacy Policy</a>
+          <a href="https://admin.swiftpos.cv/refund">Refund Policy</a>
+        </span>
         <span>Founded 2026 · Bootstrapped · © 2026 SwiftPOS</span>
       </div>
     </div>
@@ -1116,6 +1126,7 @@
   <script src="./js/ultra.js"></script>
   <script src="./js/animations.js"></script>
   <script src="./js/site-config.js"></script>
+  <script src="./js/account.js"></script>
   <script src="./js/buy.js"></script>
 </body>
 </html>

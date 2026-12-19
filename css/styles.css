@@ -2761,3 +2761,12 @@ body::before{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;
 .sp-marquee-track{display:inline-block;animation:spMarquee 26s linear infinite;font-weight:800;letter-spacing:.02em}
 @keyframes spMarquee{to{transform:translateX(-50%)}}
 @media (prefers-reduced-motion:reduce){.sp-marquee-track{animation:none}}
+
+/* Account nav + footer legal (19 Dec 2026) */
+.logo-mark-img{width:30px;height:30px;border-radius:8px;flex:0 0 auto}
+.nav-login{font-weight:750;font-size:.92rem;color:var(--ink-dim);text-decoration:none;padding:8px 6px;white-space:nowrap}
+.nav-login:hover{color:var(--accent)}
+.foot-legal{display:inline-flex;gap:16px;flex-wrap:wrap}
+.foot-legal a{color:inherit;text-decoration:none}
+.foot-legal a:hover{color:var(--accent)}
+@media(max-width:760px){.nav-login{display:none}}

@@ -3,7 +3,7 @@
    rehti hai (fail silently, static content hi dikhta hai). */
 (function () {
   'use strict';
-  var LICENCE_API = 'https://swiftpos-api.omni-jackbhai.workers.dev';
+  var LICENCE_API = 'https://admin.swiftpos.cv';
   window.SwiftPOS = window.SwiftPOS || {};
   window.SwiftPOS.LICENCE_API = LICENCE_API;
 
@@ -38,7 +38,7 @@
     /* WhatsApp */
     var wa = String(cfg.whatsapp || '').replace(/[^\d]/g, '');
     if (wa) {
-      var waUrl = 'https://wa.me/' + wa + '?text=' + encodeURIComponent('Namaste, mujhe SwiftPOS ke baare me jaanna hai');
+      var waUrl = 'https://wa.me/' + wa + '?text=' + encodeURIComponent('Hello, I want to know more about SwiftPOS');
       document.querySelectorAll('[data-cfg-whatsapp]').forEach(function (a) {
         a.href = waUrl; a.target = '_blank'; a.rel = 'noopener'; a.style.display = '';
       });
@@ -46,7 +46,7 @@
         var f = document.createElement('a');
         f.setAttribute('data-cfg', 'whatsapp-float');
         f.href = waUrl; f.target = '_blank'; f.rel = 'noopener';
-        f.setAttribute('aria-label', 'WhatsApp par baat karo');
+        f.setAttribute('aria-label', 'Chat on WhatsApp');
         f.textContent = 'WhatsApp';
         f.style.cssText = 'position:fixed;right:16px;bottom:calc(16px + env(safe-area-inset-bottom));z-index:80;background:#25d366;color:#06351a;font-weight:800;font-size:14px;padding:13px 18px;border-radius:99px;text-decoration:none;box-shadow:0 12px 32px rgba(0,0,0,.45);font-family:system-ui';
         document.body.appendChild(f);
@@ -74,16 +74,16 @@
           if (plan.name) txt(card.querySelector('h3'), plan.name);
           var priceEl = card.querySelector('.merge-price');
           if (priceEl && plan.price != null) {
-            var suffix = plan.durationDays == null ? 'ek baar'
-              : plan.durationDays >= 300 ? '/saal'
-              : plan.durationDays >= 25 && plan.durationDays <= 40 ? '/mahina'
-              : plan.durationDays + ' din';
+            var suffix = plan.durationDays == null ? 'one-time'
+              : plan.durationDays >= 300 ? '/year'
+              : plan.durationDays >= 25 && plan.durationDays <= 40 ? '/month'
+              : plan.durationDays + ' days';
             priceEl.innerHTML = inr(plan.price) + '<small>' + suffix + '</small>';
           }
           if (plan.blurb) txt(card.querySelector('p'), plan.blurb);
           if (plan.active === false) {
             card.style.opacity = '.45';
-            btn.textContent = 'Abhi band hai';
+            btn.textContent = 'Currently unavailable';
             btn.setAttribute('aria-disabled', 'true');
             btn.style.pointerEvents = 'none';
           }

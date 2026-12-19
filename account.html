@@ -1,0 +1,89 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="hybrid">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>My Account — SwiftPOS Subscription, Licence &amp; Invoices</title>
+  <meta name="description" content="Log in to SwiftPOS to manage your subscription: plan, expiry, devices, renew or upgrade, licence key, activation link, tax invoices and payment history.">
+  <link rel="canonical" href="https://swiftpos.cv/account">
+  <meta property="og:title" content="My Account — SwiftPOS">
+  <meta property="og:description" content="Manage your SwiftPOS subscription, licence key, devices and invoices.">
+  <meta property="og:url" content="https://swiftpos.cv/account">
+  <meta property="og:image" content="https://swiftpos.cv/assets/images/hero-pos-aurora.jpg">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="SwiftPOS">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="theme-color" content="#0b1726">
+  <meta name="robots" content="index, follow">
+  <link rel="icon" type="image/svg+xml" href="./assets/logo/favicon.svg">
+  <link rel="icon" type="image/png" sizes="32x32" href="./assets/logo/favicon-32.png">
+  <link rel="apple-touch-icon" sizes="180x180" href="./assets/logo/favicon-180.png">
+  <link rel="stylesheet" href="./css/fonts.css">
+  <link rel="stylesheet" href="./css/styles.css">
+  <style>
+    .acc-wrap{max-width:880px;margin:0 auto;padding:110px 18px 70px}
+    .acc-logo{display:flex;align-items:center;gap:10px;margin-bottom:8px}
+    .acc-logo img{height:38px;width:auto}
+    .acc-wrap h1{font-family:var(--font-display,system-ui);font-size:clamp(1.7rem,4vw,2.4rem);letter-spacing:-.02em;margin:10px 0 4px}
+    .acc-sub{color:var(--muted);margin:0 0 26px;font-size:15px}
+    .acc-head{display:flex;justify-content:space-between;align-items:flex-start;gap:14px;flex-wrap:wrap}
+    .acc-head h2{margin:0;font-size:1.35rem}
+    .acc-h3{margin:30px 0 12px;font-size:1.05rem;letter-spacing:-.01em}
+    .acc-card{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:20px;margin:0 0 14px;box-shadow:var(--shadow-card)}
+    .acc-narrow{max-width:460px}
+    .acc-narrow h2{margin:0 0 6px;font-size:1.3rem}
+    .acc-muted{color:var(--muted);font-size:14px;line-height:1.55}
+    .acc-small{font-size:12.5px}
+    .acc-row{display:flex;justify-content:space-between;align-items:center;gap:14px;flex-wrap:wrap}
+    .acc-line{padding:10px 0;border-bottom:1px solid var(--line);font-size:14.5px}
+    .acc-line:last-child{border-bottom:0}
+    .acc-right{display:flex;flex-direction:column;align-items:flex-end;gap:1px}
+    .acc-plan{font-size:1.1rem}
+    .acc-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px;margin:16px 0}
+    .acc-grid>div{display:flex;flex-direction:column;gap:2px;background:var(--bg-alt);border-radius:12px;padding:12px 14px}
+    .acc-badge{display:inline-block;padding:2px 10px;border-radius:99px;font-size:12px;font-weight:750;background:var(--bg-alt);color:var(--muted);vertical-align:middle}
+    .acc-badge-ok{background:var(--emerald-soft);color:var(--emerald)}
+    .acc-badge-warn{background:rgba(234,88,12,.12);color:var(--saffron)}
+    .acc-badge-bad{background:rgba(225,29,72,.1);color:var(--rose)}
+    .acc-devices{margin:6px 0 14px}
+    .acc-device{padding:8px 0;border-bottom:1px solid var(--line);font-size:14px}
+    .acc-actions{display:flex;gap:9px;flex-wrap:wrap;margin-top:6px}
+    .acc-btn{display:inline-block;background:linear-gradient(135deg,#2fe6b8,#12b98a);color:#03231a;border:0;border-radius:12px;padding:12px 20px;font-size:15px;font-weight:800;cursor:pointer;font-family:inherit;text-decoration:none;margin-top:12px}
+    .acc-ghost{display:inline-block;background:none;color:var(--ink-dim);border:1px solid var(--line-strong);border-radius:12px;padding:11px 18px;font-size:14.5px;font-weight:650;cursor:pointer;font-family:inherit;text-decoration:none;margin-top:12px}
+    .acc-inline{margin-top:0}
+    .acc-narrow .acc-btn,.acc-narrow .acc-ghost{display:block;width:100%;text-align:center;box-sizing:border-box}
+    .acc-mini{background:none;border:1px solid var(--line-strong);color:var(--ink-dim);border-radius:9px;padding:6px 13px;font-size:13px;font-weight:700;cursor:pointer;font-family:inherit}
+    .acc-mini:disabled{opacity:.5}
+    .acc-label{display:block;font-size:12.5px;color:var(--muted);font-weight:650;margin:14px 0 5px}
+    .acc-input{width:100%;box-sizing:border-box;background:var(--card-solid);color:var(--ink);border:1px solid var(--line-strong);border-radius:11px;padding:12px 13px;font-size:15px;font-family:inherit}
+    .acc-msg{color:var(--rose);font-size:14px;min-height:18px;margin:10px 0;line-height:1.5}
+    .acc-ok{color:var(--emerald);font-size:14px;margin:10px 0;line-height:1.5}
+    .acc-key{background:var(--bg-alt);border:1.5px dashed var(--emerald);border-radius:13px;padding:16px 13px;text-align:center;font-size:18px;font-weight:850;letter-spacing:1px;word-break:break-all;margin:10px 0}
+    .acc-key-small{font-size:13px;letter-spacing:0;font-weight:650;text-align:left}
+    .acc-panel{margin-top:8px}
+    .acc-panel:empty{margin-top:0}
+    .acc-foot{margin-top:40px;padding-top:18px;border-top:1px solid var(--line);color:var(--muted);font-size:13.5px;display:flex;gap:16px;flex-wrap:wrap}
+    .acc-foot a{color:inherit}
+    @media(max-width:560px){.acc-wrap{padding-top:84px}.acc-right{align-items:flex-start}}
+  </style>
+</head>
+<body>
+  <main class="acc-wrap">
+    <a class="acc-logo" href="./index.html" aria-label="SwiftPOS home">
+      <img src="./assets/logo/logo-primary.svg" alt="SwiftPOS">
+    </a>
+    <h1>My Account</h1>
+    <p class="acc-sub">Subscription, licence key, devices, invoices and payments — all in one place.</p>
+    <div id="accountRoot"><p class="acc-muted">Loading your account...</p></div>
+    <footer class="acc-foot">
+      <span><b>SwiftPOS</b> · Voice &amp; Offline AI Billing for Indian Retail</span>
+      <a href="https://admin.swiftpos.cv/terms">Terms of Service</a>
+      <a href="https://admin.swiftpos.cv/privacy">Privacy Policy</a>
+      <a href="https://admin.swiftpos.cv/refund">Refund Policy</a>
+      <a href="mailto:support@swiftpos.cv">support@swiftpos.cv</a>
+    </footer>
+  </main>
+  <script src="./js/account.js"></script>
+  <script src="./js/buy.js"></script>
+</body>
+</html>
