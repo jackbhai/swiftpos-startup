@@ -95,10 +95,10 @@
 .plan-toggle .pt-glide{position:absolute;top:5px;bottom:5px;left:5px;width:60px;border-radius:99px;
   background:var(--grad);box-shadow:0 10px 26px rgba(0,230,140,.4);
   transition:transform .5s cubic-bezier(.2,.9,.25,1.15),width .5s cubic-bezier(.2,.9,.25,1.15)}
-.plan-toggle button{position:relative;z-index:1;flex:1;border:0;background:none;cursor:pointer;
+.plan-toggle button{position:relative;z-index:1;flex:1;min-width:0;border:0;background:none;cursor:pointer;
   padding:11px 6px;border-radius:99px;font-family:var(--body);font-weight:800;font-size:.92rem;color:var(--muted);
   transition:color .3s;white-space:nowrap}
-.plan-toggle button small{display:block;font-size:.68rem;font-weight:800;opacity:.85}
+.plan-toggle button small{display:block;font-size:.68rem;font-weight:800;opacity:.85;white-space:nowrap}
 .plan-toggle button.on{color:#03231a}
 .plan-toggle button:focus-visible{outline:2px solid rgba(0,230,140,.7);outline-offset:2px}
 @media(max-width:560px){.plan-toggle button{font-size:.82rem;padding:10px 2px}.plan-toggle button small{font-size:.62rem}}

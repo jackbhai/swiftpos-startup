@@ -3,17 +3,22 @@
    never sends a price. Buying requires a customer account (account.js);
    the licence key + tax invoice go to the account email.
    Pass 2: 3-step checkout (Plan -> Shop details -> Payment) collecting full
-   setup details sent as `setup:{...}`; targeted private/custom/free plans
-   from GET /api/customer/plans (public: GET /api/plans) with a clear badge. */
+   setup details sent as `setup:{...}`; targeted private/custom plans
+   from GET /api/customer/plans (public: GET /api/plans) with a clear badge.
+   No free plan (owner decision, 20 Dec 2026): the retired public free plan
+   is filtered out even if the server still lists it; a ₹0 price is only
+   reachable on a targeted private/custom plan made for that customer.
+   Trial (owner decision, 20 Dec 2026): ₹10 for 5 days, full access,
+   3 devices, once per account — a normal paid checkout, never free. */
 (function () {
   'use strict';
   var API = 'https://admin.swiftpos.cv';
   var SUPPORT_EMAIL = 'support@swiftpos.cv';
 
   var FALLBACK_PLANS = [
-    { id: 'free', name: 'Free', price: 0, durationDays: null, devices: 1, active: true, kind: 'free', blurb: '1 device · full offline billing for a single counter' },
+    { id: 'trial', name: 'Trial — ₹10 · 5 days', price: 10, durationDays: 5, devices: 3, active: true, kind: 'trial', blurb: '3 devices, full access for 5 days. Once per account. When it ends, your data stays visible and exportable — upgrade and your remaining days are adjusted.' },
     { id: 'pro_month', name: 'Pro — Monthly', price: 499, durationDays: 30, devices: 3, active: true, blurb: '3 devices · sync via your own database, data stays yours' },
-    { id: 'pro_year', name: 'Pro — Yearly', price: 3999, durationDays: 365, devices: 3, active: true, blurb: '3 devices · save ₹1,989 a year (almost 4 months free)' },
+    { id: 'pro_year', name: 'Pro — Yearly', price: 3999, durationDays: 365, devices: 3, active: true, blurb: '3 devices · save ₹1,989 a year (almost 4 months’ worth)' },
     { id: 'lifetime', name: 'Lifetime', price: 14999, durationDays: null, devices: 3, active: true, blurb: '3 devices · pay once, never renew again' }
   ];
   /* Trade ids are the POS app ShopTypeIds (pass-2 contract). */
@@ -82,8 +87,10 @@
     if (!p || !p.id || p.active === false || p.archived === true) return false;
     var price = Number(p.price);
     if (isNaN(price) || price < 0) return false;
-    /* Free plans are buyable when the server offers them as a plan kind. */
-    return price > 0 || p.kind === 'free' || p.visibility === 'private' || p.kind === 'custom';
+    /* Retired free plan: never buyable again, even if still listed. */
+    if (p.id === 'free' || p.kind === 'free') return false;
+    /* ₹0 only on a targeted plan made for this customer. */
+    return price > 0 || p.visibility === 'private' || p.kind === 'custom';
   }
   function plans() {
     var list = loadedPlans;
@@ -91,7 +98,13 @@
       var p = window.SwiftPOS && window.SwiftPOS.plans;
       list = (Array.isArray(p) && p.length) ? p : FALLBACK_PLANS;
     }
-    return list.filter(usablePlan);
+    var usable = list.filter(usablePlan);
+    /* Trial stays buyable even if the server list has not caught up yet;
+       if the server lists it as inactive/archived, that decision stands.
+       The server still decides the charged price at checkout. */
+    var trialListed = list.some(function (p) { return p && p.id === 'trial'; });
+    if (!trialListed) usable.unshift(FALLBACK_PLANS[0]);
+    return usable;
   }
   function planById(id) {
     var list = plans();
@@ -101,7 +114,7 @@
   function isTargeted(p) { return !!p && (p.visibility === 'private' || p.kind === 'custom'); }
   function planBadge(p) {
     if (isTargeted(p)) return 'Special plan for you';
-    if (p && (p.kind === 'free' || Number(p.price) === 0)) return 'Free plan';
+    if (p && p.id === 'trial') return '5-day test · once per account';
     return '';
   }
   /* Logged in -> customer plans (public + targeted for this customer only).
@@ -226,7 +239,7 @@
     return acc.me().catch(function () {
       return acc.openAuth({
         mode: 'signup',
-        title: 'Create your free account first',
+        title: 'Create your account first',
         subtitle: 'Buying needs a SwiftPOS account so your licence key, ' + docName() + ' and subscription stay safe and recoverable. It takes under a minute.'
       });
     });
@@ -240,7 +253,7 @@
     var top = el('div', 'display:flex;justify-content:space-between;align-items:baseline;gap:10px');
     top.appendChild(el('b', 'font-size:16px', p.name || p.id));
     var price = el('span', 'font-size:17px;font-weight:850;color:#2fe6b8',
-      Number(p.price) === 0 ? 'Free' : inr(p.price));
+      Number(p.price) === 0 ? '₹0' : inr(p.price));
     if (Number(p.price) > 0) price.appendChild(el('small', 'font-size:12px;color:#9fb3ad;font-weight:600', ' ' + planSuffix(p)));
     top.appendChild(price); card.appendChild(top);
     if (p.blurb) card.appendChild(el('div', 'color:#9fb3ad;font-size:13px;margin-top:4px', p.blurb));
@@ -254,7 +267,7 @@
     loadPlans().then(function () {
       var sheet = openSheet(), box = sheet.box;
       box.appendChild(el('h3', CSS.h, 'Choose your plan'));
-      box.appendChild(el('p', CSS.sub, 'Pick a plan, create your free account, and your licence key arrives instantly after payment. The ' + docName() + ' is emailed and saved in your account.'));
+      box.appendChild(el('p', CSS.sub, 'New here? Test the full app for 5 days for ₹10. Pick a plan, create your account, and your licence key arrives instantly after payment. The ' + docName() + ' is emailed and saved in your account.'));
       plans().forEach(function (p) {
         box.appendChild(planCard(p, function (id) { sheet.close(); openForm(id); }));
       });
@@ -295,7 +308,7 @@
   function renderForm(plan, customer, pre) {
     pre = pre || {};
     var sheet = openSheet(), box = sheet.box;
-    var isFree = Number(plan.price) === 0;
+    var isFree = Number(plan.price) === 0; /* targeted ₹0 special plan only */
     var appliedCoupon = '';
     var finalPrice = Number(plan.price);
 
@@ -411,13 +424,17 @@
       if (plan.blurb) left.appendChild(el('div', 'color:#9fb3ad;font-size:12.5px;margin-top:2px', plan.blurb));
       summary.appendChild(left);
       var right = el('div', 'text-align:right');
-      right.appendChild(el('div', 'font-size:20px;font-weight:850;color:#2fe6b8', isFree ? 'Free' : inr(plan.price)));
-      right.appendChild(el('div', 'color:#9fb3ad;font-size:12px', isFree ? 'no payment needed' : planSuffix(plan) + (gstRegistered() ? ' · GST included' : '')));
+      right.appendChild(el('div', 'font-size:20px;font-weight:850;color:#2fe6b8', isFree ? '₹0' : inr(plan.price)));
+      right.appendChild(el('div', 'color:#9fb3ad;font-size:12px', isFree ? 'special plan — no payment needed' : planSuffix(plan) + (gstRegistered() ? ' · GST included' : '')));
       summary.appendChild(right);
       box.appendChild(summary);
       var facts = [];
       if (plan.devices) facts.push(plan.devices + ' device' + (plan.devices > 1 ? 's' : '') + ' included');
-      if (plan.trialDays) facts.push(plan.trialDays + '-day trial included');
+      if (plan.id === 'trial') {
+        facts.push('Full access for 5 days · once per account');
+        facts.push('When it ends, your data stays visible and exportable');
+        facts.push('Upgrade and your remaining days are adjusted');
+      } else if (plan.trialDays) facts.push(plan.trialDays + '-day trial included');
       if (Array.isArray(plan.trades) && plan.trades.length)
         facts.push('Shop types included: ' + plan.trades.map(tradeLabel).join(', '));
       if (plan.validTill) facts.push('Offer valid till ' + fmtDate(plan.validTill));
@@ -453,9 +470,9 @@
           'This plan includes: ' + plan.trades.map(tradeLabel).join(', ') + '.'));
       field(box, 'Mobile number *', phone);
       field(box, 'State *', state);
-      /* Free plan: only the 5 essentials above stay open; the rest is
-         optional and collapsed so signup stays light. Paid plans keep
-         everything open for the ready-made setup. */
+      /* Targeted ₹0 special plan: only the 5 essentials above stay open;
+         the rest is optional and collapsed so signup stays light. Paid
+         plans keep everything open for the ready-made setup. */
       var optBox = box;
       if (isFree) {
         var det = document.createElement('details');
@@ -511,7 +528,7 @@
       });
       var totalRow = el('div', 'display:flex;justify-content:space-between;gap:14px;padding:11px 0;font-size:15px');
       totalRow.appendChild(el('span', 'color:#9fb3ad', gstRegistered() ? 'Total (GST included)' : 'Total'));
-      var totalEl = el('b', 'color:#2fe6b8;font-size:18px', isFree ? 'Free' : inr(finalPrice));
+      var totalEl = el('b', 'color:#2fe6b8;font-size:18px', isFree ? '₹0' : inr(finalPrice));
       totalRow.appendChild(totalEl);
       info.appendChild(totalRow);
       box.appendChild(info);
@@ -570,7 +587,7 @@
       }
 
       var msg = el('p', CSS.msg);
-      function payLabel() { return isFree ? 'Activate free plan' : 'Pay ' + inr(finalPrice) + ' securely'; }
+      function payLabel() { return isFree ? 'Activate this plan' : 'Pay ' + inr(finalPrice) + ' securely'; }
       var payBtn = el('button', CSS.btn, payLabel());
       var back = el('button', CSS.ghost, 'Back to shop details');
       back.onclick = showShop;
@@ -619,7 +636,8 @@
     showPlan();
   }
 
-  /* Payment: free / test / Razorpay / Cashfree — the server order response
+  /* Payment: server-approved ₹0 targeted order (mode 'free') / test /
+     Razorpay / Cashfree — the server order response
      names the gateway (gateway + mode fields); this opens that gateway's
      checkout only. Account renew/upgrade reuse this same path. */
   function payOrder(order, ctx) {
@@ -682,7 +700,7 @@
     return checkoutPromise;
   }
   /* Cashfree JS SDK loads only when a Cashfree order actually arrives —
-     Razorpay / free / test shoppers never pay its page weight. */
+     Razorpay / ₹0-targeted / test shoppers never pay its page weight. */
   var cashfreePromise = null;
   function loadCashfree() {
     if (window.Cashfree) return Promise.resolve();
@@ -763,6 +781,7 @@
     if (res.mode === 'test') box.appendChild(testBadge('TEST MODE — no real money charged'));
     box.appendChild(el('h3', CSS.h, res.mode === 'test'
       ? (res.key ? 'Test licence created' : 'Test payment complete')
+      : res.mode === 'free' ? 'Plan activated — thank you'
       : 'Payment successful — thank you'));
     box.appendChild(el('p', CSS.sub, res.activationLink
       ? 'Open the activation link on your shop device and the licence activates automatically — no setup screen. Your key is also below and saved in your account.'
@@ -832,7 +851,7 @@
       : account().me().then(function () { account().updateNav(); }).catch(function () { /* logged out or offline — public cards only */ });
     ready.then(function () { return loadPlans(true); }).then(function () {
       plans().forEach(function (p) {
-        if (!isTargeted(p) && !(p.kind === 'free' && Number(p.price) === 0)) return;
+        if (!isTargeted(p)) return;
         if (grid.querySelector('[data-buy-plan="' + p.id + '"]')) return;
         var card = el('div', 'border-color:#2fe6b8');
         card.className = 'merge-plan';
@@ -841,13 +860,13 @@
         tag.style.background = '#0ea47e';
         card.appendChild(tag);
         card.appendChild(el('h3', '', p.name || p.id));
-        var price = el('div', '', Number(p.price) === 0 ? 'Free' : inr(p.price));
+        var price = el('div', '', Number(p.price) === 0 ? '₹0' : inr(p.price));
         price.className = 'merge-price';
         if (Number(p.price) > 0) price.appendChild(el('small', '', planSuffix(p)));
         card.appendChild(price);
         card.appendChild(el('p', '', p.blurb ||
           (p.validTill ? 'Offer valid till ' + fmtDate(p.validTill) : 'A plan made for your shop.')));
-        var cta = el('a', '', Number(p.price) === 0 ? 'Activate free plan' : 'Buy this plan');
+        var cta = el('a', '', Number(p.price) === 0 ? 'Activate this plan' : 'Buy this plan');
         cta.className = 'merge-cta';
         cta.href = '#pricing';
         cta.setAttribute('data-buy-plan', p.id);

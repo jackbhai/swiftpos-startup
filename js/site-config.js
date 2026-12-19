@@ -19,19 +19,26 @@
   function englishOr(v, fallback) { return (v && !isHinglish(v)) ? v : (fallback || ''); }
 
   var PLAN_BLURB_EN = {
-    free: '1 device. Full billing for a single counter, offline-first.',
+    trial: '3 devices, full access for 5 days. Once per account. When it ends, your data stays visible and exportable — upgrade and your remaining days are adjusted.',
     pro_month: '3 devices. Sync via your own database — your data never touches our servers.',
-    pro_year: '3 devices. Save ₹1,989 a year — almost 4 months free.',
+    pro_year: '3 devices. Save ₹1,989 a year — almost 4 months’ worth.',
     lifetime: '3 devices. Pay once, never renew again.'
   };
   function englishBlurb(plan) {
     if (!plan) return '';
-    if (plan.blurb && !isHinglish(plan.blurb)) return plan.blurb;
+    if (plan.blurb && !isHinglish(plan.blurb) && !promisesFree(plan.blurb)) return plan.blurb;
     if (PLAN_BLURB_EN[plan.id]) return PLAN_BLURB_EN[plan.id];
     var d = Number(plan.devices) || 0;
     return d ? d + (d === 1 ? ' device' : ' devices') + ' · full SwiftPOS for your shop'
              : 'Full SwiftPOS for your shop';
   }
+  /* No-free-plan guard (owner decision, 20 Dec 2026): panel copy that
+     promises a free plan / ₹0 start never reaches the page, whatever the
+     panel holds — the static honest copy shows instead. */
+  var FREE_PROMISE = /\b(start|get|claim|activate|join)\b[^.!?]{0,30}\bfree\b|\bfree\s+(plan|forever|trial|start|licence|license)\b|₹\s*0\b|\bno card needed\b/i;
+  function promisesFree(v) { return typeof v === 'string' && FREE_PROMISE.test(v); }
+  function honestOr(v, fallback) { return (v && !isHinglish(v) && !promisesFree(v)) ? v : (fallback || ''); }
+  window.SwiftPOS.promisesFree = promisesFree;
   window.SwiftPOS.isHinglish = isHinglish;
   window.SwiftPOS.englishOr = englishOr;
   window.SwiftPOS.englishBlurb = englishBlurb;
@@ -43,20 +50,25 @@
     if (!cfg || typeof cfg !== 'object') return;
     /* English guard on every panel-supplied string before anything renders
        (buy.js / account.js read the same sanitised plans). */
-    cfg.announcement = englishOr(cfg.announcement);
-    cfg.pricingNote = englishOr(cfg.pricingNote);
+    cfg.announcement = honestOr(cfg.announcement);
+    cfg.pricingNote = honestOr(cfg.pricingNote);
     if (cfg.hero) {
-      cfg.hero.title = englishOr(cfg.hero.title);
-      cfg.hero.subtitle = englishOr(cfg.hero.subtitle);
-      cfg.hero.cta = englishOr(cfg.hero.cta);
+      cfg.hero.title = honestOr(cfg.hero.title);
+      cfg.hero.subtitle = honestOr(cfg.hero.subtitle);
+      cfg.hero.cta = honestOr(cfg.hero.cta);
     }
+    /* The retired free plan never re-enters via panel config. */
+    if (Array.isArray(cfg.plans)) cfg.plans = cfg.plans.filter(function (p) {
+      return p && p.id !== 'free' && p.kind !== 'free';
+    });
     if (Array.isArray(cfg.plans)) cfg.plans.forEach(function (p) {
       if (!p) return;
       p.blurb = englishBlurb(p);
       if (isHinglish(p.name)) p.name = '';
     });
     if (Array.isArray(cfg.faq)) cfg.faq = cfg.faq.filter(function (f) {
-      return f && !isHinglish(f.q || f.question || '') && !isHinglish(f.a || f.answer || '');
+      return f && !isHinglish(f.q || f.question || '') && !isHinglish(f.a || f.answer || '')
+        && !promisesFree(f.a || f.answer || '');
     });
     /* GST honesty: only claim a tax invoice when the server says the
        business is GST-registered. Flag missing/false = payment receipt. */
@@ -120,7 +132,7 @@
             var suffix = plan.durationDays == null ? 'one-time'
               : plan.durationDays >= 300 ? '/year'
               : plan.durationDays >= 25 && plan.durationDays <= 40 ? '/month'
-              : plan.durationDays + ' days';
+              : 'for ' + plan.durationDays + ' days';
             priceEl.innerHTML = inr(plan.price) + '<small>' + suffix + '</small>';
           }
           if (plan.blurb) txt(card.querySelector('p'), plan.blurb);
@@ -130,13 +142,13 @@
           var dFrom = plan.discountFrom ? Date.parse(plan.discountFrom) : null;
           var dTo = plan.discountTo ? Date.parse(plan.discountTo) : null;
           var discountLive = plan.discountPrice != null && Number(plan.discountPrice) >= 0
-            && Number(plan.discountPrice) < Number(plan.price)
+            && Number(plan.discountPrice) > 0 && Number(plan.discountPrice) < Number(plan.price)
             && (dFrom == null || now >= dFrom) && (dTo == null || now <= dTo);
           if (discountLive && priceEl) {
             var suffix2 = plan.durationDays == null ? 'one-time'
               : plan.durationDays >= 300 ? '/year'
               : plan.durationDays >= 25 && plan.durationDays <= 40 ? '/month'
-              : plan.durationDays + ' days';
+              : 'for ' + plan.durationDays + ' days';
             var pct = Math.round((1 - Number(plan.discountPrice) / Number(plan.price)) * 100);
             priceEl.innerHTML = '<s style="opacity:.55;font-size:.55em">' + inr(plan.price) + '</s> '
               + inr(plan.discountPrice) + '<small>' + suffix2 + ' · ' + pct + '% off</small>';

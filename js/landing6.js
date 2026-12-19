@@ -126,7 +126,7 @@
   var pricingSec = document.getElementById('pricing');
   if (grid && pricingSec) {
     var TOGGLE = [
-      { id: 'free', label: 'Free', sub: '₹0 forever' },
+      { id: 'trial', label: 'Trial', sub: '₹10 · 5 days' },
       { id: 'pro_month', label: 'Monthly', sub: 'flexible' },
       { id: 'pro_year', label: 'Yearly', sub: 'save 33%' },
       { id: 'lifetime', label: 'Lifetime', sub: 'pay once' }
@@ -179,7 +179,8 @@
     }
     function perDay(id, price) {
       if (price == null) return '';
-      if (id === 'free' || price === 0) return '₹0 — start today, no card needed';
+      if (price === 0) return ''; /* targeted special card: no public price claim */
+      if (id === 'trial') return 'full access · once per account';
       if (id === 'pro_month') return 'about ' + inr(Math.round(price / 30)) + ' a day';
       if (id === 'pro_year') return 'about ' + inr(Math.round(price / 365)) + ' a day';
       if (id === 'lifetime') return 'pay once — never renew again';
@@ -311,7 +312,7 @@
       meter.querySelector('.sr-m').textContent = inr(m * 12);
       meter.querySelector('.sr-y').textContent = inr(y);
       meter.querySelector('.save-note').innerHTML =
-        'Yearly saves you <b>' + inr(save) + ' every year (' + pct + '% less)</b> — almost 4 months free, about ' +
+        'Yearly saves you <b>' + inr(save) + ' every year (' + pct + '% less)</b> — almost 4 months’ worth, about ' +
         inr(Math.round(y / 365)) + ' a day.';
       requestAnimationFrame(function () {
         meter.querySelector('.sb-m').style.width = '100%';

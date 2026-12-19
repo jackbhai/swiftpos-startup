@@ -128,7 +128,7 @@
 
       box.appendChild(el('h3', CSS.h, opts.title || 'Your SwiftPOS account'));
       box.appendChild(el('p', CSS.sub, opts.subtitle ||
-        'Log in or create a free account. Your plan, licence key, invoices and devices stay safe in your account.'));
+        'Log in or create an account. Your plan, licence key, invoices and devices stay safe in your account.'));
 
       var googleBtn = el('button', CSS.google, 'Continue with Google');
       googleBtn.style.display = 'none';
@@ -176,7 +176,7 @@
         nameWrap.style.display = m === 'signup' ? '' : 'none';
         passWrap.style.display = m === 'forgot' ? 'none' : '';
         forgot.style.display = m === 'login' ? '' : 'none';
-        submit.textContent = m === 'login' ? 'Log in' : m === 'signup' ? 'Create free account' : 'Send reset link';
+        submit.textContent = m === 'login' ? 'Log in' : m === 'signup' ? 'Create account' : 'Send reset link';
         pass.autocomplete = m === 'signup' ? 'new-password' : 'current-password';
         msg.textContent = ''; msg.style.cssText = CSS.msg;
       }
@@ -226,7 +226,7 @@
           finish(meCache);
         }).catch(function (e) {
           submit.disabled = false;
-          submit.textContent = mode === 'signup' ? 'Create free account' : 'Log in';
+          submit.textContent = mode === 'signup' ? 'Create account' : 'Log in';
           msg.textContent = e.status === 409
             ? 'An account with this email already exists. Log in instead.'
             : e.message;
@@ -326,10 +326,10 @@
     root.innerHTML =
       '<div class="acc-card acc-narrow"><h2>Log in to SwiftPOS</h2>' +
       '<p class="acc-muted">Manage your subscription, licence key, devices and invoices from one place. ' +
-      'New here? Create a free account first — buying a plan needs an account so your key and invoices stay safe.</p>' +
+      'New here? Create an account first — buying a plan needs an account so your key and invoices stay safe.</p>' +
       (notice ? '<p class="acc-ok">' + esc(notice) + '</p>' : '') +
       '<button class="acc-btn" id="accLoginBtn">Log in</button>' +
-      '<button class="acc-ghost" id="accSignupBtn">Create free account</button>' +
+      '<button class="acc-ghost" id="accSignupBtn">Create account</button>' +
       '<p class="acc-muted acc-small">Need help? Write to ' + SUPPORT_EMAIL + '.</p></div>';
     document.getElementById('accLoginBtn').onclick = function () {
       openAuth({ mode: 'login' }).then(function () { renderAccount(root); }).catch(function () {});
@@ -344,6 +344,29 @@
       expired: ['Expired', 'acc-badge-bad'], revoked: ['Revoked', 'acc-badge-bad'] };
     var s = map[lic.status] || [lic.status || 'Unknown', ''];
     return '<span class="acc-badge ' + s[1] + '">' + esc(s[0]) + '</span>';
+  }
+
+  /* ₹10 5-day trial (owner decision, 20 Dec 2026): once per account,
+     full access; data stays visible/exportable after it ends. */
+  var TRIAL_PLAN = { id: 'trial', name: 'Trial — ₹10 · 5 days', price: 10, durationDays: 5, devices: 3, kind: 'trial',
+    blurb: '3 devices, full access for 5 days. Once per account. When it ends, your data stays visible and exportable — upgrade and your remaining days are adjusted.' };
+  function isTrialLic(lic) {
+    return !!lic && (lic.planId === 'trial' || lic.kind === 'trial' || /trial/i.test(lic.planLabel || ''));
+  }
+  function daysLeftOf(lic) {
+    if (lic.daysLeft != null) return lic.daysLeft;
+    if (!lic.expiresAt) return null;
+    var ms = new Date(lic.expiresAt).getTime() - Date.now();
+    return isNaN(ms) ? null : Math.max(0, Math.ceil(ms / 86400000));
+  }
+  function trialNote(lic) {
+    var left = daysLeftOf(lic);
+    if (lic.status === 'expired' || lic.status === 'revoked' || left === 0)
+      return '<p class="acc-muted">Your 5-day test has ended. Your data stays visible and exportable — ' +
+        'upgrade to a plan to keep billing. The trial is once per account, so it cannot be bought again.</p>';
+    return '<p class="acc-muted">Trial active' + (left != null ? ' — <b>' + left + (left === 1 ? ' day' : ' days') + ' left</b>' : '') +
+      '. Full access on ' + esc(lic.deviceLimit != null ? lic.deviceLimit : 3) + ' devices. Upgrade any time and your remaining trial days are adjusted; ' +
+      'when the test ends, your data stays visible and exportable.</p>';
   }
 
   function renderDashboard(root, customer, notice) {
@@ -368,13 +391,18 @@
 
       html += '<h3 class="acc-h3">Your subscription</h3>';
       if (!licences.length) {
-        html += '<div class="acc-card"><p class="acc-muted">No plan yet. Choose a plan to get your licence key instantly — ' +
-          'the key and ' + docName() + ' are saved here and emailed to you.</p>' +
-          '<a class="acc-btn acc-link-btn" href="./index.html#pricing">See plans and buy</a></div>';
+        html += '<div class="acc-card"><p class="acc-muted">No plan yet. Test the full app for <b>5 days for ₹10</b> — ' +
+          'full access on 3 devices, once per account. When the test ends, your data stays visible and exportable, ' +
+          'and if you upgrade, your remaining days are adjusted. Plans then start at ₹499 a month, every plan covers 3 devices, ' +
+          'and your licence key and ' + docName() + ' are saved here and emailed to you.</p>' +
+          '<button class="acc-btn acc-inline" id="accTrialBtn">Test 5 days for ₹10</button> ' +
+          '<a class="acc-ghost acc-link-btn" href="./index.html#pricing">See plans and buy</a> ' +
+          '<a class="acc-ghost acc-link-btn" href="./index.html#demo">Try the live demo</a></div>';
       }
       licences.forEach(function (lic, i) {
         html += '<div class="acc-card" data-lic="' + esc(lic.id) + '">' +
           '<div class="acc-row"><div><b class="acc-plan">' + esc(lic.planLabel || lic.planId) + '</b> ' + statusBadge(lic) +
+          (isTrialLic(lic) ? ' <span class="acc-badge acc-badge-ok">5-day test</span>' : '') +
           (lic.test ? ' <span class="acc-badge acc-badge-warn">Test</span>' : '') +
           '<p class="acc-muted">' + esc(lic.shop || '') + (lic.store ? ' · ' + esc(lic.store) : '') + '</p></div>' +
           '<div class="acc-right"><span class="acc-muted">Valid till</span><b>' + esc(fmtDate(lic.expiresAt)) + '</b>' +
@@ -386,7 +414,7 @@
           '<div><span class="acc-muted">Devices</span><b>' + (lic.devicesUsed != null ? lic.devicesUsed : (lic.devices || []).length) +
           ' / ' + esc(lic.deviceLimit != null ? lic.deviceLimit : '-') + '</b></div>' +
           (lic.invoiceNo ? '<div><span class="acc-muted">Invoice</span><b>' + esc(lic.invoiceNo) + '</b></div>' : '') +
-          '</div>';
+          '</div>' + (isTrialLic(lic) ? trialNote(lic) : '');
         if ((lic.devices || []).length) {
           html += '<div class="acc-devices"><span class="acc-muted">Active devices</span>';
           lic.devices.forEach(function (d) {
@@ -397,8 +425,10 @@
           html += '</div>';
         }
         html += '<div class="acc-actions">' +
-          '<button class="acc-btn acc-inline" data-act="renew">Renew</button>' +
-          '<button class="acc-ghost acc-inline" data-act="upgrade">Upgrade plan</button>' +
+          (isTrialLic(lic)
+            ? '<button class="acc-btn acc-inline" data-act="upgrade">Upgrade to a plan</button>'
+            : '<button class="acc-btn acc-inline" data-act="renew">Renew</button>' +
+              '<button class="acc-ghost acc-inline" data-act="upgrade">Upgrade plan</button>') +
           '<button class="acc-ghost acc-inline" data-act="activate-link">Get activation link</button>' +
           '<button class="acc-ghost acc-inline" data-act="reveal">Show licence key</button>' +
           '<button class="acc-ghost acc-inline" data-act="device-reset">Reset all devices</button>' +
@@ -439,7 +469,12 @@
 
       root.innerHTML = html;
       bindDashboard(root, cust, licences, plans);
-      loadPlansSection(cust);
+      var trialBtn = document.getElementById('accTrialBtn');
+      if (trialBtn) trialBtn.onclick = function () {
+        if (window.SwiftPOS.buy) window.SwiftPOS.buy.openForm('trial');
+        else location.href = './index.html#pricing';
+      };
+      loadPlansSection(cust, licences);
       loadSetupSection(cust);
       loadDataSetupSection(cust, licences);
       loadSupportSection(cust);
@@ -516,16 +551,25 @@
 
   function renderPlanPicker(panel, lic, plans, act, root, say) {
     var choices = plans.filter(function (p) {
+      /* No free plan: the retired free plan is never a renew/upgrade
+         choice; ₹0 stays only on a targeted plan made for you. */
+      if (!p || p.id === 'free' || p.kind === 'free') return false;
+      /* Trial is once per account and only for new customers: never a
+         renew/upgrade target (a trial licence upgrades to a paid plan). */
+      if (p.id === 'trial' || p.kind === 'trial') return false;
+      if (!(Number(p.price) > 0 || p.visibility === 'private' || p.kind === 'custom')) return false;
       return act === 'renew' ? true : p.id !== lic.planId;
     });
     if (!choices.length) { panel.innerHTML = '<p class="acc-muted">No other plans available right now.</p>'; return; }
     var html = '<p class="acc-muted">' + (act === 'renew'
       ? 'Renewal extends the same licence and key. The new period starts from your current expiry date.'
-      : 'Upgrade credit for your remaining days is adjusted automatically. The new term starts today.') + '</p>';
+      : isTrialLic(lic)
+        ? 'Upgrade from your 5-day test: your remaining trial days are adjusted automatically, and your data and licence key carry over. The new term starts today.'
+        : 'Upgrade credit for your remaining days is adjusted automatically. The new term starts today.') + '</p>';
     choices.forEach(function (p) {
       html += '<div class="acc-row acc-line"><span><b>' + esc(p.name || p.id) + '</b>' +
         (p.blurb ? ' <span class="acc-muted">' + esc(p.blurb) + '</span>' : '') + '</span>' +
-        '<span><b>' + inr(p.price) + '</b> ' +
+        '<span><b>' + (Number(p.price) === 0 ? '₹0' : inr(p.price)) + '</b> ' +
         '<button class="acc-mini" data-plan="' + esc(p.id) + '">' + (act === 'renew' ? 'Renew' : 'Upgrade') + '</button></span></div>';
     });
     html += '<label class="acc-label">Coupon code (optional)</label>' +
@@ -608,16 +652,28 @@
   }
   function digitsOf(v) { return String(v || '').replace(/\D/g, '').replace(/^91(?=\d{10}$)/, ''); }
 
-  /* Plans available to this customer, including targeted private/custom/free
-     plans (server-filtered; another customer's plan never appears). */
-  function loadPlansSection(cust) {
+  /* Plans available to this customer, including targeted private/custom
+     plans (server-filtered; another customer's plan never appears). The
+     retired free plan is filtered out even if the server still lists it. */
+  function loadPlansSection(cust, licences) {
+    var hasLicence = !!(licences && licences.length);
     var box = document.getElementById('accPlans');
     if (!box) return;
     box.innerHTML = '<h3 class="acc-h3">Plans available for you</h3><div class="acc-card"><p class="acc-muted">Loading plans...</p></div>';
     api('/api/customer/plans').then(function (d) {
-      var list = englishPlans((Array.isArray(d) ? d : (d.plans || [])).filter(function (p) {
-        return p && p.id && p.active !== false && p.archived !== true;
+      var raw = Array.isArray(d) ? d : (d.plans || []);
+      var list = englishPlans(raw.filter(function (p) {
+        if (!p || !p.id || p.active === false || p.archived === true) return false;
+        if (p.id === 'free' || p.kind === 'free') return false;
+        /* Trial: new customers only (no licence yet), once per account. */
+        if ((p.id === 'trial' || p.kind === 'trial') && hasLicence) return false;
+        return Number(p.price) > 0 || p.visibility === 'private' || p.kind === 'custom';
       }));
+      /* Server list not caught up yet: trial still shows for a customer
+         with no licence (server decides the price at checkout). If the
+         server lists it inactive/archived, that decision stands. */
+      if (!hasLicence && !raw.some(function (p) { return p && p.id === 'trial'; }))
+        list.unshift(TRIAL_PLAN);
       if (!list.length) {
         box.innerHTML = '<h3 class="acc-h3">Plans available for you</h3><div class="acc-card">' +
           '<p class="acc-muted">No plans are available right now. Write to ' + SUPPORT_EMAIL + ' and we will help.</p></div>';
@@ -626,14 +682,15 @@
       var html = '<h3 class="acc-h3">Plans available for you</h3><div class="acc-card">';
       list.forEach(function (p) {
         var targeted = p.visibility === 'private' || p.kind === 'custom';
-        var free = Number(p.price) === 0;
+        var zero = Number(p.price) === 0; /* targeted special plan only */
+        var isTrial = p.id === 'trial' || p.kind === 'trial';
         html += '<div class="acc-row acc-line"><span><b>' + esc(p.name || p.id) + '</b> ' +
           (targeted ? '<span class="acc-badge acc-badge-ok">Special plan for you</span> ' : '') +
-          (free ? '<span class="acc-badge acc-badge-ok">Free plan</span> ' : '') +
+          (isTrial ? '<span class="acc-badge acc-badge-ok">5-day test · once per account</span> ' : '') +
           (p.blurb ? '<span class="acc-muted">' + esc(p.blurb) + '</span>' : '') +
           (p.validTill ? ' <span class="acc-muted">Offer valid till ' + esc(fmtDate(p.validTill)) + '</span>' : '') +
-          '</span><span><b>' + (free ? 'Free' : inr(p.price)) + '</b> ' +
-          '<button class="acc-mini" data-buy-plan-id="' + esc(p.id) + '">' + (free ? 'Activate' : 'Buy') + '</button></span></div>';
+          '</span><span><b>' + (zero ? '₹0' : inr(p.price)) + '</b> ' +
+          '<button class="acc-mini" data-buy-plan-id="' + esc(p.id) + '">' + (zero ? 'Activate' : isTrial ? 'Test for ₹10' : 'Buy') + '</button></span></div>';
       });
       html += '</div>';
       box.innerHTML = html;
@@ -643,7 +700,7 @@
         };
       });
     }).catch(function (e) {
-      sectionError(box, 'Plans available for you', e, function () { loadPlansSection(cust); });
+      sectionError(box, 'Plans available for you', e, function () { loadPlansSection(cust, licences); });
     });
   }
 
@@ -831,7 +888,7 @@
                 throw new Error('Payment window could not load. Refresh the page and try again.');
               return window.SwiftPOS.buy.payOrder(order, { email: cust.email || '' });
             }
-            return order; /* approved without payment (free quote) */
+            return order; /* approved without payment (₹0 quote) */
           })
           .then(function () { loadDataSetupSection(cust, licences); })
           .catch(function (e) {
