@@ -78,6 +78,123 @@
       });
   }
 
+  /* ---------- T&C: version, read modal, consent box ----------
+     Tick lazmi hai; bina padhe bhi tick ho sakta hai, par har naam par
+     tap karke poora text yahi modal me padh sakte hain — band karke
+     checkout waisa ka waisa milta hai. Server bhi bina tick rokta hai. */
+  var TERMS_VERSION_FALLBACK = '2026-12-20-v1';
+  var termsVersionCache = '';
+  function termsVersion() {
+    if (termsVersionCache) return Promise.resolve(termsVersionCache);
+    return apiGet('/api/legal/terms').then(function (d) {
+      termsVersionCache = (d && d.version) || TERMS_VERSION_FALLBACK;
+      return termsVersionCache;
+    }).catch(function () { return TERMS_VERSION_FALLBACK; });
+  }
+  var legalCache = {};
+  function openLegal(kind, onAgree) {
+    var overlay = el('div', 'position:fixed;inset:0;z-index:99999;background:rgba(3,10,16,.72);' +
+      'backdrop-filter:blur(6px);display:flex;align-items:flex-end;justify-content:center;padding:0');
+    var card = el('div', 'background:linear-gradient(180deg,#10202f,#0b1726);color:#e8f0ec;width:100%;' +
+      'max-width:680px;max-height:92dvh;border-radius:22px 22px 0 0;border:1px solid rgba(47,230,184,.25);' +
+      'display:flex;flex-direction:column;overflow:hidden;box-shadow:0 -18px 60px rgba(0,0,0,.55)');
+    var head = el('div', 'display:flex;align-items:center;justify-content:space-between;gap:12px;' +
+      'padding:16px 20px;border-bottom:1px solid rgba(255,255,255,.09)');
+    var title = el('b', 'font-size:17px;letter-spacing:.2px', 'Loading…');
+    var close = el('button', 'background:rgba(255,255,255,.07);color:#e8f0ec;border:1px solid rgba(255,255,255,.16);' +
+      'border-radius:999px;min-width:44px;height:44px;font-size:19px;cursor:pointer;font-family:inherit', '×');
+    close.setAttribute('aria-label', 'Close');
+    head.appendChild(title); head.appendChild(close);
+    var bodyEl = el('div', 'overflow-y:auto;-webkit-overflow-scrolling:touch;padding:6px 22px 22px;' +
+      'font-size:15px;line-height:1.7;color:#cfe0d8');
+    bodyEl.innerHTML = '<p style="color:#9fb3ad">Loading the full text…</p>';
+    var foot = el('div', 'padding:14px 20px calc(14px + env(safe-area-inset-bottom));' +
+      'border-top:1px solid rgba(255,255,255,.09);display:flex;gap:10px;flex-wrap:wrap');
+    var agreeBtn = el('button', 'flex:1;min-height:52px;border:0;border-radius:14px;cursor:pointer;' +
+      'background:linear-gradient(135deg,#00e68c,#00bfa6);color:#04231a;font-size:15.5px;font-weight:800;font-family:inherit',
+      'I agree — tick the box');
+    var backBtn = el('button', 'min-height:52px;padding:0 20px;border-radius:14px;cursor:pointer;' +
+      'background:rgba(255,255,255,.06);color:#e8f0ec;border:1px solid rgba(255,255,255,.16);' +
+      'font-size:15px;font-weight:700;font-family:inherit', 'Back to checkout');
+    if (onAgree) foot.appendChild(agreeBtn);
+    foot.appendChild(backBtn);
+    card.appendChild(head); card.appendChild(bodyEl); card.appendChild(foot);
+    overlay.appendChild(card);
+    document.body.appendChild(overlay);
+    var prevOverflow = document.body.style.overflow;
+    document.body.style.overflow = 'hidden';
+    function shut() {
+      overlay.remove();
+      document.body.style.overflow = prevOverflow;
+      document.removeEventListener('keydown', onKey);
+    }
+    function onKey(e) { if (e.key === 'Escape') shut(); }
+    document.addEventListener('keydown', onKey);
+    close.onclick = shut; backBtn.onclick = shut;
+    overlay.addEventListener('click', function (e) { if (e.target === overlay) shut(); });
+    agreeBtn.onclick = function () { shut(); if (onAgree) onAgree(); };
+    function render(d) {
+      title.textContent = d.title + ' · ' + d.version;
+      bodyEl.innerHTML = d.html;
+      bodyEl.querySelectorAll('h1').forEach(function (h) { h.style.cssText = 'font-size:23px;color:#fff;margin:14px 0 8px'; });
+      bodyEl.querySelectorAll('h2').forEach(function (h) { h.style.cssText = 'font-size:16.5px;color:#2fe6b8;margin:24px 0 4px'; });
+      bodyEl.querySelectorAll('a').forEach(function (a) { a.style.color = '#2fe6b8'; });
+      bodyEl.scrollTop = 0;
+    }
+    if (legalCache[kind]) render(legalCache[kind]);
+    else apiGet('/api/legal/' + kind).then(function (d) {
+      legalCache[kind] = d;
+      if (d && d.version) termsVersionCache = d.version;
+      render(d);
+    }).catch(function () {
+      title.textContent = 'Could not load here';
+      bodyEl.innerHTML = '<p>Please read it at <a href="https://admin.swiftpos.cv/' + kind +
+        '" target="_blank" rel="noopener" style="color:#2fe6b8">admin.swiftpos.cv/' + kind +
+        '</a> — then come back and tick the box.</p>';
+    });
+    return overlay;
+  }
+  /* Consent box banata hai; onChange(ticked) har badlav par. Return
+     {node, ticked(), setTicked(v)} — account page bhi yahi use karta hai. */
+  function consentBox(onChange) {
+    var wrap = el('div', 'margin:16px 0 0;border:1px solid rgba(47,230,184,.35);border-radius:16px;' +
+      'background:linear-gradient(180deg,rgba(0,230,140,.09),rgba(255,255,255,.035));padding:6px 14px');
+    var label = el('label', 'display:flex;gap:13px;align-items:flex-start;cursor:pointer;' +
+      'padding:12px 2px;min-height:56px;-webkit-tap-highlight-color:transparent');
+    var box = document.createElement('input');
+    box.type = 'checkbox';
+    box.style.cssText = 'width:26px;height:26px;flex:0 0 26px;margin-top:1px;accent-color:#00c98a;cursor:pointer';
+    box.setAttribute('aria-label', 'I agree to the Terms and Conditions, Privacy Policy and Refund and Cancellation Policy');
+    var text = el('span', 'font-size:14.5px;line-height:1.6;color:#dcebe3');
+    text.innerHTML = 'I agree to the ' +
+      '<button type="button" data-legal="terms" style="background:none;border:0;padding:0;color:#2fe6b8;' +
+      'font:inherit;font-weight:750;text-decoration:underline;text-underline-offset:3px;cursor:pointer">Terms &amp; Conditions</button>, ' +
+      '<button type="button" data-legal="privacy" style="background:none;border:0;padding:0;color:#2fe6b8;' +
+      'font:inherit;font-weight:750;text-decoration:underline;text-underline-offset:3px;cursor:pointer">Privacy Policy</button> and ' +
+      '<button type="button" data-legal="refund" style="background:none;border:0;padding:0;color:#2fe6b8;' +
+      'font:inherit;font-weight:750;text-decoration:underline;text-underline-offset:3px;cursor:pointer">Refund / Cancellation Policy</button>. ' +
+      '<span style="color:#9fb3ad">Tap a name to read it in full (Read T&amp;C). Payment needs this tick.</span>';
+    label.appendChild(box); label.appendChild(text);
+    wrap.appendChild(label);
+    var api2 = {
+      node: wrap,
+      ticked: function () { return box.checked; },
+      setTicked: function (v) {
+        box.checked = !!v;
+        wrap.style.borderColor = v ? 'rgba(47,230,184,.75)' : 'rgba(47,230,184,.35)';
+        if (onChange) onChange(box.checked);
+      }
+    };
+    box.addEventListener('change', function () { api2.setTicked(box.checked); });
+    text.querySelectorAll('[data-legal]').forEach(function (b) {
+      b.addEventListener('click', function (e) {
+        e.preventDefault(); e.stopPropagation();
+        openLegal(b.getAttribute('data-legal'), function () { api2.setTicked(true); });
+      });
+    });
+    return api2;
+  }
+
   /* ---------- plans: public + targeted ---------- */
   var loadedPlans = null;      /* from /api/plans or /api/customer/plans */
   var loadedForCustomer = false;
@@ -591,15 +708,28 @@
       var payBtn = el('button', CSS.btn, payLabel());
       var back = el('button', CSS.ghost, 'Back to shop details');
       back.onclick = showShop;
-      var legal = el('p', 'color:#7e948c;font-size:12px;text-align:center;margin:12px 0 0;line-height:1.6');
-      legal.innerHTML = 'By ' + (isFree ? 'activating' : 'paying') + ' you agree to our <a href="https://admin.swiftpos.cv/terms" style="color:#9fb3ad">Terms</a>, ' +
-        '<a href="https://admin.swiftpos.cv/privacy" style="color:#9fb3ad">Privacy Policy</a> and ' +
-        '<a href="https://admin.swiftpos.cv/refund" style="color:#9fb3ad">Refund Policy</a>.';
+      /* T&C tick: tick kiye bina payment button band, server bhi rokta hai. */
+      var consent = consentBox(function (ticked) {
+        payBtn.disabled = !ticked;
+        payBtn.style.opacity = ticked ? '1' : '.45';
+        payBtn.style.filter = ticked ? '' : 'grayscale(.4)';
+        if (ticked) msg.textContent = '';
+      });
+      payBtn.disabled = true;
+      payBtn.style.opacity = '.45';
+      payBtn.style.filter = 'grayscale(.4)';
+      termsVersion(); /* version pehle se la lo, payment par intezaar nahi */
+      box.appendChild(consent.node);
       box.appendChild(msg); box.appendChild(payBtn); box.appendChild(back);
-      box.appendChild(legal); box.appendChild(helpText());
+      box.appendChild(helpText());
       box.scrollTop = 0;
 
       payBtn.onclick = function () {
+        if (!consent.ticked()) {
+          msg.textContent = 'Please tick the Terms & Conditions box first — payment needs your agreement.';
+          consent.node.scrollIntoView({ behavior: 'smooth', block: 'center' });
+          return;
+        }
         var bad = validateShop();
         if (bad) { showShop(); return; }
         var setup = setupObject();
@@ -613,10 +743,14 @@
         var code = appliedCoupon || coupon.value.trim();
         if (code && !isFree) details.couponCode = code;
         payBtn.disabled = true; payBtn.textContent = 'Creating order...'; msg.textContent = '';
-        api('/api/payment/order', details).then(function (order) {
+        termsVersion().then(function (ver) {
+          details.termsAccepted = true;
+          details.termsVersion = ver;
+          return api('/api/payment/order', details);
+        }).then(function (order) {
           return payOrderInSheet(sheet, order, details);
         }).catch(function (e) {
-          payBtn.disabled = false;
+          payBtn.disabled = !consent.ticked();
           payBtn.textContent = payLabel();
           if (e.message === 'cancelled') {
             msg.textContent = 'Payment closed — nothing was charged.';
@@ -895,6 +1029,7 @@
   window.SwiftPOS = window.SwiftPOS || {};
   window.SwiftPOS.buy = {
     openChooser: openChooser, openForm: openForm, payOrder: payOrder, API: API,
+    openLegal: openLegal, consentBox: consentBox, termsVersion: termsVersion,
     loadPlans: loadPlans, plans: plans, isTargeted: isTargeted, planBadge: planBadge,
     TRADES: TRADES, PRINTERS: PRINTERS, STATES: STATES, tradeLabel: tradeLabel
   };

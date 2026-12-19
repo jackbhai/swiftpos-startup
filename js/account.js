@@ -465,7 +465,11 @@
       html += '</div>';
       html += '<p class="acc-muted acc-small">Legal: <a href="https://admin.swiftpos.cv/terms">Terms of Service</a> · ' +
         '<a href="https://admin.swiftpos.cv/privacy">Privacy Policy</a> · ' +
-        '<a href="https://admin.swiftpos.cv/refund">Refund Policy</a></p>';
+        '<a href="https://admin.swiftpos.cv/refund">Refund / Cancellation Policy</a>' +
+        (cust && cust.termsAcceptedVersion
+          ? '<br>You accepted Terms version ' + esc(cust.termsAcceptedVersion) +
+            (cust.termsAcceptedAt ? ' on ' + esc(fmtDate(cust.termsAcceptedAt)) : '') + '.'
+          : '') + '</p>';
 
       root.innerHTML = html;
       bindDashboard(root, cust, licences, plans);
@@ -577,6 +581,21 @@
       '<button class="acc-ghost acc-inline" data-coupon-apply>Apply</button></div>' +
       '<p class="acc-muted acc-small" data-coupon-msg></p>';
     panel.innerHTML = html;
+    /* T&C tick renew/upgrade par bhi lazmi — bina tick button band. */
+    var consent = null;
+    if (window.SwiftPOS && window.SwiftPOS.buy && window.SwiftPOS.buy.consentBox) {
+      consent = window.SwiftPOS.buy.consentBox(function (ticked) {
+        panel.querySelectorAll('[data-plan]').forEach(function (b) {
+          b.disabled = !ticked;
+          b.style.opacity = ticked ? '1' : '.45';
+        });
+      });
+      panel.appendChild(consent.node);
+      panel.querySelectorAll('[data-plan]').forEach(function (b) {
+        b.disabled = true; b.style.opacity = '.45';
+      });
+      window.SwiftPOS.buy.termsVersion();
+    }
     var couponInput = panel.querySelector('[data-coupon]');
     var couponMsg = panel.querySelector('[data-coupon-msg]');
     var appliedCoupon = '';
@@ -594,10 +613,22 @@
       btn.onclick = function () {
         var planId = btn.getAttribute('data-plan');
         btn.disabled = true; btn.textContent = 'Please wait...';
+        if (consent && !consent.ticked()) {
+          say('Please tick the Terms & Conditions box first — payment needs your agreement.');
+          consent.node.scrollIntoView({ behavior: 'smooth', block: 'center' });
+          return;
+        }
         var body = { plan: planId };
         var code = appliedCoupon || couponInput.value.trim();
         if (code) body.couponCode = code;
-        api('/api/customer/licences/' + encodeURIComponent(lic.id) + '/' + act, { body: body })
+        var sendOrder = function () {
+          return api('/api/customer/licences/' + encodeURIComponent(lic.id) + '/' + act, { body: body });
+        };
+        (window.SwiftPOS && window.SwiftPOS.buy && window.SwiftPOS.buy.termsVersion
+          ? window.SwiftPOS.buy.termsVersion().then(function (ver) {
+              body.termsAccepted = true; body.termsVersion = ver; return sendOrder();
+            })
+          : sendOrder())
           .then(function (order) {
             if (window.SwiftPOS.buy && window.SwiftPOS.buy.payOrder) {
               return window.SwiftPOS.buy.payOrder(order, { email: lic.email || '' });
@@ -606,7 +637,7 @@
           })
           .then(function () { renderAccount(root); })
           .catch(function (e) {
-            btn.disabled = false;
+            btn.disabled = consent ? !consent.ticked() : false;
             btn.textContent = act === 'renew' ? 'Renew' : 'Upgrade';
             if (e.message !== 'cancelled') say(e.message);
           });
@@ -878,10 +909,34 @@
         msg.textContent = 'Request could not be sent: ' + e.message;
       });
     };
-    box.querySelectorAll('[data-ds-approve]').forEach(function (btn) {
+    var dsConsent = null;
+    var dsApproveBtns = box.querySelectorAll('[data-ds-approve]');
+    if (dsApproveBtns.length && window.SwiftPOS && window.SwiftPOS.buy && window.SwiftPOS.buy.consentBox) {
+      dsConsent = window.SwiftPOS.buy.consentBox(function (ticked) {
+        dsApproveBtns.forEach(function (b) {
+          b.disabled = !ticked;
+          b.style.opacity = ticked ? '1' : '.45';
+        });
+      });
+      dsApproveBtns[0].closest('.acc-card').appendChild(dsConsent.node);
+      dsApproveBtns.forEach(function (b) { b.disabled = true; b.style.opacity = '.45'; });
+      window.SwiftPOS.buy.termsVersion();
+    }
+    dsApproveBtns.forEach(function (btn) {
       btn.onclick = function () {
+        if (dsConsent && !dsConsent.ticked()) {
+          dsConsent.node.scrollIntoView({ behavior: 'smooth', block: 'center' });
+          return;
+        }
         btn.disabled = true; btn.textContent = 'Please wait...';
-        api('/api/customer/data-setup/' + encodeURIComponent(btn.getAttribute('data-ds-approve')) + '/approve', { body: {} })
+        var dsSend = function (body) {
+          return api('/api/customer/data-setup/' + encodeURIComponent(btn.getAttribute('data-ds-approve')) + '/approve', { body: body });
+        };
+        (window.SwiftPOS && window.SwiftPOS.buy && window.SwiftPOS.buy.termsVersion
+          ? window.SwiftPOS.buy.termsVersion().then(function (ver) {
+              return dsSend({ termsAccepted: true, termsVersion: ver });
+            })
+          : dsSend({}))
           .then(function (order) {
             if (order && (order.mode || order.orderId)) {
               if (!(window.SwiftPOS.buy && window.SwiftPOS.buy.payOrder))
@@ -892,7 +947,7 @@
           })
           .then(function () { loadDataSetupSection(cust, licences); })
           .catch(function (e) {
-            btn.disabled = false; btn.textContent = 'Approve & pay';
+            btn.disabled = dsConsent ? !dsConsent.ticked() : false; btn.textContent = 'Approve & pay';
             if (e.message !== 'cancelled') {
               msg.className = 'acc-msg';
               msg.textContent = e.message;
