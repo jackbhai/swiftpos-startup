@@ -72,13 +72,34 @@
     tab: 'flex:1;background:#101613;color:#9fb3ad;border:1px solid #26332f;border-radius:11px;padding:11px;font-size:14.5px;font-weight:750;cursor:pointer;font-family:inherit',
     tabOn: 'flex:1;background:rgba(47,230,184,.14);color:#2fe6b8;border:1px solid #2fe6b8;border-radius:11px;padding:11px;font-size:14.5px;font-weight:750;cursor:pointer;font-family:inherit'
   };
+  function gstRegistered() {
+    return !!(window.SwiftPOS && window.SwiftPOS.gstRegistered === true);
+  }
+  function docName(cap) {
+    var n = gstRegistered() ? 'tax invoice (GST included)' : 'payment receipt';
+    return cap ? n[0].toUpperCase() + n.slice(1) : n;
+  }
   function openSheet() {
     var back = el('div', CSS.back);
     var box = el('div', CSS.box);
     box.setAttribute('role', 'dialog'); box.setAttribute('aria-modal', 'true');
     back.appendChild(box); document.body.appendChild(back);
     document.body.style.overflow = 'hidden';
-    function close() { back.remove(); document.body.style.overflow = ''; }
+    function close() {
+      document.removeEventListener('keydown', onKey, true);
+      back.remove(); document.body.style.overflow = '';
+    }
+    function onKey(e) {
+      if (e.key === 'Escape') { e.preventDefault(); close(); return; }
+      if (e.key !== 'Tab') return;
+      var f = box.querySelectorAll('button:not([disabled]),a[href],input,select,textarea,summary,[tabindex]:not([tabindex="-1"])');
+      var vis = Array.prototype.filter.call(f, function (x) { return x.offsetParent !== null; });
+      if (!vis.length) return;
+      var first = vis[0], last = vis[vis.length - 1];
+      if (e.shiftKey && document.activeElement === first) { e.preventDefault(); last.focus(); }
+      else if (!e.shiftKey && document.activeElement === last) { e.preventDefault(); first.focus(); }
+    }
+    document.addEventListener('keydown', onKey, true);
     back.addEventListener('click', function (e) { if (e.target === back) close(); });
     return { back: back, box: box, close: close };
   }
@@ -107,6 +128,10 @@
       box.appendChild(el('p', CSS.sub, opts.subtitle ||
         'Log in or create a free account. Your plan, licence key, invoices and devices stay safe in your account.'));
 
+      var googleBtn = el('button', CSS.google, 'Continue with Google');
+      googleBtn.style.display = 'none';
+      googleBtn.style.marginTop = '0';
+      box.appendChild(googleBtn);
       var tabs = el('div', CSS.tabs);
       var tabLogin = el('button', CSS.tab, 'Log in');
       var tabSignup = el('button', CSS.tab, 'Create account');
@@ -131,11 +156,9 @@
 
       var msg = el('p', CSS.msg);
       var submit = el('button', CSS.btn, 'Log in');
-      var googleBtn = el('button', CSS.google, 'Continue with Google');
-      googleBtn.style.display = 'none';
       var forgot = el('button', CSS.ghost, 'Forgot password?');
       var cancelBtn = el('button', CSS.ghost, 'Close');
-      box.appendChild(msg); box.appendChild(submit); box.appendChild(googleBtn);
+      box.appendChild(msg); box.appendChild(submit);
       box.appendChild(forgot); box.appendChild(cancelBtn); box.appendChild(helpText());
       cancelBtn.onclick = cancel;
 
@@ -344,7 +367,7 @@
       html += '<h3 class="acc-h3">Your subscription</h3>';
       if (!licences.length) {
         html += '<div class="acc-card"><p class="acc-muted">No plan yet. Choose a plan to get your licence key instantly — ' +
-          'the key and tax invoice are saved here and emailed to you.</p>' +
+          'the key and ' + docName() + ' are saved here and emailed to you.</p>' +
           '<a class="acc-btn acc-link-btn" href="./index.html#pricing">See plans and buy</a></div>';
       }
       licences.forEach(function (lic, i) {
@@ -653,7 +676,7 @@
         '<div><label class="acc-label">City</label><input class="acc-input" data-f="city" value="' + val('city') + '" placeholder="City"></div>' +
         '<div><label class="acc-label">PIN code</label><input class="acc-input" data-f="pin" inputmode="numeric" value="' + val('pin') + '" placeholder="6-digit PIN"></div>' +
       '</div>' +
-      '<label class="acc-label">State (for GST invoice) *</label><select class="acc-input" data-f="state">' +
+      '<label class="acc-label">State *</label><select class="acc-input" data-f="state">' +
         optionsHtml(STATES.map(function (x) { return [x, x]; }), s.state || cust.state || '', 'Select state') + '</select>' +
       '<label class="acc-label">GSTIN (optional)</label><input class="acc-input" data-f="gstin" style="text-transform:uppercase" value="' + val('gstin', cust.customerGstin) + '" placeholder="e.g. 07ABCDE1234F1Z5">' +
       '<label class="acc-label">UPI ID for payments (optional)</label><input class="acc-input" data-f="upiId" value="' + val('upiId') + '" placeholder="e.g. yourshop@okhdfcbank">' +
@@ -679,7 +702,7 @@
       if (!setup.ownerName) return fail('Enter the owner name.');
       if (setup.phone.length !== 10) return fail('Enter a valid 10-digit mobile number.');
       if (setup.whatsapp && setup.whatsapp.length !== 10) return fail('Enter a valid 10-digit WhatsApp number, or leave it blank.');
-      if (!setup.state) return fail('Select your state — it is needed for the GST invoice.');
+      if (!setup.state) return fail('Select your state — it is needed for your ' + docName() + '.');
       if (setup.pin && !/^[1-9][0-9]{5}$/.test(setup.pin)) return fail('PIN code must be 6 digits.');
       if (setup.gstin && !/^[0-9]{2}[A-Z]{5}[0-9]{4}[A-Z][1-9A-Z]Z[0-9A-Z]$/.test(setup.gstin))
         return fail('GSTIN format looks wrong. Check it, or leave it blank.');

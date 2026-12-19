@@ -165,13 +165,36 @@
     row2: 'display:flex;gap:10px',
     col: 'flex:1;min-width:0'
   };
+  /* Tax-invoice wording only when the server flag says GST-registered;
+     otherwise the honest document name is a payment receipt. */
+  function gstRegistered() {
+    return !!(window.SwiftPOS && window.SwiftPOS.gstRegistered === true);
+  }
+  function docName(cap) {
+    var n = gstRegistered() ? 'tax invoice (GST included)' : 'payment receipt';
+    return cap ? n[0].toUpperCase() + n.slice(1) : n;
+  }
   function openSheet() {
     var back = el('div', CSS.back);
     var box = el('div', CSS.box);
     box.setAttribute('role', 'dialog'); box.setAttribute('aria-modal', 'true');
     back.appendChild(box); document.body.appendChild(back);
     document.body.style.overflow = 'hidden';
-    function close() { back.remove(); document.body.style.overflow = ''; }
+    function close() {
+      document.removeEventListener('keydown', onKey, true);
+      back.remove(); document.body.style.overflow = '';
+    }
+    function onKey(e) {
+      if (e.key === 'Escape') { e.preventDefault(); close(); return; }
+      if (e.key !== 'Tab') return;
+      var f = box.querySelectorAll('button:not([disabled]),a[href],input,select,textarea,summary,[tabindex]:not([tabindex="-1"])');
+      var vis = Array.prototype.filter.call(f, function (x) { return x.offsetParent !== null; });
+      if (!vis.length) return;
+      var first = vis[0], last = vis[vis.length - 1];
+      if (e.shiftKey && document.activeElement === first) { e.preventDefault(); last.focus(); }
+      else if (!e.shiftKey && document.activeElement === last) { e.preventDefault(); first.focus(); }
+    }
+    document.addEventListener('keydown', onKey, true);
     back.addEventListener('click', function (e) { if (e.target === back) close(); });
     return { back: back, box: box, close: close };
   }
@@ -202,7 +225,7 @@
       return acc.openAuth({
         mode: 'signup',
         title: 'Create your free account first',
-        subtitle: 'Buying needs a SwiftPOS account so your licence key, tax invoice and subscription stay safe and recoverable. It takes under a minute.'
+        subtitle: 'Buying needs a SwiftPOS account so your licence key, ' + docName() + ' and subscription stay safe and recoverable. It takes under a minute.'
       });
     });
   }
@@ -229,7 +252,7 @@
     loadPlans().then(function () {
       var sheet = openSheet(), box = sheet.box;
       box.appendChild(el('h3', CSS.h, 'Choose your plan'));
-      box.appendChild(el('p', CSS.sub, 'Pick a plan, create your free account, and your licence key arrives instantly after payment. The tax invoice is emailed and saved in your account.'));
+      box.appendChild(el('p', CSS.sub, 'Pick a plan, create your free account, and your licence key arrives instantly after payment. The ' + docName() + ' is emailed and saved in your account.'));
       plans().forEach(function (p) {
         box.appendChild(planCard(p, function (id) { sheet.close(); openForm(id); }));
       });
@@ -348,7 +371,7 @@
       var g = gstin.value.trim().toUpperCase();
       if (g && !/^[0-9]{2}[A-Z]{5}[0-9]{4}[A-Z][1-9A-Z]Z[0-9A-Z]$/.test(g))
         return { msg: 'GSTIN format looks wrong. Check it, or leave it blank.', focus: gstin };
-      if (!state.value) return { msg: 'Select your state — it is needed for the GST invoice.', focus: state };
+      if (!state.value) return { msg: 'Select your state — it is needed for your ' + docName() + '.', focus: state };
       if (pin.value.trim() && !/^[1-9][0-9]{5}$/.test(pin.value.trim()))
         return { msg: 'PIN code must be 6 digits.', focus: pin };
       var u = upi.value.trim();
@@ -379,7 +402,7 @@
       if (badge) box.appendChild(el('span', CSS.badge, badge));
       box.appendChild(el('h3', CSS.h, 'Your plan'));
       box.appendChild(el('p', CSS.sub, 'Signed in as ' + (customer.email || 'your account') +
-        '. Your licence key and tax invoice will go to this email and stay in your account.'));
+        '. Your licence key and ' + docName() + ' will go to this email and stay in your account.'));
       var summary = el('div', CSS.summary);
       var left = el('div');
       left.appendChild(el('b', 'font-size:16px', plan.name || plan.id));
@@ -387,7 +410,7 @@
       summary.appendChild(left);
       var right = el('div', 'text-align:right');
       right.appendChild(el('div', 'font-size:20px;font-weight:850;color:#2fe6b8', isFree ? 'Free' : inr(plan.price)));
-      right.appendChild(el('div', 'color:#9fb3ad;font-size:12px', isFree ? 'no payment needed' : planSuffix(plan) + ' · GST included'));
+      right.appendChild(el('div', 'color:#9fb3ad;font-size:12px', isFree ? 'no payment needed' : planSuffix(plan) + (gstRegistered() ? ' · GST included' : '')));
       summary.appendChild(right);
       box.appendChild(summary);
       var facts = [];
@@ -402,7 +425,7 @@
         box.appendChild(ul);
       }
       box.appendChild(el('p', 'color:#9fb3ad;font-size:13px;line-height:1.55;margin:14px 0 0',
-        'Next, tell us about your shop. We use these details to set up your billing, GST invoice, UPI QR and printer, so the app opens ready to use.'));
+        'Next, tell us about your shop. We use these details to set up your billing, UPI QR and printer, so the app opens ready to use.'));
       var next = el('button', CSS.btn, 'Continue — shop details');
       next.onclick = showShop;
       var change = el('button', CSS.ghost, 'Change plan');
@@ -426,13 +449,28 @@
       if (Array.isArray(plan.trades) && plan.trades.length)
         box.appendChild(el('p', 'color:#9fb3ad;font-size:12.5px;margin:6px 0 0',
           'This plan includes: ' + plan.trades.map(tradeLabel).join(', ') + '.'));
-      pair(box, 'Mobile number *', phone, 'WhatsApp number', whatsapp);
-      field(box, 'Shop address', address);
-      pair(box, 'City', city, 'PIN code', pin);
-      field(box, 'State (for GST invoice) *', state);
-      field(box, 'GSTIN (optional, for tax invoice)', gstin);
-      field(box, 'UPI ID for payments (optional)', upi);
-      field(box, 'Printer', printer);
+      field(box, 'Mobile number *', phone);
+      field(box, 'State *', state);
+      /* Free plan: only the 5 essentials above stay open; the rest is
+         optional and collapsed so signup stays light. Paid plans keep
+         everything open for the ready-made setup. */
+      var optBox = box;
+      if (isFree) {
+        var det = document.createElement('details');
+        det.style.cssText = 'margin-top:16px;border:1px solid #22302b;border-radius:13px;padding:12px 14px';
+        var sum = document.createElement('summary');
+        sum.textContent = 'Optional details (WhatsApp, address, GSTIN, UPI, printer)';
+        sum.style.cssText = 'cursor:pointer;font-weight:750;font-size:14px;color:#cfe8de';
+        det.appendChild(sum);
+        box.appendChild(det);
+        optBox = det;
+      }
+      field(optBox, 'WhatsApp number (optional)', whatsapp);
+      field(optBox, 'Shop address', address);
+      pair(optBox, 'City', city, 'PIN code', pin);
+      field(optBox, 'GSTIN (optional)', gstin);
+      field(optBox, 'UPI ID for payments (optional)', upi);
+      field(optBox, 'Printer', printer);
       var msg = el('p', CSS.msg);
       var next = el('button', CSS.btn, 'Continue — payment');
       next.onclick = function () {
@@ -470,11 +508,36 @@
         info.appendChild(row);
       });
       var totalRow = el('div', 'display:flex;justify-content:space-between;gap:14px;padding:11px 0;font-size:15px');
-      totalRow.appendChild(el('span', 'color:#9fb3ad', 'Total (GST included)'));
+      totalRow.appendChild(el('span', 'color:#9fb3ad', gstRegistered() ? 'Total (GST included)' : 'Total'));
       var totalEl = el('b', 'color:#2fe6b8;font-size:18px', isFree ? 'Free' : inr(finalPrice));
       totalRow.appendChild(totalEl);
       info.appendChild(totalRow);
       box.appendChild(info);
+      var quoteMsg = el('p', 'color:#9fb3ad;font-size:13px;line-height:1.6;margin:12px 0 0');
+      if (!isFree) {
+        box.appendChild(quoteMsg);
+        /* Exact server quote before payment: discount / credit / GST
+           breakup (GST lines only when GST-registered). Failure is
+           silent — the server still confirms the final amount. */
+        api('/api/payment/quote', { plan: plan.id, state: state.value }).then(function (q) {
+          var bits = [];
+          if (q.discountAmount > 0) bits.push('Plan discount: ' + inr(q.discountAmount) + ' off');
+          if (q.upgradeCredit > 0) bits.push('Unused-days credit: ' + inr(q.upgradeCredit));
+          if (gstRegistered() && q.gstBreakdown && q.gstBreakdown.taxTotal > 0) {
+            var g = q.gstBreakdown;
+            bits.push('Taxable value ' + inr(g.taxable) + ' + ' +
+              (g.igst > 0 ? 'IGST ' + inr(g.igst)
+                : 'CGST ' + inr(g.cgst) + ' + SGST ' + inr(g.sgst)) +
+              ' = ' + inr(g.total));
+          }
+          if (q.finalAmount != null && !appliedCoupon) {
+            finalPrice = Number(q.finalAmount);
+            totalEl.textContent = inr(finalPrice);
+            payBtn.textContent = payLabel();
+          }
+          quoteMsg.textContent = bits.join(' · ');
+        }).catch(function () { /* quote is a nicety, never a blocker */ });
+      }
 
       var couponMsg = el('p', 'color:#9fb3ad;font-size:13px;margin:7px 0 0;min-height:16px');
       if (!isFree) {
@@ -554,7 +617,9 @@
     showPlan();
   }
 
-  /* Payment: free / test / Razorpay. Resolves with the result. */
+  /* Payment: free / test / Razorpay / Cashfree — the server order response
+     names the gateway (gateway + mode fields); this opens that gateway's
+     checkout only. Account renew/upgrade reuse this same path. */
   function payOrder(order, ctx) {
     var sheet = openSheet();
     return payOrderInSheet(sheet, order, ctx || {});
@@ -562,6 +627,9 @@
   function payOrderInSheet(sheet, order, details) {
     if (order.mode === 'free') { showSuccess(sheet, order, details); return Promise.resolve(order); }
     if (order.mode === 'test') return showTestCheckout(sheet, order, details);
+    if (order.gateway === 'cashfree' || order.mode === 'cashfree') {
+      return loadCashfree().then(function () { return openCashfree(sheet, order, details); });
+    }
     return loadCheckout().then(function () { return openRazorpay(sheet, order, details); });
   }
 
@@ -611,6 +679,55 @@
     });
     return checkoutPromise;
   }
+  /* Cashfree JS SDK loads only when a Cashfree order actually arrives —
+     Razorpay / free / test shoppers never pay its page weight. */
+  var cashfreePromise = null;
+  function loadCashfree() {
+    if (window.Cashfree) return Promise.resolve();
+    if (!cashfreePromise) cashfreePromise = new Promise(function (resolve, reject) {
+      var s = document.createElement('script');
+      s.src = 'https://sdk.cashfree.com/js/v3/cashfree.js';
+      s.onload = resolve;
+      s.onerror = function () { cashfreePromise = null; reject(new Error('Payment window could not load. Check your internet and try again.')); };
+      document.head.appendChild(s);
+    });
+    return cashfreePromise;
+  }
+  function openCashfree(sheet, order, details) {
+    return new Promise(function (resolve, reject) {
+      if (!order.paymentSessionId) {
+        reject(new Error('Payment could not start — the server did not return a payment session. Nothing was charged.'));
+        return;
+      }
+      var cashfree;
+      try {
+        cashfree = window.Cashfree({ mode: order.environment === 'test' ? 'sandbox' : 'production' });
+      } catch (e) {
+        reject(new Error('Payment window could not start. Nothing was charged — please try again.'));
+        return;
+      }
+      cashfree.checkout({ paymentSessionId: order.paymentSessionId, redirectTarget: '_modal' })
+        .then(function (result) {
+          if (result && result.error) {
+            var m = String(result.error.message || '');
+            if (/closed|cancel/i.test(m)) { reject(new Error('cancelled')); return; }
+            reject(new Error('Payment failed' + (m ? ': ' + m : '') + '. Nothing was charged — please try again.'));
+            return;
+          }
+          /* Cashfree has no checkout signature: the server re-fetches the
+             payment from Cashfree and only then trusts amount + status. */
+          api('/api/payment/verify', { gateway: 'cashfree', orderId: order.orderId }).then(function (res) {
+            showSuccess(sheet, res, details); resolve(res);
+          }).catch(function (e) {
+            reject(new Error('If money was deducted, do not pay again — your licence key will be emailed to ' +
+              (details.email || 'your account email') + ' and saved in your account. Verification error: ' + e.message));
+          });
+        })
+        .catch(function () {
+          reject(new Error('Payment window closed or failed. Nothing was charged — please try again.'));
+        });
+    });
+  }
   function openRazorpay(sheet, order, details) {
     return new Promise(function (resolve, reject) {
       var rzp = new window.Razorpay({
@@ -649,13 +766,13 @@
       ? 'Open the activation link on your shop device and the licence activates automatically — no setup screen. Your key is also below and saved in your account.'
       : res.key
         ? 'This is your licence key. Keep it safe — enter it in the app to open your shop. It is also saved in your account.'
-        : 'Your payment is confirmed. The details and invoice are saved in your account.'));
+        : 'Your payment is confirmed. The details and ' + docName() + ' are saved in your account.'));
     if (res.key) {
       box.appendChild(el('div', 'background:#101613;border:1.5px dashed #22d3a5;border-radius:13px;padding:17px 13px;text-align:center;font-size:19px;font-weight:850;letter-spacing:1px;word-break:break-all', res.key));
     }
     var rows = [];
     if (res.planLabel) rows.push(['Plan', res.planLabel]);
-    if (res.invoiceNo) rows.push(['Invoice number', res.invoiceNo]);
+    if (res.invoiceNo) rows.push([docName(true) + ' number', res.invoiceNo]);
     if (res.expiresAt) {
       var d = new Date(res.expiresAt);
       rows.push(['Valid till', isNaN(d) ? String(res.expiresAt)
@@ -674,10 +791,10 @@
     }
     var mail = String(res.mailStatus || '').toLowerCase();
     var mailLine = mail === 'sent'
-      ? 'Invoice and licence key have been emailed to ' + (details.email || 'your account email') + ' — check your inbox (and spam folder).'
+      ? docName(true) + ' and licence key have been emailed to ' + (details.email || 'your account email') + ' — check your inbox (and spam folder).'
       : (mail === 'pending' || mail === 'queued')
-        ? 'Invoice and licence key are queued for email to ' + (details.email || 'your account email') + ' and will arrive shortly. The key above works right away.'
-        : 'The invoice email has not gone out yet — your key and invoice number above are saved in your account. Write to ' + SUPPORT_EMAIL + ' if you need the invoice resent.';
+        ? docName(true) + ' and licence key are queued for email to ' + (details.email || 'your account email') + ' and will arrive shortly. The key above works right away.'
+        : 'The ' + docName() + ' email has not gone out yet — your key and document number above are saved in your account. Write to ' + SUPPORT_EMAIL + ' if you need it resent.';
     box.appendChild(el('p', 'color:#9fb3ad;font-size:13.5px;line-height:1.6;margin:15px 0 0', mailLine));
 
     if (res.activationLink) {

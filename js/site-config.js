@@ -58,6 +58,18 @@
     if (Array.isArray(cfg.faq)) cfg.faq = cfg.faq.filter(function (f) {
       return f && !isHinglish(f.q || f.question || '') && !isHinglish(f.a || f.answer || '');
     });
+    /* GST honesty: only claim a tax invoice when the server says the
+       business is GST-registered. Flag missing/false = payment receipt. */
+    cfg.gstRegistered = cfg.gstRegistered === true;
+    window.SwiftPOS.gstRegistered = cfg.gstRegistered;
+    document.querySelectorAll('[data-gst-doc]').forEach(function (el) {
+      var off = el.getAttribute('data-gst-doc');
+      el.textContent = cfg.gstRegistered
+        ? off.replace(/payment receipt/i, function (m) {
+            return m[0] === 'P' ? 'Tax invoice (GST included)' : 'tax invoice (GST included)';
+          })
+        : off;
+    });
     window.SwiftPOS.config = cfg;
     window.SwiftPOS.plans = Array.isArray(cfg.plans) ? cfg.plans : null;
     try { document.dispatchEvent(new CustomEvent('swiftpos:config', { detail: cfg })); } catch (e) {}

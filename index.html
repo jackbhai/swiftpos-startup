@@ -269,6 +269,93 @@ table.cmp .yes{color:var(--green);font-weight:800}
 .roi-panel input[type=range]{width:100%;accent-color:#00e68c}
 .roi-out{font-family:var(--disp);font-size:1.6rem;font-weight:700}
 @media(max-width:900px){.roi-grid{grid-template-columns:1fr}}
+
+/* depth previews: chaos->calm, trade micro-cards, sound toggle */
+.d-head{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin:16px 0 14px}
+.d-tag{display:inline-block;padding:5px 12px;border-radius:99px;background:rgba(0,230,140,.12);border:1px solid rgba(0,230,140,.4);color:#b9f5dd;font-size:.74rem;font-weight:800;letter-spacing:.02em}
+.d-sound{margin-left:auto;display:inline-flex;gap:8px;align-items:center;padding:9px 16px;border-radius:99px;border:1px solid var(--line);background:var(--glass2);color:var(--text);font-family:var(--body);font-weight:700;font-size:.88rem;cursor:pointer}
+.d-sound-dot{width:9px;height:9px;border-radius:50%;background:#5b6b66;transition:opacity .25s}
+.d-sound[aria-pressed="true"] .d-sound-dot{background:var(--green);box-shadow:0 0 10px rgba(0,230,140,.8)}
+.d-sound:focus-visible,.d-btn:focus-visible,.d-handle:focus-visible{outline:2px solid var(--green);outline-offset:2px}
+.d-chaos{position:relative;height:340px;overflow:hidden;border-radius:22px;touch-action:pan-y;cursor:ew-resize;user-select:none;-webkit-user-select:none}
+.d-layer{position:absolute;inset:0;padding:22px}
+.d-calm{background:linear-gradient(135deg,rgba(0,191,166,.20),rgba(0,230,140,.08) 55%,rgba(14,30,51,.4))}
+.d-chaos-wrap{position:absolute;inset:0;overflow:hidden;transform:translateX(calc((var(--p) - 100) * 1%));will-change:transform}
+.d-chaos-in{transform:translateX(calc((100 - var(--p)) * 1%));background:linear-gradient(135deg,#2a2118,#1c1712 60%,#141210);will-change:transform}
+.d-chip{position:absolute;top:16px;padding:6px 13px;border-radius:99px;font-size:.76rem;font-weight:850;letter-spacing:.03em;z-index:3}
+.d-chip-calm{right:16px;background:rgba(0,230,140,.16);border:1px solid rgba(0,230,140,.5);color:#b9f5dd}
+.d-chip-chaos{left:16px;background:rgba(255,176,32,.14);border:1px solid rgba(255,176,32,.5);color:#ffd9a0}
+.d-bill,.d-paper{position:absolute;top:58px;width:min(430px,80%);border-radius:16px;padding:16px 18px}
+.d-bill{right:5%}.d-paper{left:5%}
+.d-bill{background:rgba(9,22,34,.88);border:1px solid rgba(0,230,140,.45);box-shadow:0 22px 50px rgba(0,0,0,.45)}
+.d-paper{background:#efe6d4;color:#3a3126;transform:rotate(-1.2deg);box-shadow:0 22px 50px rgba(0,0,0,.5);font-family:'JetBrains Mono',ui-monospace,monospace}
+.d-bill-head,.d-paper-head{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-bottom:10px;font-size:.95rem}
+.d-live{color:#7dffc9;font-weight:800;font-size:.78rem}
+.d-paper-head span{color:#8a7a5f;font-size:.78rem}
+.d-row,.d-prow{display:flex;justify-content:space-between;gap:12px;padding:7px 0;border-bottom:1px dashed rgba(255,255,255,.14);font-size:.9rem}
+.d-prow{border-bottom-color:rgba(58,49,38,.25)}
+.d-row b{color:#b9f5dd;white-space:nowrap}.d-prow b{white-space:nowrap;color:#9a3b26}
+.d-row-total{font-weight:850}.d-row-ok{color:var(--muted);font-size:.85rem}
+.d-spin{width:15px;height:15px;border:2px solid rgba(154,59,38,.3);border-top-color:#9a3b26;border-radius:50%;animation:dspin .8s linear infinite;flex:none}
+@keyframes dspin{to{transform:rotate(360deg)}}
+.d-stamp{position:absolute;right:14px;bottom:12px;padding:4px 10px;border:2px solid rgba(154,59,38,.75);border-radius:6px;color:#9a3b26;font-weight:850;font-size:.74rem;letter-spacing:.08em;text-transform:uppercase;transform:rotate(-7deg)}
+.d-handle{position:absolute;top:0;bottom:0;left:calc(var(--p) * 1%);width:44px;transform:translateX(-50%);z-index:5;display:grid;place-items:center;cursor:ew-resize}
+.d-handle::before{content:"";position:absolute;top:0;bottom:0;left:50%;width:2px;transform:translateX(-50%);background:linear-gradient(180deg,transparent,var(--green),transparent)}
+.d-handle span{position:relative;width:42px;height:42px;border-radius:50%;background:var(--grad);color:#03231a;display:grid;place-items:center;font-weight:900;font-size:.95rem;box-shadow:0 10px 26px rgba(0,0,0,.45)}
+.d-hint{color:var(--muted);font-size:.85rem;font-weight:700;margin-top:10px;text-align:center}
+.d-grid{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-top:22px}
+.d-card{padding:22px}
+.d-card-wide{grid-column:1/-1}
+.d-card-head{display:flex;justify-content:space-between;gap:10px;align-items:flex-start;flex-wrap:wrap}
+.d-card h3{font-family:var(--disp);font-size:1.12rem}
+.d-card p{color:var(--muted);font-size:.92rem;margin:8px 0 16px}
+.d-btn{margin-top:16px;padding:11px 18px;border-radius:12px;border:1px solid transparent;background:var(--grad);color:#03231a;font-family:var(--body);font-weight:850;font-size:.9rem;cursor:pointer;transition:transform .15s}
+.d-btn:active{transform:scale(.97)}
+.d-btn-ghost{background:var(--glass2);border-color:var(--line);color:var(--text)}
+.d-btn-row{display:flex;gap:10px;flex-wrap:wrap}
+.d-btn[disabled]{opacity:.55;cursor:wait}
+.d-steps{display:flex;gap:4px}
+.d-step{flex:1;text-align:center;min-width:0}
+.d-step i{display:block;width:15px;height:15px;margin:0 auto 7px;border-radius:50%;border:2px solid rgba(255,255,255,.28);background:transparent;transition:transform .3s,opacity .3s}
+.d-step small{display:block;color:var(--muted);font-size:.66rem;font-weight:750;line-height:1.3}
+.d-step.done i{background:rgba(0,230,140,.55);border-color:var(--green)}
+.d-step.on i{background:var(--green);border-color:var(--green);transform:scale(1.35);box-shadow:0 0 14px rgba(0,230,140,.75)}
+.d-step.on small{color:#b9f5dd}
+.d-steps-7 .d-step small{font-size:.62rem}
+.d-fefo{display:grid;gap:8px}
+.d-batch{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;padding:11px 14px;border-radius:12px;border:1px solid var(--line);background:rgba(255,255,255,.03);font-size:.88rem;position:relative}
+.d-batch em{font-style:normal;color:var(--muted);font-weight:750}
+.d-batch-first{border-color:rgba(255,176,32,.75);background:rgba(255,176,32,.10)}
+.d-batch-first em{color:#ffd9a0}
+.d-batch-first::after{content:"";position:absolute;inset:-1px;border-radius:12px;border:1px solid rgba(255,176,32,.9);opacity:.25;animation:dglow 1.8s ease-in-out infinite;pointer-events:none}
+@keyframes dglow{50%{opacity:.95}}
+.d-swap{display:flex;justify-content:space-between;gap:10px;margin-top:12px;padding:12px 14px;border-radius:12px;background:rgba(0,230,140,.09);border:1px solid rgba(0,230,140,.35);font-size:.92rem}
+.d-swap b{color:#7dffc9}
+.d-track{position:relative;height:8px;border-radius:99px;background:rgba(255,255,255,.10);margin:8px 4px 18px}
+.d-track-fill{position:absolute;inset:0;border-radius:99px;background:var(--grad);transform:scaleX(0);transform-origin:0 50%;transition:transform .5s cubic-bezier(.2,.8,.25,1)}
+.d-parcel{position:absolute;left:0;right:0;top:50%;height:0;transition:transform .5s cubic-bezier(.2,.8,.25,1);will-change:transform}
+.d-parcel::after{content:"";position:absolute;left:0;top:0;width:18px;height:18px;border-radius:6px;background:var(--grad);transform:translate(-50%,-50%);box-shadow:0 6px 16px rgba(0,0,0,.4)}
+.d-doctor{display:grid;grid-template-columns:150px 1fr;gap:22px;align-items:center}
+.d-ring{width:140px;height:140px;margin:0 auto;border-radius:50%;border:10px solid rgba(0,230,140,.28);outline:2px solid rgba(0,230,140,.55);outline-offset:-16px;display:flex;flex-direction:column;align-items:center;justify-content:center;background:rgba(0,230,140,.06)}
+.d-ring-num{font-family:var(--disp);font-size:2.3rem;font-weight:700;line-height:1}
+.d-ring small{color:var(--muted);font-weight:750;font-size:.74rem;margin-top:4px}
+.d-issues{display:grid;gap:8px}
+.d-issue{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;padding:11px 14px;border-radius:12px;border:1px solid var(--line);background:rgba(255,255,255,.03);font-size:.92rem;transition:opacity .3s}
+.d-issue em{font-style:normal;color:#ffd9a0;font-weight:800;font-size:.82rem}
+.d-issue.fixed{border-color:rgba(0,230,140,.55)}
+.d-issue.fixed em{color:#7dffc9}
+@media(max-width:820px){.d-grid{grid-template-columns:1fr}.d-doctor{grid-template-columns:1fr}.d-chaos{height:370px}}
+@media(max-width:420px){.d-layer{padding:16px}.d-bill,.d-paper{width:84%;padding:13px 14px}.d-row,.d-prow{font-size:.82rem}}
+/* lite mode: weak phones + reduced motion */
+html.lite .aurora i,html.lite .marquee-track,html.lite .switch-note .dot,html.lite .d-spin,html.lite .d-batch-first::after{animation:none!important}
+html.lite .glass{backdrop-filter:none;-webkit-backdrop-filter:none}
+html.lite .ww .w,html.lite .rise{transition-duration:.01s;transition-delay:0s}
+/* trade morph: ambient accent follows the selected shop type */
+.aurora i{transition:background .7s ease}
+.aurora i:nth-child(1){background:var(--accent)}
+.aurora i:nth-child(2){background:var(--accent2)}
+.trade-panel{position:relative;overflow:hidden}
+.trade-panel::after{content:"";position:absolute;width:340px;height:340px;border-radius:50%;border:1px solid var(--accent);opacity:.13;right:-130px;top:-150px;pointer-events:none;transition:opacity .5s}
 @media(prefers-reduced-motion:reduce){
   *,*::before,*::after{animation:none!important;transition:none!important}
   .ww .w,.rise{opacity:1;transform:none;filter:none}
@@ -311,7 +398,7 @@ table.cmp .yes{color:var(--green);font-weight:800}
           <a class="btn btn-p" href="#pricing" data-buy-plan="free"><span data-cfg="hero-cta">Start free — ₹0, no card needed</span></a>
           <a class="btn btn-g" href="#demo">Try the 10-second live demo</a>
         </div>
-        <p class="micro-trust rise">7-day refund · 10-day grace · Own your data · GST tax invoice</p>
+        <p class="micro-trust rise">7-day refund · 10-day grace · Own your data · <span data-gst-doc="Payment receipt">Payment receipt</span></p>
       </div>
       <div class="hero-phone rise">
         <span class="hero-chip hero-chip-a glass"><b>GST bill</b> in seconds</span>
@@ -392,6 +479,97 @@ table.cmp .yes{color:var(--green);font-weight:800}
     </div>
   </div></section>
 
+  <!-- CHAOS TO CALM + TRADE DEPTH (interactive previews, sample data) -->
+  <section id="depth"><div class="wrap">
+    <span class="eyebrow">Feel the difference</span>
+    <h2 class="title ww">Drag the counter from chaos to calm.</h2>
+    <p class="sub">Paper khata, a slow app and a queue on one side — your SwiftPOS counter on the other. Drag the handle, then tap through the trade previews below. Every card is an interactive preview with sample data.</p>
+    <div class="d-head">
+      <span class="d-tag">Interactive preview · sample data</span>
+      <button type="button" class="d-sound" id="dSound" aria-pressed="false"><span class="d-sound-dot" aria-hidden="true"></span>Sound FX: <b id="dSoundState">Off</b></button>
+    </div>
+    <div class="d-chaos glass rise" id="dChaos" style="--p:52">
+      <div class="d-layer d-calm" aria-hidden="true">
+        <span class="d-chip d-chip-calm">SwiftPOS counter</span>
+        <div class="d-bill">
+          <div class="d-bill-head"><b>Sharma Kirana Store</b><span class="d-live">Offline · billing on</span></div>
+          <div class="d-row"><span>Wheat Atta 10kg × 1</span><b>₹435</b></div>
+          <div class="d-row"><span>Basmati Rice 1kg × 2</span><b>₹230</b></div>
+          <div class="d-row"><span>Toor Dal 1kg × 1</span><b>₹152</b></div>
+          <div class="d-row d-row-total"><span>Total · GST included</span><b>₹817</b></div>
+          <div class="d-row d-row-ok"><span>UPI QR for the exact amount</span><b>Ready</b></div>
+          <div class="d-row d-row-ok"><span>Khata updated for Ramesh ji</span><b>Done</b></div>
+        </div>
+      </div>
+      <div class="d-chaos-wrap" aria-hidden="true"><div class="d-layer d-chaos-in">
+        <span class="d-chip d-chip-chaos">Paper + slow app</span>
+        <div class="d-paper">
+          <div class="d-paper-head"><b>Khata register</b><span>page 47… or was it 74?</span></div>
+          <div class="d-prow"><span>Ramesh — atta, dal, cheeni…</span><b>₹ ?</b></div>
+          <div class="d-prow"><span>Sunita — last month balance</span><b>not written</b></div>
+          <div class="d-prow"><span>App loading… please wait</span><b class="d-spin" aria-hidden="true"></b></div>
+          <div class="d-prow"><span>Queue at the counter</span><b>6 people</b></div>
+          <div class="d-prow"><span>Expiry date of that batch?</span><b>unknown</b></div>
+          <span class="d-stamp">Bill pending</span>
+        </div>
+      </div></div>
+      <div class="d-handle" id="dHandle" role="slider" tabindex="0" aria-label="Drag to compare paper chaos with the SwiftPOS counter" aria-valuemin="0" aria-valuemax="100" aria-valuenow="52"><span aria-hidden="true">‹ ›</span></div>
+    </div>
+    <p class="d-hint">Drag, or focus the handle and use the arrow keys.</p>
+
+    <div class="d-grid">
+      <article class="d-card glass rise">
+        <div class="d-card-head"><h3>Restaurant order tracker</h3><span class="d-tag">Interactive preview</span></div>
+        <p>Table 6 · 2 × Paneer Tikka, 4 × Garlic Naan. Tap to move the order through the kitchen.</p>
+        <div class="d-steps" data-steps="Received,KOT sent,Cooking,Ready,Served,Billed"></div>
+        <button type="button" class="d-btn" data-advance>Move to KOT sent</button>
+      </article>
+
+      <article class="d-card glass rise">
+        <div class="d-card-head"><h3>Pharmacy FEFO + same salt</h3><span class="d-tag">Interactive preview</span></div>
+        <p>First-expiry-first-out picking: the earliest batch is picked first, every time.</p>
+        <div class="d-fefo">
+          <div class="d-batch d-batch-first"><span><b>Batch A104</b> · expires Mar 2027</span><em>Pick first</em></div>
+          <div class="d-batch"><span><b>Batch B221</b> · expires Aug 2027</span><em>26 strips</em></div>
+          <div class="d-batch"><span><b>Batch C309</b> · expires Jan 2028</span><em>40 strips</em></div>
+        </div>
+        <div class="d-swap" id="dSwap"><span id="dSwapName">Brand A · Paracetamol 650mg</span><b id="dSwapPrice">₹34</b></div>
+        <button type="button" class="d-btn" id="dSwapBtn">Show same-salt substitute</button>
+      </article>
+
+      <article class="d-card glass rise">
+        <div class="d-card-head"><h3>Kirana home delivery</h3><span class="d-tag">Interactive preview</span></div>
+        <p>Order #218 · Atta, rice, dal and oil for Gupta ji, two streets away. Tap to move it.</p>
+        <div class="d-track"><span class="d-track-fill" id="dDelFill"></span><span class="d-parcel" id="dParcel" aria-hidden="true"></span></div>
+        <div class="d-steps" data-steps="Pending,Packed,Out for delivery,Delivered" id="dDelSteps"></div>
+        <button type="button" class="d-btn" data-advance>Mark packed</button>
+      </article>
+
+      <article class="d-card glass rise">
+        <div class="d-card-head"><h3 id="dJobTitle">Garage job tracker</h3><span class="d-tag">Interactive preview</span></div>
+        <p id="dJobText">Job card #57 · Swift Dzire, brake pads + service. Tap to move the job.</p>
+        <div class="d-steps d-steps-7" data-steps="Received,Diagnosed,Estimate approved,Parts ready,Repair,Quality check,Delivered" id="dJobSteps"></div>
+        <div class="d-btn-row">
+          <button type="button" class="d-btn" data-advance>Move to Diagnosed</button>
+          <button type="button" class="d-btn d-btn-ghost" id="dJobSwitch">See electronics</button>
+        </div>
+      </article>
+
+      <article class="d-card glass rise d-card-wide">
+        <div class="d-card-head"><h3>Data Doctor mini-peek</h3><span class="d-tag">Interactive preview · sample data</span></div>
+        <div class="d-doctor">
+          <div class="d-ring" aria-hidden="true"><span class="d-ring-num" id="dHealth">68</span><small>data health</small></div>
+          <div class="d-issues">
+            <div class="d-issue" data-issue><span>12 items have no barcode</span><em>pending</em></div>
+            <div class="d-issue" data-issue><span>3 items priced below cost</span><em>pending</em></div>
+            <div class="d-issue" data-issue><span>5 duplicate customer entries</span><em>pending</em></div>
+            <button type="button" class="d-btn" id="dFix">Auto-fix sample issues</button>
+          </div>
+        </div>
+      </article>
+    </div>
+  </div></section>
+
   <!-- MAIN FEATURES -->
   <section id="features"><div class="wrap">
     <span class="eyebrow">The main things</span>
@@ -461,7 +639,7 @@ table.cmp .yes{color:var(--green);font-weight:800}
     <div class="steps">
       <div class="step glass rise"><span class="n">1</span><h3>Pick your shop type</h3><p>Kirana, restaurant, pharmacy — your setup matches your shop.</p></div>
       <div class="step glass rise"><span class="n">2</span><h3>Fill shop details, pay</h3><p>Shop name, GSTIN, UPI — asked once, at checkout itself.</p></div>
-      <div class="step glass rise"><span class="n">3</span><h3>Key arrives by email</h3><p>With a proper GST invoice and a one-tap activation link.</p></div>
+      <div class="step glass rise"><span class="n">3</span><h3>Key arrives by email</h3><p>With a proper <span data-gst-doc="payment receipt">payment receipt</span> and a one-tap activation link.</p></div>
       <div class="step glass rise"><span class="n">4</span><h3>Tap the link, start billing</h3><p>The app opens ready-made for your shop. No setup screens.</p></div>
     </div>
   </div></section>
@@ -489,7 +667,7 @@ table.cmp .yes{color:var(--green);font-weight:800}
           <tr><td>Your shop type's full system</td><td class="yes">Included</td><td class="yes">Included</td><td class="yes">Included</td><td class="yes">Included</td></tr>
           <tr><td>Multi-device sync (your own database)</td><td>—</td><td class="yes">Included</td><td class="yes">Included</td><td class="yes">Included</td></tr>
           <tr><td>Renewal</td><td>Never</td><td>Every month</td><td>Every year</td><td>Never again</td></tr>
-          <tr><td>GST tax invoice</td><td>—</td><td class="yes">Instant by email</td><td class="yes">Instant by email</td><td class="yes">Instant by email</td></tr>
+          <tr><td data-gst-doc="Payment receipt">Payment receipt</td><td>—</td><td class="yes">Instant by email</td><td class="yes">Instant by email</td><td class="yes">Instant by email</td></tr>
         </tbody>
       </table>
     </div>
@@ -532,7 +710,7 @@ table.cmp .yes{color:var(--green);font-weight:800}
     <div class="steps" style="grid-template-columns:repeat(3,1fr)">
       <div class="step glass rise"><span class="n">1</span><h3>Send your data</h3><p>A written list, photos of your rate list, an Excel file, or explain it on a call.</p></div>
       <div class="step glass rise"><span class="n">2</span><h3>Approve the quote</h3><p>The price depends on how much data you have and arrives by email. Nothing is charged before you approve.</p></div>
-      <div class="step glass rise"><span class="n">3</span><h3>Start billing</h3><p>Items, prices and stock loaded for you, with a GST invoice for the service.</p></div>
+      <div class="step glass rise"><span class="n">3</span><h3>Start billing</h3><p>Items, prices and stock loaded for you, with a <span data-gst-doc="payment receipt">payment receipt</span> for the service.</p></div>
     </div>
     <div class="cta-row rise" style="justify-content:flex-start;margin-top:20px">
       <a class="btn btn-p" href="./account.html">Request data setup from my account</a>
@@ -575,7 +753,7 @@ table.cmp .yes{color:var(--green);font-weight:800}
       <div class="faq-item"><button type="button" class="faq-q"><span>How do the 7-day refund and upgrade credit work?</span></button><div class="faq-a">Ask within 7 days of payment and we refund you. When you upgrade, the unused days of your current plan adjust automatically as credit toward Yearly or Lifetime — the exact amount shows before you pay.</div></div>
       <div class="faq-item"><button type="button" class="faq-q"><span>Where does my shop data live — and how does cloud sync and AI work?</span></button><div class="faq-a">Your sales, stock and khata live on your phone. Multi-device sync connects to your own database (Supabase, Firebase or REST) with copy-paste setup — your data never touches our servers. Optional AI photo-bill entry uses your own Gemini or OpenAI key.</div></div>
       <div class="faq-item"><button type="button" class="faq-q"><span>Which devices and printers work?</span></button><div class="faq-a">Any Android phone to start; also Web/PWA, Windows desktop and a local WiFi server pack for multi-counter shops. Bluetooth and USB thermal printers (58mm/80mm), A4 printing, barcode scanners and the phone camera all work. A printer is optional — bills can go on WhatsApp.</div></div>
-      <div class="faq-item"><button type="button" class="faq-q"><span>How do I get my licence after paying?</span></button><div class="faq-a">Instantly by email, with a GST tax invoice and a one-tap activation link. Tap it and the app opens already set up for your shop — no setup screens, no typing keys.</div></div>
+      <div class="faq-item"><button type="button" class="faq-q"><span>How do I get my licence after paying?</span></button><div class="faq-a">Instantly by email, with a <span data-gst-doc="payment receipt">payment receipt</span> and a one-tap activation link. Tap it and the app opens already set up for your shop — no setup screens, no typing keys.</div></div>
       <div class="faq-item"><button type="button" class="faq-q"><span>Is the interface available in Hindi?</span></button><div class="faq-a">The interface and printed bills are in clean, simple English. You can type your shop name, items and customer names in Hindi or any language and script — they print exactly as entered.</div></div>
     </div>
   </div></section>
@@ -647,6 +825,7 @@ table.cmp .yes{color:var(--green);font-weight:800}
       <a href="https://admin.swiftpos.cv/terms">Terms of Service</a>
       <a href="https://admin.swiftpos.cv/privacy">Privacy Policy</a>
       <a href="https://admin.swiftpos.cv/refund">Refund Policy</a>
+      <a href="mailto:support@swiftpos.cv?subject=Grievance%20%2F%20complaint">Grievance / Contact</a>
       <a href="mailto:support@swiftpos.cv">support@swiftpos.cv</a>
       <a href="mailto:hello@swiftpos.cv">hello@swiftpos.cv</a>
       <a data-cfg-whatsapp href="https://wa.me/917703933241?text=Hello%2C%20I%20want%20to%20know%20more%20about%20SwiftPOS" target="_blank" rel="noopener">WhatsApp</a>
@@ -839,7 +1018,7 @@ function renderReceipt(){
   el.className='receipt'+(demoFmt==='wa'?' wa':'');
   el.style.maxWidth=demoFmt==='58'?'300px':demoFmt==='80'?'360px':'100%';
   el.style.margin='0 auto';
-  var head='<h4>'+shop+'</h4><div class="rc-sub">'+(demoFmt==='a4'?'TAX INVOICE · GSTIN 07ABCDE1234F1Z5':'GST Bill · Delhi, India')+'<br>Bill #1042 · '+(document.getElementById('netKill').checked?'Saved offline on device':'Just now')+'</div>';
+  var head='<h4>'+shop+'</h4><div class="rc-sub">'+(demoFmt==='a4'?'TAX INVOICE · Demo GSTIN (sample)':'GST Bill · Delhi, India')+'<br>Bill #1042 · '+(document.getElementById('netKill').checked?'Saved offline on device':'Just now')+'</div>';
   if(!lines.length){
     el.innerHTML=head+'<div class="rc-line"></div><p style="text-align:center;padding:14px 0">Tap items on the left<br>to build your first bill.</p><div class="rc-line"></div><div class="rc-note" style="text-align:center">Demo preview — your real bills print from the app.</div>';
     return;
@@ -960,5 +1139,6 @@ document.querySelectorAll('.faq-q').forEach(function(btn){
 <script src="./js/account.js"></script>
 <script src="./js/buy.js"></script>
 <script src="./js/contact.js"></script>
+<script src="./js/depth.js" defer></script>
 </body>
 </html>
