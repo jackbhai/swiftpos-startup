@@ -10,8 +10,54 @@
   function txt(el, v) { if (el && v) el.textContent = v; }
   function inr(n) { return '₹' + Number(n).toLocaleString('en-IN'); }
 
+  /* English guard — the public page is English-only. Admin-panel copy can
+     be Hinglish (e.g. plan blurbs); anything that reads as Hinglish or
+     Devanagari never reaches the page — the static English copy (or the
+     English default below) shows instead, whatever the panel holds. */
+  var HINGLISH = /[\u0900-\u097F]|\b(mahine|mahina|bachat|kabhi|nahi|nahin|zyada|dukaan|saal|wala|wali|wale|ke liye|aur|bhi|sirf|muft|chalu|karo|hai|hain|mein|bina|saath|roz|aaj|paisa|paise|rupaye|sasta|mehenga|badhiya|accha|theek|samajh|bhai|yaar|kya|kyun|kaise|kab|kahan|yeh|mera|meri|aapka|aapki|tumhara|hamara|chahiye|milega|milegi|hoga|hogi|rahega|jayega|aayega|karna|karne|bharosa|zaroor|bilkul|ekdam|poora|poori|sabhi|kuch|koi|jaisa|jaisi|tarah|baithey|baithe|ghar|khata wala|udhaar|grahak|becho|kharido)\b/i;
+  function isHinglish(v) { return typeof v === 'string' && HINGLISH.test(v); }
+  function englishOr(v, fallback) { return (v && !isHinglish(v)) ? v : (fallback || ''); }
+
+  var PLAN_BLURB_EN = {
+    free: '1 device. Full billing for a single counter, offline-first.',
+    pro_month: '3 devices. Sync via your own database — your data never touches our servers.',
+    pro_year: '3 devices. Save ₹1,989 a year — almost 4 months free.',
+    lifetime: '3 devices. Pay once, never renew again.'
+  };
+  function englishBlurb(plan) {
+    if (!plan) return '';
+    if (plan.blurb && !isHinglish(plan.blurb)) return plan.blurb;
+    if (PLAN_BLURB_EN[plan.id]) return PLAN_BLURB_EN[plan.id];
+    var d = Number(plan.devices) || 0;
+    return d ? d + (d === 1 ? ' device' : ' devices') + ' · full SwiftPOS for your shop'
+             : 'Full SwiftPOS for your shop';
+  }
+  window.SwiftPOS.isHinglish = isHinglish;
+  window.SwiftPOS.englishOr = englishOr;
+  window.SwiftPOS.englishBlurb = englishBlurb;
+
+  /* Owner WhatsApp — panel number wins when set, this is the standing one. */
+  var DEFAULT_WHATSAPP = '917703933241';
+
   function apply(cfg) {
     if (!cfg || typeof cfg !== 'object') return;
+    /* English guard on every panel-supplied string before anything renders
+       (buy.js / account.js read the same sanitised plans). */
+    cfg.announcement = englishOr(cfg.announcement);
+    cfg.pricingNote = englishOr(cfg.pricingNote);
+    if (cfg.hero) {
+      cfg.hero.title = englishOr(cfg.hero.title);
+      cfg.hero.subtitle = englishOr(cfg.hero.subtitle);
+      cfg.hero.cta = englishOr(cfg.hero.cta);
+    }
+    if (Array.isArray(cfg.plans)) cfg.plans.forEach(function (p) {
+      if (!p) return;
+      p.blurb = englishBlurb(p);
+      if (isHinglish(p.name)) p.name = '';
+    });
+    if (Array.isArray(cfg.faq)) cfg.faq = cfg.faq.filter(function (f) {
+      return f && !isHinglish(f.q || f.question || '') && !isHinglish(f.a || f.answer || '');
+    });
     window.SwiftPOS.config = cfg;
     window.SwiftPOS.plans = Array.isArray(cfg.plans) ? cfg.plans : null;
     try { document.dispatchEvent(new CustomEvent('swiftpos:config', { detail: cfg })); } catch (e) {}
@@ -35,23 +81,8 @@
     txt(document.querySelector('[data-cfg="hero-subtitle"]'), hero.subtitle);
     txt(document.querySelector('[data-cfg="hero-cta"]'), hero.cta);
 
-    /* WhatsApp */
-    var wa = String(cfg.whatsapp || '').replace(/[^\d]/g, '');
-    if (wa) {
-      var waUrl = 'https://wa.me/' + wa + '?text=' + encodeURIComponent('Hello, I want to know more about SwiftPOS');
-      document.querySelectorAll('[data-cfg-whatsapp]').forEach(function (a) {
-        a.href = waUrl; a.target = '_blank'; a.rel = 'noopener'; a.style.display = '';
-      });
-      if (!document.querySelector('[data-cfg="whatsapp-float"]')) {
-        var f = document.createElement('a');
-        f.setAttribute('data-cfg', 'whatsapp-float');
-        f.href = waUrl; f.target = '_blank'; f.rel = 'noopener';
-        f.setAttribute('aria-label', 'Chat on WhatsApp');
-        f.textContent = 'WhatsApp';
-        f.style.cssText = 'position:fixed;right:16px;bottom:calc(16px + env(safe-area-inset-bottom));z-index:80;background:#25d366;color:#06351a;font-weight:800;font-size:14px;padding:13px 18px;border-radius:99px;text-decoration:none;box-shadow:0 12px 32px rgba(0,0,0,.45);font-family:system-ui';
-        document.body.appendChild(f);
-      }
-    }
+    /* WhatsApp — panel number overrides the owner's standing number. */
+    ensureWhatsApp(String(cfg.whatsapp || '').replace(/[^\d]/g, '') || DEFAULT_WHATSAPP);
 
     /* Sections on/off — sections: { sectionId: true/false | {enabled} } */
     if (cfg.sections && typeof cfg.sections === 'object') {
@@ -81,6 +112,43 @@
             priceEl.innerHTML = inr(plan.price) + '<small>' + suffix + '</small>';
           }
           if (plan.blurb) txt(card.querySelector('p'), plan.blurb);
+          /* Admin offer fields — shown only when really configured.
+             Server still decides the charged price at checkout. */
+          var now = Date.now();
+          var dFrom = plan.discountFrom ? Date.parse(plan.discountFrom) : null;
+          var dTo = plan.discountTo ? Date.parse(plan.discountTo) : null;
+          var discountLive = plan.discountPrice != null && Number(plan.discountPrice) >= 0
+            && Number(plan.discountPrice) < Number(plan.price)
+            && (dFrom == null || now >= dFrom) && (dTo == null || now <= dTo);
+          if (discountLive && priceEl) {
+            var suffix2 = plan.durationDays == null ? 'one-time'
+              : plan.durationDays >= 300 ? '/year'
+              : plan.durationDays >= 25 && plan.durationDays <= 40 ? '/month'
+              : plan.durationDays + ' days';
+            var pct = Math.round((1 - Number(plan.discountPrice) / Number(plan.price)) * 100);
+            priceEl.innerHTML = '<s style="opacity:.55;font-size:.55em">' + inr(plan.price) + '</s> '
+              + inr(plan.discountPrice) + '<small>' + suffix2 + ' · ' + pct + '% off</small>';
+          }
+          var meta = card.querySelector('.plan-meta');
+          if (!meta) {
+            meta = document.createElement('div');
+            meta.className = 'plan-meta';
+            meta.style.cssText = 'color:#ffcf8a;font-size:.82rem;font-weight:700';
+            btn.parentNode.insertBefore(meta, btn);
+          }
+          var bits = [];
+          if (plan.trialDays) bits.push(plan.trialDays + '-day trial included');
+          if (plan.validTill) bits.push('Offer valid till ' + new Date(plan.validTill).toLocaleDateString('en-IN', { day: 'numeric', month: 'short', year: 'numeric' }));
+          var remaining = (plan.maxRedemptions != null)
+            ? Number(plan.maxRedemptions) - Number(plan.redeemedCount || 0) : null;
+          if (remaining != null && remaining > 0 && remaining <= 20) bits.push('Only ' + remaining + ' left at this price');
+          meta.textContent = bits.join(' · ');
+          if (plan.soldOut === true || (remaining != null && remaining <= 0)) {
+            card.style.opacity = '.55';
+            btn.textContent = 'Sold out';
+            btn.setAttribute('aria-disabled', 'true');
+            btn.style.pointerEvents = 'none';
+          }
           if (plan.active === false) {
             card.style.opacity = '.45';
             btn.textContent = 'Currently unavailable';
@@ -120,14 +188,15 @@
     var demo = cfg.demo || {};
     txt(document.querySelector('[data-cfg="demo-title"]'), demo.title);
     if (Array.isArray(demo.points) && demo.points.length) {
-      var caps = document.querySelectorAll('#demo .demo-card figcaption');
+      var caps = document.querySelectorAll('#demo .demo-points li');
       demo.points.forEach(function (p, i) {
-        var label = typeof p === 'string' ? p : (p.title || p.text || '');
-        var sub = typeof p === 'string' ? '' : (p.description || p.desc || '');
+        var label = englishOr(typeof p === 'string' ? p : (p.title || p.text || ''));
+        var sub = englishOr(typeof p === 'string' ? '' : (p.description || p.desc || ''));
         if (caps[i]) {
           var b = caps[i].querySelector('b'), s = caps[i].querySelector('span');
-          if (b && label) b.textContent = (i + 1) + '. ' + label;
-          if (s && sub) s.textContent = sub;
+          if (label) caps[i].innerHTML = '';
+          if (label) { var bb = document.createElement('b'); bb.textContent = label; caps[i].appendChild(bb); }
+          if (sub) { var ss = document.createElement('span'); ss.textContent = ' — ' + sub; caps[i].appendChild(ss); }
         }
       });
     }
@@ -138,8 +207,8 @@
       featBox.innerHTML = '';
       featBox.style.cssText = 'display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px;margin-top:18px';
       cfg.features.forEach(function (f) {
-        var title = typeof f === 'string' ? f : (f.title || f.name || '');
-        var desc = typeof f === 'string' ? '' : (f.description || f.desc || f.text || '');
+        var title = englishOr(typeof f === 'string' ? f : (f.title || f.name || ''));
+        var desc = englishOr(typeof f === 'string' ? '' : (f.description || f.desc || f.text || ''));
         if (!title) return;
         var card = document.createElement('div');
         card.style.cssText = 'border:1px solid rgba(127,160,150,.28);border-radius:14px;padding:16px';
@@ -157,21 +226,47 @@
 
     /* Screenshots — app-screens wali photos badlo */
     if (Array.isArray(cfg.screenshots) && cfg.screenshots.length) {
-      var figs = document.querySelectorAll('#app-screens .merge-shot');
-      cfg.screenshots.forEach(function (s, i) {
-        if (!figs[i] || !s) return;
-        var img = figs[i].querySelector('img');
-        var cap = figs[i].querySelector('figcaption');
-        if (img && (s.src || s.url)) { img.src = s.src || s.url; if (s.caption || s.title) img.alt = s.caption || s.title; }
-        if (cap && (s.caption || s.title)) {
-          var b = cap.querySelector('b');
-          if (b) b.textContent = s.caption || s.title; else cap.textContent = s.caption || s.title;
-        }
-      });
+      var strip = document.getElementById('cfgShots');
+      if (strip) {
+        strip.innerHTML = '';
+        cfg.screenshots.forEach(function (s) {
+          if (!s || !(s.src || s.url)) return;
+          var url = String(s.src || s.url);
+          if (!/^(https:\/\/|\.\/)/.test(url)) return; /* safe URLs only */
+          var fig = document.createElement('figure');
+          fig.className = 'phone';
+          var img = document.createElement('img');
+          img.src = url; img.loading = 'lazy'; img.decoding = 'async';
+          img.alt = englishOr(s.caption || s.title || 'SwiftPOS app screen');
+          fig.appendChild(img);
+          var capText = englishOr(s.caption || s.title || '');
+          if (capText) { var cap = document.createElement('figcaption'); cap.textContent = capText; fig.appendChild(cap); }
+          strip.appendChild(fig);
+        });
+        if (strip.children.length) strip.style.display = '';
+      }
+    }
+  }
+
+  /* WhatsApp float — always on, even if the config fetch fails. */
+  function ensureWhatsApp(wa) {
+    var waUrl = 'https://wa.me/' + wa + '?text=' + encodeURIComponent('Hello, I want to know more about SwiftPOS');
+    document.querySelectorAll('[data-cfg-whatsapp]').forEach(function (a) {
+      a.href = waUrl; a.target = '_blank'; a.rel = 'noopener'; a.style.display = '';
+    });
+    if (!document.querySelector('[data-cfg="whatsapp-float"]')) {
+      var f = document.createElement('a');
+      f.setAttribute('data-cfg', 'whatsapp-float');
+      f.href = waUrl; f.target = '_blank'; f.rel = 'noopener';
+      f.setAttribute('aria-label', 'Chat on WhatsApp');
+      f.textContent = 'WhatsApp';
+      f.style.cssText = 'position:fixed;right:16px;bottom:calc(16px + env(safe-area-inset-bottom));z-index:80;background:#25d366;color:#06351a;font-weight:800;font-size:14px;padding:13px 18px;border-radius:99px;text-decoration:none;box-shadow:0 12px 32px rgba(0,0,0,.45);font-family:system-ui';
+      document.body.appendChild(f);
     }
   }
 
   function load() {
+    ensureWhatsApp(DEFAULT_WHATSAPP);
     fetch(LICENCE_API + '/api/site-config', { headers: { 'Accept': 'application/json' } })
       .then(function (r) { return r.ok ? r.json() : null; })
       .then(function (d) { if (d) apply(d.config || d); })

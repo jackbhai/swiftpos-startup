@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="en" data-theme="hybrid">
+<html lang="en" data-theme="midnight">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -21,7 +21,9 @@
   <link rel="stylesheet" href="./css/fonts.css">
   <link rel="stylesheet" href="./css/styles.css">
   <style>
-    .acc-wrap{max-width:880px;margin:0 auto;padding:110px 18px 70px}
+    :root{--bg:#0b1726;--bg-alt:#0e1e33;--card:rgba(255,255,255,.06);--card-solid:#0e1e33;--ink:#eef6f3;--ink-dim:#cfe0d9;--muted:#9fb3ad;--line:rgba(255,255,255,.12);--line-strong:rgba(255,255,255,.22)}
+    body{background:radial-gradient(900px 520px at 85% -10%,rgba(0,191,166,.24),transparent 60%),radial-gradient(800px 500px at -10% 30%,rgba(0,230,140,.13),transparent 60%),#0b1726;color:#eef6f3;font-family:'Plus Jakarta Sans',system-ui,sans-serif}
+    .acc-wrap{max-width:880px;margin:0 auto;padding:64px 18px 70px}
     .acc-logo{display:flex;align-items:center;gap:10px;margin-bottom:8px}
     .acc-logo img{height:38px;width:auto}
     .acc-wrap h1{font-family:var(--font-display,system-ui);font-size:clamp(1.7rem,4vw,2.4rem);letter-spacing:-.02em;margin:10px 0 4px}
@@ -72,19 +74,20 @@
 <body>
   <main class="acc-wrap">
     <a class="acc-logo" href="./index.html" aria-label="SwiftPOS home">
-      <img src="./assets/logo/logo-primary.svg" alt="SwiftPOS">
+      <img src="./assets/logo/logo-primary-dark.svg" alt="SwiftPOS">
     </a>
     <h1>My Account</h1>
     <p class="acc-sub">Subscription, licence key, devices, invoices and payments — all in one place.</p>
     <div id="accountRoot"><p class="acc-muted">Loading your account...</p></div>
     <footer class="acc-foot">
-      <span><b>SwiftPOS</b> · Voice &amp; Offline AI Billing for Indian Retail</span>
+      <span><b>SwiftPOS</b> · Offline-first GST billing &amp; shop management for Indian shops</span>
       <a href="https://admin.swiftpos.cv/terms">Terms of Service</a>
       <a href="https://admin.swiftpos.cv/privacy">Privacy Policy</a>
       <a href="https://admin.swiftpos.cv/refund">Refund Policy</a>
       <a href="mailto:support@swiftpos.cv">support@swiftpos.cv</a>
     </footer>
   </main>
+  <script src="./js/site-config.js"></script>
   <script src="./js/account.js"></script>
   <script src="./js/buy.js"></script>
 </body>

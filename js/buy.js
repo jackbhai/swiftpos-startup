@@ -11,9 +11,10 @@
   var SUPPORT_EMAIL = 'support@swiftpos.cv';
 
   var FALLBACK_PLANS = [
-    { id: 'pro_month', name: 'Pro — Monthly', price: 499, durationDays: 30, devices: 3, active: true, blurb: '3 devices · cloud sync + AI assistant' },
-    { id: 'pro_year', name: 'Pro — Yearly', price: 3999, durationDays: 365, devices: 3, active: true, blurb: '3 devices · save more than 2 months' },
-    { id: 'lifetime', name: 'Lifetime', price: 14999, durationDays: null, devices: 3, active: true, blurb: '3 devices · never renew again' }
+    { id: 'free', name: 'Free', price: 0, durationDays: null, devices: 1, active: true, kind: 'free', blurb: '1 device · full offline billing for a single counter' },
+    { id: 'pro_month', name: 'Pro — Monthly', price: 499, durationDays: 30, devices: 3, active: true, blurb: '3 devices · sync via your own database, data stays yours' },
+    { id: 'pro_year', name: 'Pro — Yearly', price: 3999, durationDays: 365, devices: 3, active: true, blurb: '3 devices · save ₹1,989 a year (almost 4 months free)' },
+    { id: 'lifetime', name: 'Lifetime', price: 14999, durationDays: null, devices: 3, active: true, blurb: '3 devices · pay once, never renew again' }
   ];
   /* Trade ids are the POS app ShopTypeIds (pass-2 contract). */
   var TRADES = [
@@ -22,9 +23,10 @@
     ['sweets', 'Sweets'], ['retail', 'Retail / General Store'],
     ['electronics', 'Electronics'], ['fashion', 'Fashion / Clothing'],
     ['salon', 'Salon'], ['hardware', 'Hardware'], ['stationery', 'Stationery'],
+    ['garage', 'Garage / Auto workshop'],
     ['general', 'General / Other']
   ];
-  var LEGACY_STORE = { kirana: 'grocery', rms: 'restaurant', other: 'general', garage: 'general' };
+  var LEGACY_STORE = { kirana: 'grocery', rms: 'restaurant', other: 'general', garage: 'garage' };
   var PRINTERS = [
     ['none', 'No printer yet'], ['thermal58', 'Thermal printer 58mm'],
     ['thermal80', 'Thermal printer 80mm'], ['a4', 'A4 printer']
@@ -114,6 +116,8 @@
     plansPromise = apiGet(path).then(function (d) {
       var list = Array.isArray(d) ? d : (d && d.plans);
       if (Array.isArray(list) && list.length) {
+        /* English guard: panel blurbs can be Hinglish — never show them. */
+        if (window.SwiftPOS && SwiftPOS.englishBlurb) list.forEach(function (pl) { if (pl) pl.blurb = SwiftPOS.englishBlurb(pl); });
         loadedPlans = list;
         loadedForCustomer = loggedIn;
         window.SwiftPOS.customerPlans = list.filter(usablePlan);
@@ -148,7 +152,7 @@
   }
   var CSS = {
     back: 'position:fixed;inset:0;background:rgba(0,0,0,.76);z-index:9999;display:flex;align-items:flex-end;justify-content:center;padding:0;overflow-y:auto',
-    box: 'background:#0b100e;color:#eef3f0;border:1px solid #22302b;border-radius:20px 20px 0 0;max-width:480px;width:100%;padding:24px 22px calc(22px + env(safe-area-inset-bottom));font-family:system-ui;max-height:94dvh;overflow-y:auto;margin:auto 0 0',
+    box: 'background:#0e1e33;color:#eef6f3;border:1px solid rgba(255,255,255,.14);border-radius:20px 20px 0 0;max-width:480px;width:100%;padding:24px 22px calc(22px + env(safe-area-inset-bottom));font-family:system-ui;max-height:94dvh;overflow-y:auto;margin:auto 0 0',
     h: 'margin:0 0 4px;font-size:20px;letter-spacing:-.01em',
     sub: 'margin:0 0 15px;color:#9fb3ad;font-size:13.5px;line-height:1.55',
     label: 'display:block;font-size:12.5px;color:#9fb3ad;font-weight:650;margin:12px 0 5px',
@@ -246,7 +250,18 @@
           return apiGet('/api/customer/setup')
             .then(function (d) { return (d && (d.setup || d)) || {}; })
             .catch(function () { return {}; })
-            .then(function (setup) { renderForm(fresh, customer || {}, setup || {}); });
+            .then(function (setup) {
+              setup = setup || {};
+              try {
+                var demo = JSON.parse(sessionStorage.getItem('swiftpos-demo') || 'null');
+                if (demo) {
+                  if (!setup.shopName && demo.shopName) setup.shopName = demo.shopName;
+                  if (!setup.trade && demo.trade) setup.trade = demo.trade;
+                }
+                if (!setup.trade) setup.trade = localStorage.getItem('swiftpos-trade') || '';
+              } catch (e) { /* storage unavailable — form still works */ }
+              renderForm(fresh, customer || {}, setup);
+            });
         });
       }).catch(function () { /* user cancelled login — nothing charged */ });
     });
@@ -695,7 +710,7 @@
     if (!grid || !account()) return;
     /* Cookie-only sessions (Google login) have no stored token: probe once. */
     var ready = account().isLoggedIn() ? Promise.resolve()
-      : account().me().then(function () { account().updateNav(); });
+      : account().me().then(function () { account().updateNav(); }).catch(function () { /* logged out or offline — public cards only */ });
     ready.then(function () { return loadPlans(true); }).then(function () {
       plans().forEach(function (p) {
         if (!isTargeted(p) && !(p.kind === 'free' && Number(p.price) === 0)) return;

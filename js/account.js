@@ -9,6 +9,11 @@
   var SUPPORT_EMAIL = 'support@swiftpos.cv';
   var LS_TOKEN = 'sp_customer_token';
   window.SwiftPOS = window.SwiftPOS || {};
+  /* English guard: panel plan blurbs can be Hinglish — show English only. */
+  function englishPlans(list) {
+    if (window.SwiftPOS && SwiftPOS.englishBlurb) (list || []).forEach(function (pl) { if (pl) pl.blurb = SwiftPOS.englishBlurb(pl); });
+    return list;
+  }
 
   function token() { try { return localStorage.getItem(LS_TOKEN) || ''; } catch (e) { return ''; } }
   function setToken(t) { try { t ? localStorage.setItem(LS_TOKEN, t) : localStorage.removeItem(LS_TOKEN); } catch (e) {} }
@@ -53,7 +58,7 @@
   }
   var CSS = {
     back: 'position:fixed;inset:0;background:rgba(0,0,0,.76);z-index:9999;display:flex;align-items:flex-end;justify-content:center;padding:0;overflow-y:auto',
-    box: 'background:#0b100e;color:#eef3f0;border:1px solid #22302b;border-radius:20px 20px 0 0;max-width:460px;width:100%;padding:24px 22px calc(22px + env(safe-area-inset-bottom));font-family:system-ui;max-height:94dvh;overflow-y:auto;margin:auto 0 0',
+    box: 'background:#0e1e33;color:#eef6f3;border:1px solid rgba(255,255,255,.14);border-radius:20px 20px 0 0;max-width:460px;width:100%;padding:24px 22px calc(22px + env(safe-area-inset-bottom));font-family:system-ui;max-height:94dvh;overflow-y:auto;margin:auto 0 0',
     h: 'margin:0 0 4px;font-size:20px;letter-spacing:-.01em',
     sub: 'margin:0 0 15px;color:#9fb3ad;font-size:13.5px;line-height:1.55',
     label: 'display:block;font-size:12.5px;color:#9fb3ad;font-weight:650;margin:12px 0 5px',
@@ -326,7 +331,7 @@
       var sub = res[0], invoices = res[1].invoices || [], payments = res[2].payments || [];
       var cust = sub.customer || customer;
       var licences = sub.licences || [];
-      var plans = (sub.plans || []).filter(function (p) { return p && p.id; });
+      var plans = englishPlans((sub.plans || []).filter(function (p) { return p && p.id; }));
       var html = '';
       html += '<div class="acc-head"><div><h2>Welcome, ' + esc(cust.name || cust.email) + '</h2>' +
         '<p class="acc-muted">' + esc(cust.email) +
@@ -585,9 +590,9 @@
     if (!box) return;
     box.innerHTML = '<h3 class="acc-h3">Plans available for you</h3><div class="acc-card"><p class="acc-muted">Loading plans...</p></div>';
     api('/api/customer/plans').then(function (d) {
-      var list = (Array.isArray(d) ? d : (d.plans || [])).filter(function (p) {
+      var list = englishPlans((Array.isArray(d) ? d : (d.plans || [])).filter(function (p) {
         return p && p.id && p.active !== false && p.archived !== true;
-      });
+      }));
       if (!list.length) {
         box.innerHTML = '<h3 class="acc-h3">Plans available for you</h3><div class="acc-card">' +
           '<p class="acc-muted">No plans are available right now. Write to ' + SUPPORT_EMAIL + ' and we will help.</p></div>';

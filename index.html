@@ -15,7 +15,7 @@
 <link rel="canonical" href="https://swiftpos.cv/">
 <meta name="theme-color" content="#0b1726">
 <meta name="robots" content="index, follow">
-<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"Organization","@id":"https://swiftpos.cv/#org","name":"SwiftPOS","url":"https://swiftpos.cv/","email":"hello@swiftpos.cv","foundingDate":"2026","foundingLocation":{"@type":"Place","name":"Delhi, India"}},{"@type":"SoftwareApplication","name":"SwiftPOS","applicationCategory":"BusinessApplication","operatingSystem":"Web","url":"https://swiftpos.cv/","offers":[{"@type":"Offer","name":"Pro Monthly","price":"499","priceCurrency":"INR"},{"@type":"Offer","name":"Pro Yearly","price":"3999","priceCurrency":"INR"},{"@type":"Offer","name":"Lifetime","price":"14999","priceCurrency":"INR"}]}]}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"Organization","@id":"https://swiftpos.cv/#org","name":"SwiftPOS","url":"https://swiftpos.cv/","email":"hello@swiftpos.cv","foundingDate":"2026","foundingLocation":{"@type":"Place","name":"Delhi, India"},"founder":{"@type":"Person","name":"Pranshu Rakheja","jobTitle":"Founder and Builder","email":"hello@swiftpos.cv"}},{"@type":"SoftwareApplication","name":"SwiftPOS","applicationCategory":"BusinessApplication","operatingSystem":"Web, Android, Windows","url":"https://swiftpos.cv/","offers":[{"@type":"Offer","name":"Free","price":"0","priceCurrency":"INR"},{"@type":"Offer","name":"Pro Monthly","price":"499","priceCurrency":"INR"},{"@type":"Offer","name":"Pro Yearly","price":"3999","priceCurrency":"INR"},{"@type":"Offer","name":"Lifetime","price":"14999","priceCurrency":"INR"}]},{"@type":"FAQPage","mainEntity":[{"@type":"Question","name":"Does SwiftPOS work without internet?","acceptedAnswer":{"@type":"Answer","text":"Yes. Billing, stock, khata and reports work fully offline on your phone. Internet is needed only for activation, optional sync to your own database, and WhatsApp sending."}},{"@type":"Question","name":"Where does my shop data live, and how does cloud sync work?","acceptedAnswer":{"@type":"Answer","text":"Your sales, stock and khata stay on your phone. Multi-device sync connects to your own database (Supabase, Firebase or REST) — your data never touches our servers. Optional AI features use your own Gemini or OpenAI key."}},{"@type":"Question","name":"What happens if my plan expires?","acceptedAnswer":{"@type":"Answer","text":"You get a 10-day grace period first. After that new billing pauses, but your old bills and full data always remain visible and exportable. Your data is never held hostage."}},{"@type":"Question","name":"Can I move my items from Vyapar, Busy or Excel?","acceptedAnswer":{"@type":"Answer","text":"Yes. SwiftPOS imports Vyapar, Busy and Tally CSV exports and Excel or CSV files, with a dry-run check before anything is written."}}]}]}</script>
 <link rel="icon" type="image/svg+xml" href="./assets/logo/favicon.svg">
 <link rel="icon" type="image/png" sizes="32x32" href="./assets/logo/favicon-32.png">
 <link rel="apple-touch-icon" sizes="180x180" href="./assets/logo/favicon-180.png">
@@ -59,13 +59,27 @@ header{position:sticky;top:12px;z-index:50}
 .nav .btn{padding:9px 18px;white-space:nowrap}
 @media(max-width:620px){.nav{gap:10px;padding:8px 12px}.nav .btn{padding:8px 14px;font-size:.88rem}.nav .brand{font-size:1.02rem}}
 /* hero */
-.hero{padding:64px 0 30px;text-align:center}
+.hero{padding:56px 0 30px}
+.hero-grid{display:grid;grid-template-columns:1.12fr .88fr;gap:36px;align-items:center}
 .badge{display:inline-block;padding:6px 14px;border-radius:99px;background:var(--glass2);border:1px solid var(--line);font-size:.8rem;font-weight:700;letter-spacing:.04em;color:#b9f5dd;backdrop-filter:blur(10px)}
-.hero h1{font-family:var(--disp);font-size:clamp(2.2rem,6vw,4rem);line-height:1.08;font-weight:700;margin:20px auto 14px;max-width:15ch}
+.hero h1{font-family:var(--disp);font-size:clamp(2.2rem,6vw,4rem);line-height:1.08;font-weight:700;margin:20px 0 14px;max-width:15ch}
 .hero h1 .hl,.hero h1 .hl .w{background:var(--grad);-webkit-background-clip:text;background-clip:text;color:transparent}
-.hero p.lead{color:var(--muted);font-size:clamp(1rem,2.4vw,1.18rem);max-width:56ch;margin:0 auto 26px}
+.hero p.lead{color:var(--muted);font-size:clamp(1rem,2.4vw,1.18rem);max-width:52ch;margin:0 0 26px}
 .cta-row{display:flex;gap:12px;justify-content:center;flex-wrap:wrap}
+.hero .cta-row{justify-content:flex-start}
+.hero-phone{position:relative;justify-self:center;width:min(300px,78vw)}
+.hero-phone .phone{width:100%;transform:rotate(2deg)}
+.hero-phone:hover .phone{transform:rotate(0) translateY(-4px)}
+.hero-phone .phone img{aspect-ratio:390/700}
+.hero-chip{position:absolute;padding:9px 14px;border-radius:99px;font-size:.8rem;font-weight:800;white-space:nowrap;z-index:2}
+.hero-chip b{color:var(--green)}
+.hero-chip-a{top:12%;left:-34px}
+.hero-chip-b{bottom:16%;right:-30px}
 .stats{display:flex;gap:12px;justify-content:center;flex-wrap:wrap;margin-top:34px}
+/* whatsapp float */
+.wa-float{position:fixed;right:16px;bottom:calc(16px + env(safe-area-inset-bottom));z-index:80;display:inline-flex;align-items:center;gap:8px;background:#25d366;color:#06351a;font-weight:800;font-size:.92rem;padding:13px 18px;border-radius:99px;text-decoration:none;box-shadow:0 12px 32px rgba(0,0,0,.45);transition:transform .2s}
+.wa-float:hover{transform:translateY(-2px)}
+.wa-float:focus-visible{outline:2px solid #fff;outline-offset:2px}
 .stat{padding:14px 22px;border-radius:16px;text-align:center;min-width:128px}
 .stat b{font-family:var(--disp);font-size:1.5rem;display:block}
 .stat small{color:var(--muted);font-size:.78rem;font-weight:600;letter-spacing:.03em}
@@ -159,13 +173,102 @@ footer{margin-top:56px;padding:34px 0 40px;border-top:1px solid var(--line)}
 .foot a{text-decoration:none;font-weight:600}
 .foot a:hover{color:var(--text)}
 .foot-legal{display:flex;gap:16px;flex-wrap:wrap}
-@media(max-width:900px){.cards{grid-template-columns:1fr 1fr}.steps{grid-template-columns:1fr 1fr}.merge-plans{grid-template-columns:1fr 1fr}.trade-panel{grid-template-columns:1fr;padding:22px}}
+@media(max-width:900px){.cards{grid-template-columns:1fr 1fr}.steps{grid-template-columns:1fr 1fr}.merge-plans{grid-template-columns:1fr 1fr}.trade-panel{grid-template-columns:1fr;padding:22px}
+  .hero-grid{grid-template-columns:1fr;text-align:center;gap:26px}.hero h1{margin-left:auto;margin-right:auto}.hero p.lead{margin-left:auto;margin-right:auto}.hero .cta-row{justify-content:center}
+  .hero-phone{width:min(248px,70vw)}.hero-phone .phone img{aspect-ratio:390/620}.hero-chip-a{left:-8px}.hero-chip-b{right:-8px}}
 @media(max-width:620px){
-  .nav nav{display:none}.hero{padding-top:42px}.cards{grid-template-columns:1fr}
+  .nav nav{display:none}.hero{padding-top:38px}.cards{grid-template-columns:1fr}
   .merge-plans{grid-template-columns:1fr}.p2-grid{grid-template-columns:1fr}
   .stat{min-width:calc(50% - 8px);flex:1}.phone{width:47%}
   .acc>button{padding:17px 18px}.acc-inner{padding:0 18px}.acc.open .acc-inner{padding-bottom:20px}
 }
+
+/* master pass: demo, tables, founder, mobile bars, motion */
+:root{--accent:#00e68c;--accent2:#00bfa6}
+#progressBeam{position:fixed;top:0;left:0;height:3px;width:100%;z-index:90;background:linear-gradient(90deg,var(--accent),var(--accent2));transform-origin:0 50%;transform:scaleX(0)}
+.micro-trust{margin-top:14px;color:var(--muted);font-size:.86rem;font-weight:700}
+.hero .micro-trust{text-align:left}
+@media(max-width:900px){.hero .micro-trust{text-align:center}}
+.killer{display:inline-block;padding:5px 12px;border-radius:99px;background:rgba(0,230,140,.13);border:1px solid rgba(0,230,140,.4);color:#b9f5dd;font-size:.78rem;font-weight:800;margin-bottom:12px}
+.quickjump{display:none}
+.sticky-cta{display:none}
+@media(max-width:620px){
+  .quickjump{display:flex;gap:8px;overflow-x:auto;padding:10px 4px 2px;scrollbar-width:none}
+  .quickjump::-webkit-scrollbar{display:none}
+  .quickjump a{flex:none;padding:8px 14px;border-radius:99px;background:var(--glass);border:1px solid var(--line);color:var(--muted);font-weight:700;font-size:.85rem;text-decoration:none}
+  .sticky-cta{position:fixed;left:12px;right:12px;bottom:calc(12px + env(safe-area-inset-bottom));z-index:79;display:flex;gap:10px;align-items:center;padding:10px;border-radius:18px;transform:translateY(140%);transition:transform .35s cubic-bezier(.2,.8,.25,1)}
+  .sticky-cta.show{transform:none}
+  .sticky-cta .btn{flex:1;text-align:center}
+  .wa-float{bottom:calc(86px + env(safe-area-inset-bottom))}
+  body{padding-bottom:0}
+}
+/* demo */
+.demo-grid{display:grid;grid-template-columns:1.05fr .95fr;gap:22px;margin-top:22px;align-items:start}
+.demo-panel{padding:22px}
+.demo-panel h3{font-family:var(--disp);font-size:1.15rem;margin-bottom:6px}
+.demo-panel .hint{color:var(--muted);font-size:.9rem;margin-bottom:14px}
+.demo-name{width:100%;padding:13px 15px;border-radius:13px;border:1px solid var(--line);background:rgba(0,0,0,.28);color:var(--text);font-family:var(--body);font-size:1rem;font-weight:700;margin-bottom:14px}
+.demo-name:focus{outline:2px solid rgba(0,230,140,.55);border-color:transparent}
+.demo-items{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.demo-item{text-align:left;padding:13px 14px;border-radius:14px;border:1px solid var(--line);background:rgba(255,255,255,.04);color:var(--text);cursor:pointer;font-family:var(--body);transition:transform .15s,border-color .15s}
+.demo-item:hover{border-color:rgba(0,230,140,.55)}
+.demo-item:active{transform:scale(.97)}
+.demo-item b{display:block;font-size:.94rem}
+.demo-item span{color:var(--green);font-weight:800;font-size:.88rem}
+.demo-item small{color:var(--muted);display:block;font-size:.78rem}
+.demo-points{list-style:none;display:grid;gap:8px;margin-top:16px;color:var(--muted);font-size:.92rem}
+.receipt{background:#f7f5ee;color:#1c2430;border-radius:6px;padding:18px 18px 14px;font-family:'JetBrains Mono',ui-monospace,monospace;font-size:.8rem;line-height:1.55;box-shadow:0 18px 44px rgba(0,0,0,.4);position:relative;overflow:hidden}
+.receipt::after{content:"";position:absolute;left:0;right:0;bottom:0;height:8px;background:linear-gradient(-45deg,transparent 6px,#f7f5ee 0),linear-gradient(45deg,transparent 6px,#f7f5ee 0);background-size:12px 12px;transform:rotate(180deg)}
+.receipt h4{text-align:center;font-size:.95rem;letter-spacing:.02em}
+.receipt .rc-sub{text-align:center;color:#5a6472;font-size:.72rem;margin-bottom:8px}
+.receipt table{width:100%;border-collapse:collapse;margin:8px 0}
+.receipt td{padding:2px 0;vertical-align:top}
+.receipt td.r{text-align:right;white-space:nowrap}
+.receipt .rc-line{border-top:1px dashed #9aa3ae;margin:8px 0}
+.receipt .rc-total{font-weight:800;font-size:.92rem}
+.receipt .rc-qr{display:flex;gap:12px;align-items:center;margin-top:10px}
+.receipt .rc-qr svg{flex:none;background:#fff;padding:4px;border:1px solid #d5d9de;border-radius:4px}
+.receipt .rc-note{color:#5a6472;font-size:.7rem}
+.receipt.wa{background:#0b141a;color:#e7ffdb;font-family:var(--body)}
+.receipt.wa .rc-sub,.receipt.wa .rc-note{color:#8fa3ad}
+.receipt.wa .rc-line{border-top-color:#2a3942}
+.fmt-tabs{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:14px}
+.fmt-tabs button{padding:8px 14px;border-radius:99px;border:1px solid var(--line);background:var(--glass);color:var(--muted);font-weight:700;font-size:.85rem;cursor:pointer;font-family:var(--body)}
+.fmt-tabs button.on{background:var(--grad);color:#03231a;border-color:transparent}
+.offline-row{display:flex;gap:12px;align-items:center;flex-wrap:wrap;margin-top:16px;padding:14px 16px;border-radius:14px}
+.net-badge{padding:5px 12px;border-radius:99px;font-weight:800;font-size:.8rem;background:rgba(0,230,140,.15);color:#7dffc9;border:1px solid rgba(0,230,140,.45)}
+.net-badge.off{background:rgba(255,90,90,.14);color:#ffb1b1;border-color:rgba(255,90,90,.5)}
+.switch{position:relative;width:52px;height:30px;flex:none;cursor:pointer}
+.switch input{opacity:0;width:100%;height:100%;position:absolute;margin:0;cursor:pointer}
+.switch i{position:absolute;inset:0;border-radius:99px;background:rgba(255,255,255,.14);border:1px solid var(--line);transition:background .25s;pointer-events:none}
+.switch i::after{content:"";position:absolute;top:3px;left:3px;width:22px;height:22px;border-radius:50%;background:#fff;transition:transform .25s}
+.switch input:checked + i{background:#e5484d}
+.switch input:checked + i::after{transform:translateX(22px)}
+/* tables */
+.table-wrap{overflow-x:auto;margin-top:20px;border-radius:18px}
+table.cmp{width:100%;border-collapse:collapse;min-width:640px;font-size:.92rem}
+table.cmp th,table.cmp td{padding:13px 16px;text-align:left;border-bottom:1px solid var(--line);vertical-align:top}
+table.cmp th{font-family:var(--disp);font-size:.95rem}
+table.cmp td{color:var(--muted)}
+table.cmp td:first-child{color:var(--text);font-weight:700}
+table.cmp .yes{color:var(--green);font-weight:800}
+.risk-box{margin-top:18px;padding:20px 22px}
+.risk-box ul{list-style:none;display:grid;grid-template-columns:1fr 1fr;gap:10px 22px}
+.risk-box li{display:flex;gap:10px;font-size:.94rem}
+.risk-box li svg{flex:none;margin-top:3px}
+/* founder open card */
+.founder-grid{display:grid;grid-template-columns:.9fr 1.1fr;gap:26px;padding:26px;align-items:center;margin-top:22px}
+.founder-grid img{width:100%;height:100%;min-height:240px;object-fit:cover;border-radius:16px;border:1px solid var(--line)}
+.proof-strip{display:flex;gap:10px;flex-wrap:wrap;margin-top:16px}
+.proof-strip span{padding:8px 14px;border-radius:99px;background:var(--glass2);border:1px solid var(--line);font-weight:800;font-size:.84rem}
+@media(max-width:900px){.demo-grid{grid-template-columns:1fr}.founder-grid{grid-template-columns:1fr}.risk-box ul{grid-template-columns:1fr}}
+/* roi */
+.roi-grid{display:grid;grid-template-columns:1fr 1fr;gap:22px;margin-top:22px}
+.roi-panel{padding:22px}
+.roi-panel label{display:block;font-weight:700;font-size:.9rem;margin:14px 0 6px}
+.roi-panel input[type=range]{width:100%;accent-color:#00e68c}
+.roi-out{font-family:var(--disp);font-size:1.6rem;font-weight:700}
+@media(max-width:900px){.roi-grid{grid-template-columns:1fr}}
 @media(prefers-reduced-motion:reduce){
   *,*::before,*::after{animation:none!important;transition:none!important}
   .ww .w,.rise{opacity:1;transform:none;filter:none}
@@ -174,6 +277,7 @@ footer{margin-top:56px;padding:34px 0 40px;border-top:1px solid var(--line)}
 </style>
 </head>
 <body>
+<div id="progressBeam" aria-hidden="true"></div>
 <div class="aurora" aria-hidden="true"><i></i><i></i></div>
 
 <header><div class="wrap">
@@ -181,28 +285,43 @@ footer{margin-top:56px;padding:34px 0 40px;border-top:1px solid var(--line)}
     <a class="brand" href="#top"><img src="./assets/logo/icon.svg" alt="">SwiftPOS</a>
     <nav>
       <a href="#shops">Shop types</a>
-      <a href="#features">Features</a>
+      <a href="#demo">Live demo</a>
+      <a href="#capabilities">Features</a>
       <a href="#pricing">Pricing</a>
-      <a href="#more">More</a>
+      <a href="#faq">FAQ</a>
     </nav>
     <a class="btn btn-g" href="./account.html" data-account-nav style="margin-left:auto">Log in</a>
     <a class="btn btn-p" href="#pricing" data-buy-chooser>Buy now</a>
   </div>
-</div></header>
+</div>
+  <div class="wrap"><div class="quickjump" aria-label="Quick links">
+    <a href="#shops">Shop types</a><a href="#demo">Live demo</a><a href="#capabilities">Features</a><a href="#pricing">Pricing</a><a href="#faq">FAQ</a><a href="#founder">Founder</a>
+  </div></div>
+</header>
 
 <main id="top">
   <!-- HERO -->
   <section class="hero"><div class="wrap">
-    <span class="badge rise">Offline-first billing for Indian shops</span>
-    <h1 class="ww" data-cfg="hero-title">Billing software made for <span class="hl">your shop,</span> not every shop.</h1>
-    <p class="lead ww" data-cfg="hero-subtitle">GST bills, khata, stock and WhatsApp bills in seconds — even with no internet. Your shop data stays on your phone, not on our server.</p>
-    <div class="cta-row rise">
-      <a class="btn btn-p" href="#pricing" data-buy-chooser><span data-cfg="hero-cta">See plans and buy</span></a>
-      <a class="btn btn-g" href="#shops">See it for my shop type</a>
+    <div class="hero-grid">
+      <div>
+        <span class="badge rise">Offline-first billing for Indian shops</span>
+        <h1 class="ww" data-cfg="hero-title">Billing software made for <span class="hl">your shop,</span> not every shop.</h1>
+        <p class="lead ww" data-cfg="hero-subtitle">GST bills, khata, stock and WhatsApp bills in seconds — even with no internet. Your shop data stays on your phone, not on our server.</p>
+        <div class="cta-row rise">
+          <a class="btn btn-p" href="#pricing" data-buy-plan="free"><span data-cfg="hero-cta">Start free — ₹0, no card needed</span></a>
+          <a class="btn btn-g" href="#demo">Try the 10-second live demo</a>
+        </div>
+        <p class="micro-trust rise">7-day refund · 10-day grace · Own your data · GST tax invoice</p>
+      </div>
+      <div class="hero-phone rise">
+        <span class="hero-chip hero-chip-a glass"><b>GST bill</b> in seconds</span>
+        <figure class="phone"><img id="heroShot" src="./assets/shots/trades/grocery-billing.webp" alt="SwiftPOS billing screen on a phone" width="390" height="844" fetchpriority="high"><figcaption id="heroCap">Grocery / Kirana billing</figcaption></figure>
+        <span class="hero-chip hero-chip-b glass">Works <b>fully offline</b></span>
+      </div>
     </div>
     <div class="stats">
-      <div class="stat glass rise"><b>13</b><small>SHOP TYPES</small></div>
-      <div class="stat glass rise"><b>568+</b><small>FEATURES</small></div>
+      <div class="stat glass rise"><b data-count="14">14</b><small>SHOP TYPES</small></div>
+      <div class="stat glass rise"><b data-count="576">576</b><small>FEATURES</small></div>
       <div class="stat glass rise"><b>₹0</b><small>TO START</small></div>
       <div class="stat glass rise"><b>0 Mbps</b><small>STILL BILLS</small></div>
     </div>
@@ -223,11 +342,51 @@ footer{margin-top:56px;padding:34px 0 40px;border-top:1px solid var(--line)}
       </div>
       <div class="trade-info swap" id="tradeInfo">
         <h3 id="tradeName">Grocery / Kirana</h3>
+        <span class="killer" id="tradeKiller"></span>
         <p class="tag" id="tradeTag"></p>
         <ul class="feat-list" id="tradeFeats"></ul>
         <div class="cta-row" style="justify-content:flex-start">
-          <a class="btn btn-p" href="#pricing" data-buy-chooser id="tradeBuy">Buy for my shop</a>
-          <a class="btn btn-g" href="https://app.swiftpos.cv" target="_blank" rel="noopener">Open the app</a>
+          <a class="btn btn-p" href="#pricing" data-buy-plan="free" id="tradeBuy">Start free for my shop</a>
+          <a class="btn btn-g" href="https://app.swiftpos.cv/?trade=grocery" target="_blank" rel="noopener" id="tradePreview">Preview the app</a>
+        </div>
+      </div>
+    </div>
+  </div></section>
+
+  <!-- LIVE DEMO -->
+  <section id="demo"><div class="wrap">
+    <span class="eyebrow">Live demo</span>
+    <h2 class="title ww" data-cfg="demo-title">Type your shop name. See your own SwiftPOS.</h2>
+    <p class="sub">Tap items to build a bill. GST split, exact UPI amount and the printed receipt update live — the same maths the app does offline at your counter.</p>
+    <div class="demo-grid">
+      <div class="demo-panel glass rise">
+        <h3>Your counter, <span id="demoTradeName">Grocery / Kirana</span></h3>
+        <p class="hint">Your shop name appears on the bill instantly. Nothing is sent anywhere — it stays in this browser until you choose to start.</p>
+        <input class="demo-name" id="demoShopName" type="text" maxlength="48" placeholder="Type your shop name (e.g. Sharma Kirana Store)" autocomplete="organization">
+        <div class="demo-items" id="demoItems"></div>
+        <div class="offline-row glass">
+          <label class="switch" aria-label="Simulate internet down"><input type="checkbox" id="netKill"><i></i></label>
+          <span style="font-weight:800;font-size:.92rem">Cut internet (simulate net down)</span>
+          <span class="net-badge" id="netBadge">ONLINE</span>
+          <span id="queueNote" style="color:var(--muted);font-size:.88rem;font-weight:700"></span>
+        </div>
+        <ul class="demo-points">
+          <li><b>Offline-first</b><span> — billing never waits for the network</span></li>
+          <li><b>Exact UPI QR</b><span> — the customer pays the exact bill amount</span></li>
+          <li><b>Your data</b><span> — sales and khata stay on your phone</span></li>
+        </ul>
+      </div>
+      <div class="demo-panel glass rise">
+        <div class="fmt-tabs" role="tablist" aria-label="Receipt format">
+          <button type="button" class="on" data-fmt="58">58mm Thermal</button>
+          <button type="button" data-fmt="80">80mm Thermal</button>
+          <button type="button" data-fmt="a4">A4 GST</button>
+          <button type="button" data-fmt="wa">WhatsApp Bill</button>
+        </div>
+        <div class="receipt" id="receipt" aria-live="polite"></div>
+        <div class="cta-row" style="justify-content:flex-start;margin-top:18px">
+          <a class="btn btn-p" href="#pricing" data-buy-plan="free" id="demoClaim">Claim this setup — start free</a>
+          <button class="btn btn-g" type="button" id="demoClear">Clear bill</button>
         </div>
       </div>
     </div>
@@ -244,6 +403,54 @@ footer{margin-top:56px;padding:34px 0 40px;border-top:1px solid var(--line)}
       <div class="card glass rise"><div class="ic"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#00e68c" stroke-width="2" stroke-linecap="round"><path d="M21 8 12 3 3 8v8l9 5 9-5V8z"/><path d="m3 8 9 5 9-5M12 13v8"/></svg></div><h3>Stock that warns you</h3><p>Low-stock and expiry alerts before the shelf goes empty, with purchase orders ready to send.</p></div>
       <div class="card glass rise"><div class="ic"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#00e68c" stroke-width="2" stroke-linecap="round"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><path d="M14 14h3v3h-3zM21 14v.01M14 21v.01M18 18h3v3h-3z"/></svg></div><h3>UPI QR on every bill</h3><p>The exact amount, straight to your bank. Print the bill, or send it on WhatsApp — customer's choice.</p></div>
       <div class="card glass rise"><div class="ic"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#00e68c" stroke-width="2" stroke-linecap="round"><path d="M3 21h18M6 21V10m6 11V4m6 17v-9"/></svg></div><h3>Reports in plain words</h3><p>Today's sale, this month's profit, item-wise earnings and GST reports — ready for your CA.</p></div>
+    </div>
+  </div></section>
+
+  <!-- CAPABILITIES -->
+  <section id="capabilities"><div class="wrap">
+    <span class="eyebrow">Deep, not wide</span>
+    <h2 class="title ww">Built for how Indian shops actually run.</h2>
+    <p class="sub">576 documented features, each one live in the app today. A few that shopkeepers ask about first:</p>
+    <div class="cards" data-cfg="features">
+      <div class="card glass rise"><h3>Switch without re-typing</h3><p>Import your items from Vyapar, Busy or Tally CSV exports, or any Excel/CSV file — with a dry-run check before anything is written.</p></div>
+      <div class="card glass rise"><h3>27,555-item catalogue tested</h3><p>Bundled demo catalogues up to 27,555 real products with barcodes and stock, so search stays fast at a full counter.</p></div>
+      <div class="card glass rise"><h3>21 ready bill templates</h3><p>58mm and 80mm thermal, A4 GST invoice, KOT slip, pharmacy, mithai, gift and day-close formats — pick one, print.</p></div>
+      <div class="card glass rise"><h3>Kirana home-delivery board</h3><p>Delivery bills move Pending, Packed, Out for delivery, Delivered — with customer, phone, items and amount on every card.</p></div>
+      <div class="card glass rise"><h3>Restaurant floor, handled</h3><p>Table QR menu for guests, kitchen tickets, waiter calls, recipe costing and bill split by seat.</p></div>
+      <div class="card glass rise"><h3>Pharmacy-grade safety</h3><p>FEFO batch picking, same-salt substitutes, Schedule H/H1 registers and expiry returns built into billing.</p></div>
+      <div class="card glass rise"><h3>Repairs and job cards</h3><p>IMEI and warranty capture for electronics, vehicle job cards with next-service reminders for garages.</p></div>
+      <div class="card glass rise"><h3>Salon packages that pause</h3><p>Appointments with chair-conflict alerts, memberships, package freeze and staff commission calculated for you.</p></div>
+      <div class="card glass rise"><h3>Accounts your CA will like</h3><p>GSTR-1 JSON export, HSN summary, Tally export, staff attendance with PF and ESI workings.</p></div>
+      <div class="card glass rise"><h3>Sync to your own database</h3><p>Multi-device sync connects to your own Supabase, Firebase or REST database with copy-paste setup. Your data never touches our servers.</p></div>
+      <div class="card glass rise"><h3>Optional AI, your key</h3><p>Photo-to-bill entry using your own Gemini or OpenAI key. No forced AI credits, no surprise bills from us.</p></div>
+      <div class="card glass rise"><h3>Runs where your shop runs</h3><p>Web/PWA on any phone, Android app, Windows desktop and a local WiFi server pack for multi-counter shops.</p></div>
+    </div>
+    <div class="shots" id="cfgShots" style="display:none;margin-top:22px;flex-wrap:wrap"></div>
+  </div></section>
+
+  <!-- ROI -->
+  <section id="roi"><div class="wrap">
+    <span class="eyebrow">Do the maths</span>
+    <h2 class="title ww">What is a faster counter worth to you?</h2>
+    <p class="sub">Illustrative estimate — move the sliders to match your own shop. The plan prices below are exact.</p>
+    <div class="roi-grid">
+      <div class="roi-panel glass rise">
+        <label for="roiBills">Bills per day: <b id="roiBillsVal">60</b></label>
+        <input type="range" id="roiBills" min="10" max="300" step="5" value="60">
+        <label for="roiSecs">Seconds saved per bill: <b id="roiSecsVal">30</b></label>
+        <input type="range" id="roiSecs" min="5" max="120" step="5" value="30">
+        <label for="roiLeak">Udhaar / expiry leakage prevented per month: <b id="roiLeakVal">₹1,500</b></label>
+        <input type="range" id="roiLeak" min="0" max="10000" step="250" value="1500">
+      </div>
+      <div class="roi-panel glass rise">
+        <p style="color:var(--muted);font-weight:700">Counter time saved every month</p>
+        <p class="roi-out" id="roiHours">15 hours</p>
+        <p style="color:var(--muted);margin-top:12px">Pro Yearly is ₹3,999 a year — about <b style="color:var(--text)">₹11 a day</b>. Monthly ₹499 × 12 = ₹5,988, so Yearly saves exactly <b style="color:var(--text)">₹1,989</b>, almost 4 months free.</p>
+        <p style="color:var(--muted);margin-top:10px" id="roiValue"></p>
+        <div class="cta-row" style="justify-content:flex-start;margin-top:16px">
+          <a class="btn btn-p" href="#pricing" data-buy-plan="free">Start free for my shop</a>
+        </div>
+      </div>
     </div>
   </div></section>
 
@@ -266,12 +473,111 @@ footer{margin-top:56px;padding:34px 0 40px;border-top:1px solid var(--line)}
     <p class="sub">Start free. Upgrade when your shop grows. Every paid plan covers 3 devices.</p>
     <div class="merge-plans">
       <div class="merge-plan"><h3>Free</h3><div class="merge-price">₹0<small>forever</small></div><p>1 device. Full billing for a single counter, offline-first.</p><a class="merge-cta" href="#pricing" data-buy-plan="free">Start free</a></div>
-      <div class="merge-plan merge-plan-hot"><span class="merge-plan-tag">Most chosen</span><h3>Pro — Monthly</h3><div class="merge-price">₹499<small>/month</small></div><p>3 devices, cloud sync and every feature unlocked.</p><a class="merge-cta" href="#pricing" data-buy-plan="pro_month">Get Pro</a></div>
-      <div class="merge-plan"><h3>Pro — Yearly</h3><div class="merge-price">₹3,999<small>/year</small></div><p>3 devices. More than two months free versus monthly.</p><a class="merge-cta" href="#pricing" data-buy-plan="pro_year">Get Yearly</a></div>
-      <div class="merge-plan"><h3>Lifetime</h3><div class="merge-price">₹14,999<small>one-time</small></div><p>3 devices. Pay once, never renew again.</p><a class="merge-cta" href="#pricing" data-buy-plan="lifetime">Get Lifetime</a></div>
+      <div class="merge-plan merge-plan-hot"><span class="merge-plan-tag">Most chosen</span><h3>Pro — Monthly</h3><div class="merge-price">₹499<small>/month</small></div><p>3 devices. Sync via your own database — your data never touches our servers.</p><a class="merge-cta" href="#pricing" data-buy-plan="pro_month">Get Pro</a></div>
+      <div class="merge-plan"><h3>Pro — Yearly</h3><div class="merge-price">₹3,999<small>/year</small></div><p>3 devices. Save ₹1,989 a year — almost 4 months free, about ₹11 a day.</p><a class="merge-cta" href="#pricing" data-buy-plan="pro_year">Get Yearly</a></div>
+      <div class="merge-plan"><h3>Lifetime</h3><div class="merge-price">₹14,999<small>one-time</small></div><p>3 devices. Pay once, never renew again. Break-even in about 2.5 years versus monthly.</p><a class="merge-cta" href="#pricing" data-buy-plan="lifetime">Get Lifetime</a></div>
     </div>
     <p class="merge-trust" data-cfg="pricing-note"></p>
     <p class="merge-trust">Straight talk on privacy: your sales, stock and khata data stays on your phone. Our server holds only your licence record — shop name, plan and devices. That is all.</p>
+    <div class="table-wrap glass rise">
+      <table class="cmp" aria-label="Plan comparison">
+        <thead><tr><th></th><th>Free</th><th>Pro Monthly</th><th>Pro Yearly</th><th>Lifetime</th></tr></thead>
+        <tbody>
+          <tr><td>Price</td><td>₹0 forever</td><td>₹499 / month</td><td>₹3,999 / year (about ₹11/day)</td><td>₹14,999 one-time</td></tr>
+          <tr><td>Devices</td><td>1 device</td><td>3 devices</td><td>3 devices</td><td>3 devices</td></tr>
+          <tr><td>Offline billing, GST, khata, stock</td><td class="yes">Included</td><td class="yes">Included</td><td class="yes">Included</td><td class="yes">Included</td></tr>
+          <tr><td>Your shop type's full system</td><td class="yes">Included</td><td class="yes">Included</td><td class="yes">Included</td><td class="yes">Included</td></tr>
+          <tr><td>Multi-device sync (your own database)</td><td>—</td><td class="yes">Included</td><td class="yes">Included</td><td class="yes">Included</td></tr>
+          <tr><td>Renewal</td><td>Never</td><td>Every month</td><td>Every year</td><td>Never again</td></tr>
+          <tr><td>GST tax invoice</td><td>—</td><td class="yes">Instant by email</td><td class="yes">Instant by email</td><td class="yes">Instant by email</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <div class="risk-box glass rise">
+      <ul>
+        <li><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="#00e68c" stroke-width="2.6" stroke-linecap="round"><polyline points="20 6 9 17 4 12"/></svg><span><b>7-day refund policy</b> — not right for your shop, ask within 7 days.</span></li>
+        <li><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="#00e68c" stroke-width="2.6" stroke-linecap="round"><polyline points="20 6 9 17 4 12"/></svg><span><b>Upgrade credit</b> — unused days adjust automatically toward Yearly or Lifetime.</span></li>
+        <li><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="#00e68c" stroke-width="2.6" stroke-linecap="round"><polyline points="20 6 9 17 4 12"/></svg><span><b>10-day grace period</b> — after expiry, old bills stay viewable and exportable.</span></li>
+        <li><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="#00e68c" stroke-width="2.6" stroke-linecap="round"><polyline points="20 6 9 17 4 12"/></svg><span><b>Zero lock-in</b> — export your full data as JSON/CSV any time and leave freely.</span></li>
+      </ul>
+    </div>
+
+  </div></section>
+
+  <!-- COMPARE -->
+  <section id="compare"><div class="wrap">
+    <span class="eyebrow">Honest comparison</span>
+    <h2 class="title ww">SwiftPOS vs paper and rent-forever apps.</h2>
+    <div class="table-wrap glass rise">
+      <table class="cmp" aria-label="SwiftPOS comparison">
+        <thead><tr><th></th><th>SwiftPOS</th><th>Paper / register</th><th>Typical cloud billing apps</th></tr></thead>
+        <tbody>
+          <tr><td>Bills without internet</td><td class="yes">Yes, fully offline</td><td>Yes, slowly</td><td>Often stops or slows</td></tr>
+          <tr><td>Where your shop data lives</td><td class="yes">On your phone (sync to your own database)</td><td>On paper, easy to lose</td><td>On the vendor's cloud</td></tr>
+          <tr><td>Pricing model</td><td class="yes">Free start, or pay once for Lifetime</td><td>Free, but hours of manual work</td><td>Yearly rent per counter, forever</td></tr>
+          <tr><td>Leave with your data</td><td class="yes">Full export any time</td><td>Carry the registers</td><td>Often locked or partial</td></tr>
+          <tr><td>Screens for your trade only</td><td class="yes">14 shop-type systems, only yours shows</td><td>—</td><td>One generic screen for everyone</td></tr>
+          <tr><td>Move from Vyapar / Busy / Excel</td><td class="yes">CSV import included</td><td>Re-type everything</td><td>Varies, often paid setup</td></tr>
+          <tr><td>Rules at your counter</td><td class="yes">Freedom first — soft warnings, you decide</td><td>Your rules</td><td>Forced blockers and limits</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div></section>
+
+  <!-- DATA SETUP -->
+  <section id="data-setup"><div class="wrap">
+    <span class="eyebrow">Data setup service</span>
+    <h2 class="title ww">We enter your items, prices and stock for you.</h2>
+    <p class="sub">Starting a new billing system usually means typing hundreds of items by hand. With the SwiftPOS data setup service, our team does that work for you.</p>
+    <div class="steps" style="grid-template-columns:repeat(3,1fr)">
+      <div class="step glass rise"><span class="n">1</span><h3>Send your data</h3><p>A written list, photos of your rate list, an Excel file, or explain it on a call.</p></div>
+      <div class="step glass rise"><span class="n">2</span><h3>Approve the quote</h3><p>The price depends on how much data you have and arrives by email. Nothing is charged before you approve.</p></div>
+      <div class="step glass rise"><span class="n">3</span><h3>Start billing</h3><p>Items, prices and stock loaded for you, with a GST invoice for the service.</p></div>
+    </div>
+    <div class="cta-row rise" style="justify-content:flex-start;margin-top:20px">
+      <a class="btn btn-p" href="./account.html">Request data setup from my account</a>
+    </div>
+  </div></section>
+
+  <!-- FOUNDER -->
+  <section id="founder"><div class="wrap">
+    <span class="eyebrow">Founder</span>
+    <h2 class="title ww">Built by one person, answerable to every shop.</h2>
+    <div class="founder-grid glass rise">
+      <img src="./assets/images/founder-clean-studio.webp" alt="SwiftPOS founder workspace in Delhi" width="900" height="600" loading="lazy" decoding="async">
+      <div>
+        <h3 style="font-family:var(--disp);font-size:1.5rem;margin-bottom:8px">Pranshu Rakheja</h3>
+        <p style="color:var(--muted);margin-bottom:12px">Founder and builder of SwiftPOS — a 19-year-old builder from Delhi, shipping the product end-to-end (product, code and QA) with AI-assisted workflows. Bootstrapped in 2026, based in Delhi, India.</p>
+        <p style="color:var(--muted)">SwiftPOS is offline-first billing for Indian shops: 14 shop-type systems, GST billing, khata, stock, UPI QR and WhatsApp bills that keep working with no internet. Your shop data stays on your phone — our server holds only the licence record.</p>
+        <div class="proof-strip">
+          <span>576 documented features</span>
+          <span>700+ automated tests</span>
+          <span>14 shop types</span>
+          <span>Data stays on your phone</span>
+        </div>
+        <div class="cta-row" style="justify-content:flex-start;margin-top:18px">
+          <a class="btn btn-g" href="mailto:hello@swiftpos.cv">hello@swiftpos.cv</a>
+          <a class="btn btn-g" data-cfg-whatsapp href="https://wa.me/917703933241?text=Hello%2C%20I%20want%20to%20know%20more%20about%20SwiftPOS" target="_blank" rel="noopener">WhatsApp us</a>
+        </div>
+        <p style="color:var(--muted);font-size:.88rem;margin-top:12px">Pilot shops, partnerships and startup program evaluations welcome at hello@swiftpos.cv. Billing and technical help: support@swiftpos.cv.</p>
+      </div>
+    </div>
+  </div></section>
+
+  <!-- FAQ -->
+  <section id="faq"><div class="wrap">
+    <span class="eyebrow">Questions</span>
+    <h2 class="title ww">Asked by shopkeepers, answered straight.</h2>
+    <div class="faq-grid" style="margin-top:20px">
+      <div class="faq-item open"><button type="button" class="faq-q"><span>Does billing stop if internet goes down?</span></button><div class="faq-a">No. Billing, stock, khata and reports work fully offline on your phone. Internet is needed only for activation, optional sync to your own database, and WhatsApp sending.</div></div>
+      <div class="faq-item"><button type="button" class="faq-q"><span>What happens to my data if my plan expires?</span></button><div class="faq-a">You get a 10-day grace period first. After that, new billing pauses — but your old bills and full data always remain visible and exportable. Your data is never held hostage.</div></div>
+      <div class="faq-item"><button type="button" class="faq-q"><span>Can I move my items from Vyapar, Busy or Excel?</span></button><div class="faq-a">Yes. SwiftPOS imports Vyapar, Busy and Tally CSV exports and Excel or CSV files, with a dry-run check before anything is written. Or use our data setup service and we enter everything for you.</div></div>
+      <div class="faq-item"><button type="button" class="faq-q"><span>How do the 7-day refund and upgrade credit work?</span></button><div class="faq-a">Ask within 7 days of payment and we refund you. When you upgrade, the unused days of your current plan adjust automatically as credit toward Yearly or Lifetime — the exact amount shows before you pay.</div></div>
+      <div class="faq-item"><button type="button" class="faq-q"><span>Where does my shop data live — and how does cloud sync and AI work?</span></button><div class="faq-a">Your sales, stock and khata live on your phone. Multi-device sync connects to your own database (Supabase, Firebase or REST) with copy-paste setup — your data never touches our servers. Optional AI photo-bill entry uses your own Gemini or OpenAI key.</div></div>
+      <div class="faq-item"><button type="button" class="faq-q"><span>Which devices and printers work?</span></button><div class="faq-a">Any Android phone to start; also Web/PWA, Windows desktop and a local WiFi server pack for multi-counter shops. Bluetooth and USB thermal printers (58mm/80mm), A4 printing, barcode scanners and the phone camera all work. A printer is optional — bills can go on WhatsApp.</div></div>
+      <div class="faq-item"><button type="button" class="faq-q"><span>How do I get my licence after paying?</span></button><div class="faq-a">Instantly by email, with a GST tax invoice and a one-tap activation link. Tap it and the app opens already set up for your shop — no setup screens, no typing keys.</div></div>
+      <div class="faq-item"><button type="button" class="faq-q"><span>Is the interface available in Hindi?</span></button><div class="faq-a">The interface and printed bills are in clean, simple English. You can type your shop name, items and customer names in Hindi or any language and script — they print exactly as entered.</div></div>
+    </div>
   </div></section>
 
   <!-- READ MORE -->
@@ -280,7 +586,7 @@ footer{margin-top:56px;padding:34px 0 40px;border-top:1px solid var(--line)}
     <h2 class="title ww">Want the details? Open what you need.</h2>
 
     <div class="acc glass rise">
-      <button type="button" aria-expanded="false"><span>Everything inside SwiftPOS<small>568+ features, grouped in plain words</small></span><span class="chev"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><polyline points="6 9 12 15 18 9"/></svg></span></button>
+      <button type="button" aria-expanded="false"><span>Everything inside SwiftPOS<small>576 features, grouped in plain words</small></span><span class="chev"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><polyline points="6 9 12 15 18 9"/></svg></span></button>
       <div class="acc-body"><div class="acc-inner">
         <ul>
           <li><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="#00e68c" stroke-width="2.6" stroke-linecap="round"><polyline points="20 6 9 17 4 12"/></svg><span><b>Billing:</b> barcode scan, loose/weighed items, variants, add-ons, split payment, hold bills, quick cash notes, bill void and refunds with full reversal.</span></li>
@@ -290,22 +596,9 @@ footer{margin-top:56px;padding:34px 0 40px;border-top:1px solid var(--line)}
           <li><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="#00e68c" stroke-width="2.6" stroke-linecap="round"><polyline points="20 6 9 17 4 12"/></svg><span><b>Restaurant:</b> table floor plan, table QR menu for guests, kitchen order tickets, live order board, waiter calls.</span></li>
           <li><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="#00e68c" stroke-width="2.6" stroke-linecap="round"><polyline points="20 6 9 17 4 12"/></svg><span><b>Team &amp; safety:</b> owner/manager/cashier roles, PIN lock, staff attendance, audit trail, automatic backups you control.</span></li>
           <li><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="#00e68c" stroke-width="2.6" stroke-linecap="round"><polyline points="20 6 9 17 4 12"/></svg><span><b>Hardware:</b> Bluetooth and USB thermal printers (58mm/80mm), barcode scanners, customer display screen, cash drawer.</span></li>
-          <li><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="#00e68c" stroke-width="2.6" stroke-linecap="round"><polyline points="20 6 9 17 4 12"/></svg><span><b>Languages:</b> full English, Hindi and Hinglish interface — and a separate language choice for the printed bill.</span></li>
+          <li><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="#00e68c" stroke-width="2.6" stroke-linecap="round"><polyline points="20 6 9 17 4 12"/></svg><span><b>Language:</b> clean, simple English interface and printed bills. Type your shop name, items and customer names in any language or script — they print exactly as entered.</span></li>
         </ul>
         <p>Every feature above is live in the app today and covered by 700+ automated tests. Nothing here is a roadmap promise.</p>
-      </div></div>
-    </div>
-
-    <div class="acc glass rise">
-      <button type="button" aria-expanded="false"><span>Data setup service<small>We enter your items, prices and stock for you</small></span><span class="chev"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><polyline points="6 9 12 15 18 9"/></svg></span></button>
-      <div class="acc-body"><div class="acc-inner">
-        <p>Starting a new billing system usually means typing hundreds of items by hand. With the SwiftPOS data setup service, our team does that work for you.</p>
-        <ul>
-          <li><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="#00e68c" stroke-width="2.6" stroke-linecap="round"><polyline points="20 6 9 17 4 12"/></svg><span><b>1. Send your data</b> — a written list, photos of your rate list, an Excel file, or explain it on a call.</span></li>
-          <li><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="#00e68c" stroke-width="2.6" stroke-linecap="round"><polyline points="20 6 9 17 4 12"/></svg><span><b>2. Get a quote by email</b> — the price depends on how much data you have. Nothing is charged before you approve.</span></li>
-          <li><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="#00e68c" stroke-width="2.6" stroke-linecap="round"><polyline points="20 6 9 17 4 12"/></svg><span><b>3. Approve, pay, start billing</b> — items, prices and stock loaded for you, with a GST invoice for the service.</span></li>
-        </ul>
-        <a class="btn btn-p" href="./account.html">Request data setup from my account</a>
       </div></div>
     </div>
 
@@ -318,20 +611,6 @@ footer{margin-top:56px;padding:34px 0 40px;border-top:1px solid var(--line)}
           <li><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="#00e68c" stroke-width="2.6" stroke-linecap="round"><polyline points="20 6 9 17 4 12"/></svg><span><b>Owned, not rented.</b> Start at ₹0, or pay once for Lifetime. No per-counter rent that grows every year.</span></li>
           <li><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="#00e68c" stroke-width="2.6" stroke-linecap="round"><polyline points="20 6 9 17 4 12"/></svg><span><b>Freedom first.</b> Strict rules like cashier limits are your choice in settings — never forced on your shop by default.</span></li>
         </ul>
-      </div></div>
-    </div>
-
-    <div class="acc glass rise">
-      <button type="button" aria-expanded="false"><span>Frequently asked questions<small>Plans, printers, internet, data safety</small></span><span class="chev"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><polyline points="6 9 12 15 18 9"/></svg></span></button>
-      <div class="acc-body"><div class="acc-inner">
-        <div class="faq-grid">
-          <div class="faq-item open"><button type="button" class="faq-q"><span>Does SwiftPOS work without internet?</span></button><div class="faq-a">Yes. Billing, stock, khata and reports all work fully offline on your phone. Internet is needed only for activation, cloud sync and WhatsApp sending.</div></div>
-          <div class="faq-item"><button type="button" class="faq-q"><span>What do I need to start?</span></button><div class="faq-a">Any Android phone. A thermal printer and barcode scanner are optional — the phone camera scans barcodes, and bills can go on WhatsApp.</div></div>
-          <div class="faq-item"><button type="button" class="faq-q"><span>How do I get my licence after paying?</span></button><div class="faq-a">Instantly by email, with a GST invoice and a one-tap activation link. Tap it and the app opens already set up for your shop — no setup screens, no typing keys.</div></div>
-          <div class="faq-item"><button type="button" class="faq-q"><span>Can I manage my subscription myself?</span></button><div class="faq-a">Yes — from your account on this website and inside the app: renew, upgrade, download invoices, see devices, and recover your key.</div></div>
-          <div class="faq-item"><button type="button" class="faq-q"><span>Where does my shop data live?</span></button><div class="faq-a">On your phone. Our server keeps only your licence record. You can export or back up your full data any time.</div></div>
-          <div class="faq-item"><button type="button" class="faq-q"><span>What if my plan expires?</span></button><div class="faq-a">You get a grace period first, and your old bills and data always remain visible and exportable. Your data is never held hostage.</div></div>
-        </div>
       </div></div>
     </div>
 
@@ -368,33 +647,46 @@ footer{margin-top:56px;padding:34px 0 40px;border-top:1px solid var(--line)}
       <a href="https://admin.swiftpos.cv/terms">Terms of Service</a>
       <a href="https://admin.swiftpos.cv/privacy">Privacy Policy</a>
       <a href="https://admin.swiftpos.cv/refund">Refund Policy</a>
+      <a href="mailto:support@swiftpos.cv">support@swiftpos.cv</a>
       <a href="mailto:hello@swiftpos.cv">hello@swiftpos.cv</a>
+      <a data-cfg-whatsapp href="https://wa.me/917703933241?text=Hello%2C%20I%20want%20to%20know%20more%20about%20SwiftPOS" target="_blank" rel="noopener">WhatsApp</a>
     </span>
     <span>© 2026 SwiftPOS</span>
   </div>
 </div></footer>
+
+<div class="sticky-cta glass" id="stickyCta">
+  <a class="btn btn-p" href="#pricing" data-buy-plan="free">Start free — ₹0</a>
+  <a class="btn btn-g" href="#demo">Live demo</a>
+</div>
+<a class="wa-float" data-cfg="whatsapp-float" data-cfg-whatsapp href="https://wa.me/917703933241?text=Hello%2C%20I%20want%20to%20know%20more%20about%20SwiftPOS" target="_blank" rel="noopener" aria-label="Chat on WhatsApp"><svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 0 1-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 0 1-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 0 1 2.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0 0 12.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 0 0 5.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 0 0-3.48-8.413Z"/></svg>WhatsApp</a>
 
 <script>
 (function(){
 'use strict';
 var CHECK='<svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="#00e68c" stroke-width="2.6" stroke-linecap="round"><polyline points="20 6 9 17 4 12"/></svg>';
 var TRADES=[
- {id:'grocery',name:'Grocery / Kirana',tag:'Fast counter billing for daily-needs shops — weighed loose items, khata and stock in one place.',main:'Dashboard',feats:['Loose items by weight or by rupee amount','Barcode scan with instant beep billing','Khata ledger with WhatsApp reminders','Low-stock alerts before items run out','UPI QR with the exact amount on every bill','Day-close report: sale, profit, dues']},
- {id:'restaurant',name:'Restaurant / Dhaba',tag:'Tables, kitchen tickets and guest QR ordering — the full floor, run from one phone.',main:'Live Orders',feats:['Table floor plan with live status','Guests order from a table QR menu','Kitchen tickets with cooking timers','Waiter-call alerts on the counter','Bill split by seat, UPI pay at table','Veg / non-veg / egg marks on every dish']},
- {id:'pharmacy',name:'Pharmacy / Medical',tag:'Batch, expiry and prescription care built into every bill — no separate register.',main:'Expiry Watch',feats:['Batch number and expiry on every strip','Expiry alerts before stock goes waste','Prescription (Rx) note captured on the bill','Salt-wise search when a brand is missing','Supplier ledger and purchase orders','GST reports ready for your CA']},
- {id:'cafe',name:'Cafe',tag:'Quick orders, table service and takeaway — built for rush hours.',main:'Live Orders',feats:['Table and takeaway orders side by side','Size and add-on choices per drink','Kitchen display with order timers','Loyalty points for regulars','UPI QR and WhatsApp bills','Hour-wise sale reports']},
- {id:'bakery',name:'Bakery',tag:'Fresh batches, custom cake orders and expiry care for baked goods.',main:'Dashboard',feats:['Batch-wise freshness and expiry tracking','Advance cake orders with delivery date','Weight-based pricing for loose items','Day-end wastage report','WhatsApp order confirmations','Festival pre-order list']},
- {id:'sweets',name:'Sweets',tag:'Weighed mithai billing at festival speed, with gift-box pricing.',main:'Dashboard',feats:['Bill by weight in one tap','Gift-box and combo pricing','Advance orders for festivals','Khata for regular customers','Batch freshness tracking','UPI QR on every bill']},
- {id:'retail',name:'Retail / General Store',tag:'One counter for everything you sell — variants, offers and stock together.',main:'Dashboard',feats:['Size, colour and variant pricing','Offers, combos and coupon codes','Barcode labels printed in-shop','Customer loyalty and gift cards','Stock alerts and purchase orders','Profit report per item']},
- {id:'electronics',name:'Electronics',tag:'Serial numbers, warranty and EMI notes — tracked per unit sold.',main:'Dashboard',feats:['Serial / IMEI captured per unit','Warranty months printed on invoice','Service and repair job tracking','High-value item stock control','Customer purchase history','GST invoice with HSN codes']},
- {id:'fashion',name:'Fashion / Clothing',tag:'Sizes, colours and exchange-friendly billing for garment shops.',main:'Dashboard',feats:['Size and colour variant stock','Exchange and return in two taps','Season-wise sale reports','Barcode tags for every piece','Loyalty points and gift cards','WhatsApp bills with shop branding']},
- {id:'salon',name:'Salon',tag:'Appointments, service packages and staff commissions — no diary needed.',main:'Appointments',feats:['Appointment booking with time slots','Service packages and memberships','Staff commission calculated automatically','Walk-in queue management','Product sale alongside services','WhatsApp appointment reminders']},
- {id:'hardware',name:'Hardware',tag:'Long item lists, contractor khata and quotation-to-bill flow.',main:'Dashboard',feats:['Thousands of SKUs, instant search','Contractor khata with site-wise dues','Quotation that converts to a bill','Unit conversions: piece, box, kg, feet','Supplier rates and purchase orders','Delivery challan printing']},
- {id:'stationery',name:'Stationery',tag:'Small items, fast billing, school-season rush handled.',main:'Dashboard',feats:['Barcode billing for tiny items','School-list bulk billing','Photocopy and print service charges','Khata for regular students','Low-stock alerts on fast movers','UPI QR for exact change']},
- {id:'general',name:'General / Other',tag:'Any shop, any counter — start simple and switch features on as you grow.',main:'Dashboard',feats:['Clean billing for any trade','Khata, stock and reports included','GST or non-GST billing, your choice','WhatsApp bills and UPI QR','Works fully offline','Add features from settings any time']}
+ {id:'grocery',killer:'Loose weight + home-delivery board',accent:'#00e68c',accent2:'#00bfa6',name:'Grocery / Kirana',tag:'Fast counter billing for daily-needs shops — weighed loose items, khata and stock in one place.',main:'Dashboard',feats:['Loose items by weight or by rupee amount','Barcode scan with instant beep billing','Khata ledger with WhatsApp reminders','Low-stock alerts before items run out','UPI QR with the exact amount on every bill','Day-close report: sale, profit, dues']},
+ {id:'restaurant',killer:'Table QR + KOT + waiter call',accent:'#ffb020',accent2:'#ff7a45',name:'Restaurant / Dhaba',tag:'Tables, kitchen tickets and guest QR ordering — the full floor, run from one phone.',main:'Live Orders',feats:['Table floor plan with live status','Guests order from a table QR menu','Kitchen tickets with cooking timers','Waiter-call alerts on the counter','Bill split by seat, UPI pay at table','Veg / non-veg / egg marks on every dish']},
+ {id:'pharmacy',killer:'FEFO + Schedule H/H1 register',accent:'#2ee6a8',accent2:'#00bfa6',name:'Pharmacy / Medical',tag:'Batch, expiry and prescription care built into every bill — no separate register.',main:'Dashboard',feats:['Batch number and expiry on every strip','Expiry alerts before stock goes waste','Prescription (Rx) note captured on the bill','Salt-wise search when a brand is missing','Supplier ledger and purchase orders','GST reports ready for your CA']},
+ {id:'cafe',killer:'Rush-hour orders + loyalty',accent:'#ffb020',accent2:'#ff8a5c',name:'Cafe',tag:'Quick orders, table service and takeaway — built for rush hours.',main:'Live Orders',feats:['Table and takeaway orders side by side','Size and add-on choices per drink','Kitchen display with order timers','Loyalty points for regulars','UPI QR and WhatsApp bills','Hour-wise sale reports']},
+ {id:'bakery',killer:'Cake orders + batch freshness',accent:'#ff7ab6',accent2:'#ffb020',name:'Bakery',tag:'Fresh batches, custom cake orders and expiry care for baked goods.',main:'Dashboard',feats:['Batch-wise freshness and expiry tracking','Advance cake orders with delivery date','Weight-based pricing for loose items','Day-end wastage report','WhatsApp order confirmations','Festival pre-order list']},
+ {id:'sweets',killer:'Weighed mithai + gift boxes',accent:'#ffb020',accent2:'#ff7ab6',name:'Sweets',tag:'Weighed mithai billing at festival speed, with gift-box pricing.',main:'Dashboard',feats:['Bill by weight in one tap','Gift-box and combo pricing','Advance orders for festivals','Khata for regular customers','Batch freshness tracking','UPI QR on every bill']},
+ {id:'retail',killer:'Variants, offers + loyalty',accent:'#00e68c',accent2:'#00bfa6',name:'Retail / General Store',tag:'One counter for everything you sell — variants, offers and stock together.',main:'Dashboard',feats:['Size, colour and variant pricing','Offers, combos and coupon codes','Barcode labels printed in-shop','Customer loyalty and gift cards','Stock alerts and purchase orders','Profit report per item']},
+ {id:'electronics',killer:'IMEI, warranty + repair jobs',accent:'#38bdf8',accent2:'#00e68c',name:'Electronics',tag:'Serial numbers, warranty and EMI notes — tracked per unit sold.',main:'Dashboard',feats:['Serial / IMEI captured per unit','Warranty months printed on invoice','Service and repair job tracking','High-value item stock control','Customer purchase history','GST invoice with HSN codes']},
+ {id:'fashion',killer:'Size/colour stock + easy exchange',accent:'#e879f9',accent2:'#818cf8',name:'Fashion / Clothing',tag:'Sizes, colours and exchange-friendly billing for garment shops.',main:'Dashboard',feats:['Size and colour variant stock','Exchange and return in two taps','Season-wise sale reports','Barcode tags for every piece','Loyalty points and gift cards','WhatsApp bills with shop branding']},
+ {id:'salon',killer:'Appointments + package freeze',accent:'#a78bfa',accent2:'#ff7ab6',name:'Salon',tag:'Appointments, service packages and staff commissions — no diary needed.',main:'Appointments',feats:['Appointment booking with time slots','Service packages and memberships','Staff commission calculated automatically','Walk-in queue management','Product sale alongside services','WhatsApp appointment reminders']},
+ {id:'hardware',killer:'Contractor khata + quotations',accent:'#f59e0b',accent2:'#38bdf8',name:'Hardware',tag:'Long item lists, contractor khata and quotation-to-bill flow.',main:'Dashboard',feats:['Thousands of SKUs, instant search','Contractor khata with site-wise dues','Quotation that converts to a bill','Unit conversions: piece, box, kg, feet','Supplier rates and purchase orders','Delivery challan printing']},
+ {id:'stationery',killer:'ISBN search + school kits',accent:'#2dd4bf',accent2:'#818cf8',name:'Stationery',tag:'Small items, fast billing, school-season rush handled.',main:'Dashboard',feats:['Barcode billing for tiny items','School-list bulk billing','Photocopy and print service charges','Khata for regular students','Low-stock alerts on fast movers','UPI QR for exact change']},
+ {id:'garage',killer:'Vehicle job cards + service reminders',accent:'#f59e0b',accent2:'#38bdf8',name:'Garage / Auto workshop',tag:'Job cards from intake to delivery, parts and labour on one bill.',main:'Job Cards',feats:['Vehicle job cards with stage tracking','Parts and labour billed together','Next-service-due reminders','Estimate, advance and balance on the card','Mechanic commission calculated automatically','WhatsApp updates when the vehicle is ready']},
+ {id:'general',killer:'Start simple, grow features',accent:'#00e68c',accent2:'#00bfa6',name:'General / Other',tag:'Any shop, any counter — start simple and switch features on as you grow.',main:'Dashboard',feats:['Clean billing for any trade','Khata, stock and reports included','GST or non-GST billing, your choice','WhatsApp bills and UPI QR','Works fully offline','Add features from settings any time']}
 ];
 var pills=document.getElementById('tradePills');
 var current='grocery';
+try{
+  var savedTrade=localStorage.getItem('swiftpos-trade');
+  if(savedTrade&&TRADES.some(function(t){return t.id===savedTrade;}))current=savedTrade;
+}catch(e){}
 TRADES.forEach(function(t){
   var b=document.createElement('button');
   b.type='button';b.className='pill'+(t.id===current?' on':'');b.textContent=t.name;
@@ -415,17 +707,34 @@ function render(t){
   setShot(document.getElementById('shotMain'),'./assets/shots/trades/'+t.id+'-main.webp','./assets/images/shots/dashboard.webp');
   document.getElementById('shotBilling').alt='SwiftPOS billing screen for '+t.name;
   document.getElementById('shotMain').alt='SwiftPOS '+t.main+' screen for '+t.name;
+  var hero=document.getElementById('heroShot');
+  if(hero){setShot(hero,'./assets/shots/trades/'+t.id+'-billing.webp','./assets/images/shots/billing.webp');hero.alt='SwiftPOS billing screen for '+t.name;}
+  var heroCap=document.getElementById('heroCap');
+  if(heroCap)heroCap.textContent=t.name+' billing';
+  var killer=document.getElementById('tradeKiller');
+  if(killer)killer.textContent=t.killer||'';
+  var buyBtn=document.getElementById('tradeBuy');
+  if(buyBtn)buyBtn.textContent='Start free for '+t.name;
+  var prev=document.getElementById('tradePreview');
+  if(prev){prev.href='https://app.swiftpos.cv/?trade='+t.id;prev.textContent='Preview app for '+t.name;}
+  if(t.accent){document.documentElement.style.setProperty('--accent',t.accent);document.documentElement.style.setProperty('--accent2',t.accent2||t.accent);}
+  if(typeof demoCart!=='undefined'&&demoCart){renderDemoItems();renderReceipt();saveDemo();}
 }
 function select(t,btn){
   if(t.id===current)return;
   current=t.id;
+  try{localStorage.setItem('swiftpos-trade',t.id);}catch(e){}
   pills.querySelectorAll('.pill').forEach(function(p){p.classList.remove('on');p.setAttribute('aria-selected','false');});
   btn.classList.add('on');btn.setAttribute('aria-selected','true');
   var boxes=[document.getElementById('tradeShots'),document.getElementById('tradeInfo')];
   boxes.forEach(function(x){x.classList.add('out');});
   setTimeout(function(){render(t);boxes.forEach(function(x){x.classList.remove('out');});},240);
 }
-render(TRADES[0]);
+render(TRADES.filter(function(t){return t.id===current;})[0]||TRADES[0]);
+if(current!=='grocery'){
+  var onPill=pills.querySelector('.pill.on');
+  if(onPill)onPill.scrollIntoView({block:'nearest',inline:'center'});
+}
 var mq=document.getElementById('marqueeTrack');
 if(mq){var names=TRADES.map(function(t){return '<span>'+t.name+'</span>';}).join('');mq.innerHTML=names+names;}
 /* word-by-word split + reveal */
@@ -452,6 +761,189 @@ var io=('IntersectionObserver' in window)?new IntersectionObserver(function(es){
 document.querySelectorAll('.ww,.rise').forEach(function(el){
   if(io)io.observe(el);else el.classList.add('in');
 });
+/* ---- live demo (personalizer + receipt + offline simulator) ---- */
+var DEMO_ITEMS={
+ grocery:[['Basmati Rice 1kg',115,5,'loose, weighed'],['Toor Dal 1kg',152,5,'loose, weighed'],['Sunflower Oil 1L',149,5,'packed'],['Sugar 1kg',52,5,'loose, weighed']],
+ restaurant:[['Butter Chicken',320,5,'main course'],['Garlic Naan',60,5,'breads'],['Paneer Tikka',240,5,'starter'],['Cold Drink 250ml',40,5,'beverage']],
+ pharmacy:[['Paracetamol 650mg',34,12,'15 tablets'],['ORS Powder',22,12,'electrolyte'],['Cough Syrup 100ml',96,12,'syrup'],['Bandage Roll',45,12,'first aid']],
+ cafe:[['Cappuccino',110,5,'hot coffee'],['Cold Coffee',120,5,'cold coffee'],['Veg Sandwich',90,5,'snacks'],['Brownie',70,5,'bakery']],
+ bakery:[['Chocolate Truffle Cake 500g',549,5,'cakes'],['Butter Croissant',60,5,'breads'],['Veg Patties',30,5,'snacks'],['Cream Roll',40,5,'pastries']],
+ sweets:[['Kaju Katli 500g',560,5,'mithai box'],['Motichoor Laddu 500g',280,5,'mithai box'],['Jalebi 250g',110,5,'fresh, weighed'],['Samosa',20,5,'namkeen']],
+ retail:[['Detergent Powder 1kg',115,18,'household'],['Shampoo 340ml',269,18,'personal care'],['LED Bulb 9W',110,18,'electrical'],['Steel Bottle 1L',399,18,'kitchen']],
+ electronics:[['USB-C Cable 1m',299,18,'accessories'],['20W Fast Charger',799,18,'accessories'],['Wireless Earbuds',1499,18,'audio'],['Tempered Glass',199,18,'accessories']],
+ fashion:[['Cotton T-Shirt — M',599,12,'men'],['Slim Fit Jeans — 32',1299,12,'men'],['Printed Kurti — L',899,12,'women'],['Running Shoes — UK 9',1799,12,'footwear']],
+ salon:[['Haircut (Men)',199,18,'30 min service'],['Haircut + Beard',349,18,'45 min service'],['Facial — Clean Up',799,18,'60 min service'],['Hair Spa',999,18,'60 min service']],
+ hardware:[['Cement Bag 50kg',385,28,'cement'],['Hammer 500g',260,18,'tools'],['PVC Pipe 1in 3m',210,18,'plumbing'],['Door Lock Set',850,18,'fittings']],
+ stationery:[['A4 Notebook (Pack of 6)',360,12,'notebooks'],['Gel Pen (Pack of 10)',150,18,'pens'],['Geometry Box',180,18,'school kits'],['A4 Paper Ream',320,12,'office']],
+ garage:[['Engine Oil Change',1499,18,'45 min service'],['Car Wash (Full)',499,18,'40 min service'],['Brake Pad Set',1899,28,'spare part'],['Wheel Alignment',599,18,'30 min service']],
+ general:[['Atta 10kg',435,5,'daily needs'],['Tata Salt 1kg',28,5,'daily needs'],['Bath Soap (Pack of 4)',145,18,'personal care'],['Mosquito Coil (10 pc)',45,18,'household']]
+};
+var demoCart={}, demoFmt='58', queued=0;
+function demoShop(){var v=document.getElementById('demoShopName').value.trim();return v||'Your Shop Name';}
+function inr2(n){return '₹'+n.toFixed(2);}
+function saveDemo(){
+  try{sessionStorage.setItem('swiftpos-demo',JSON.stringify({shopName:document.getElementById('demoShopName').value.trim(),trade:current}));}catch(e){}
+}
+function renderDemoItems(){
+  var box=document.getElementById('demoItems');if(!box)return;
+  document.getElementById('demoTradeName').textContent=(TRADES.filter(function(t){return t.id===current;})[0]||{}).name||'';
+  box.innerHTML='';
+  (DEMO_ITEMS[current]||DEMO_ITEMS.grocery).forEach(function(it,i){
+    var b=document.createElement('button');b.type='button';b.className='demo-item';
+    var qty=demoCart[current+':'+i]||0;
+    b.innerHTML='<b></b><span></span><small></small>';
+    b.querySelector('b').textContent=it[0]+(qty?'  ×'+qty:'');
+    b.querySelector('span').textContent='₹'+it[1];
+    b.querySelector('small').textContent=it[3]+' · GST '+it[2]+'% included';
+    b.addEventListener('click',function(){
+      demoCart[current+':'+i]=(demoCart[current+':'+i]||0)+1;
+      if(document.getElementById('netKill').checked){queued++;updateNet();}
+      renderDemoItems();renderReceipt();
+    });
+    box.appendChild(b);
+  });
+}
+function demoLines(){
+  var lines=[];
+  Object.keys(demoCart).forEach(function(k){
+    var parts=k.split(':'),tid=parts[0],i=+parts[1];
+    if(tid!==current)return;
+    var it=(DEMO_ITEMS[tid]||[])[i];if(!it)return;
+    lines.push({name:it[0],price:it[1],gst:it[2],qty:demoCart[k]});
+  });
+  return lines;
+}
+function fakeQr(seed){
+  var n=21,cell=4,out='',h=0;
+  for(var i=0;i<seed.length;i++)h=(h*31+seed.charCodeAt(i))>>>0;
+  function rnd(){h=(h*1103515245+12345)>>>0;return (h>>16)&1;}
+  for(var y=0;y<n;y++)for(var x=0;x<n;x++){
+    var corner=(x<7&&y<7)||(x>=n-7&&y<7)||(x<7&&y>=n-7);
+    var on;
+    if(corner){var cx=x<7?x:x-(n-7),cy=y<7?y:y-(n-7);on=(cx===0||cx===6||cy===0||cy===6||(cx>=2&&cx<=4&&cy>=2&&cy<=4));}
+    else on=!!rnd();
+    if(on)out+='<rect x="'+(x*cell)+'" y="'+(y*cell)+'" width="'+cell+'" height="'+cell+'"/>';
+  }
+  return '<svg width="84" height="84" viewBox="0 0 '+(n*cell)+' '+(n*cell)+'" fill="#111" aria-hidden="true">'+out+'</svg>';
+}
+function escHtml(s){return String(s).replace(/[&<>"']/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];});}
+function renderReceipt(){
+  var el=document.getElementById('receipt');if(!el)return;
+  var lines=demoLines(),shop=escHtml(demoShop());
+  var total=0,taxable=0,cgst=0;
+  lines.forEach(function(l){
+    var amt=l.price*l.qty;total+=amt;
+    var base=amt/(1+l.gst/100);taxable+=base;cgst+=(amt-base)/2;
+  });
+  var rounded=Math.round(total),roundOff=rounded-total;
+  el.className='receipt'+(demoFmt==='wa'?' wa':'');
+  el.style.maxWidth=demoFmt==='58'?'300px':demoFmt==='80'?'360px':'100%';
+  el.style.margin='0 auto';
+  var head='<h4>'+shop+'</h4><div class="rc-sub">'+(demoFmt==='a4'?'TAX INVOICE · GSTIN 07ABCDE1234F1Z5':'GST Bill · Delhi, India')+'<br>Bill #1042 · '+(document.getElementById('netKill').checked?'Saved offline on device':'Just now')+'</div>';
+  if(!lines.length){
+    el.innerHTML=head+'<div class="rc-line"></div><p style="text-align:center;padding:14px 0">Tap items on the left<br>to build your first bill.</p><div class="rc-line"></div><div class="rc-note" style="text-align:center">Demo preview — your real bills print from the app.</div>';
+    return;
+  }
+  var rows=lines.map(function(l){
+    return '<tr><td>'+escHtml(l.name)+'<br><span class="rc-note">'+l.qty+' × ₹'+l.price+' · GST '+l.gst+'%</span></td><td class="r">'+inr2(l.price*l.qty)+'</td></tr>';
+  }).join('');
+  el.innerHTML=head+'<div class="rc-line"></div><table>'+rows+'</table><div class="rc-line"></div>'
+    +'<table>'
+    +'<tr><td>Taxable value</td><td class="r">'+inr2(taxable)+'</td></tr>'
+    +'<tr><td>CGST</td><td class="r">'+inr2(cgst)+'</td></tr>'
+    +'<tr><td>SGST</td><td class="r">'+inr2(cgst)+'</td></tr>'
+    +(Math.abs(roundOff)>=0.01?'<tr><td>Round-off</td><td class="r">'+(roundOff>0?'+':'')+roundOff.toFixed(2)+'</td></tr>':'')
+    +'<tr class="rc-total"><td>TOTAL</td><td class="r">₹'+rounded.toLocaleString('en-IN')+'.00</td></tr>'
+    +'</table><div class="rc-line"></div>'
+    +'<div class="rc-qr">'+fakeQr(shop+rounded)+'<div><b>Scan to pay ₹'+rounded.toLocaleString('en-IN')+'</b><br><span class="rc-note">Payee: '+shop+'<br>Demo QR — not a real payment</span></div></div>'
+    +'<div class="rc-note" style="text-align:center;margin-top:10px">Thank you! Visit again.</div>';
+}
+function updateNet(){
+  var off=document.getElementById('netKill').checked;
+  var badge=document.getElementById('netBadge'),note=document.getElementById('queueNote');
+  badge.textContent=off?'OFFLINE · 0 Mbps':'ONLINE';
+  badge.classList.toggle('off',off);
+  note.textContent=off?('Billing still works · queued on device: '+queued+' item tap'+(queued===1?'':'s')+', 0 lost')
+    :(queued?'Back online — queued bills sync to your own database.':'');
+  if(!off)queued=0;
+  renderReceipt();
+}
+var demoNameEl=document.getElementById('demoShopName');
+if(demoNameEl){
+  try{
+    var savedDemo=JSON.parse(sessionStorage.getItem('swiftpos-demo')||'null');
+    if(savedDemo&&savedDemo.shopName)demoNameEl.value=savedDemo.shopName;
+  }catch(e){}
+  demoNameEl.addEventListener('input',function(){saveDemo();renderReceipt();});
+  document.getElementById('netKill').addEventListener('change',updateNet);
+  document.getElementById('demoClear').addEventListener('click',function(){demoCart={};renderDemoItems();renderReceipt();});
+  document.querySelectorAll('.fmt-tabs button').forEach(function(b){
+    b.addEventListener('click',function(){
+      document.querySelectorAll('.fmt-tabs button').forEach(function(x){x.classList.remove('on');});
+      b.classList.add('on');demoFmt=b.getAttribute('data-fmt');renderReceipt();
+    });
+  });
+  renderDemoItems();renderReceipt();saveDemo();
+}
+/* ROI calculator */
+(function(){
+  var bills=document.getElementById('roiBills');if(!bills)return;
+  function upd(){
+    var b=+bills.value,s=+document.getElementById('roiSecs').value,l=+document.getElementById('roiLeak').value;
+    document.getElementById('roiBillsVal').textContent=b;
+    document.getElementById('roiSecsVal').textContent=s;
+    document.getElementById('roiLeakVal').textContent='₹'+l.toLocaleString('en-IN');
+    var hours=b*s*30/3600;
+    document.getElementById('roiHours').textContent=(Math.round(hours*10)/10)+' hours';
+    document.getElementById('roiValue').innerHTML='Illustrative value: about <b style="color:var(--text)">₹'+(l*12).toLocaleString('en-IN')+' a year</b> of leakage prevented, against ₹3,999 a year for Pro Yearly.';
+  }
+  ['roiBills','roiSecs','roiLeak'].forEach(function(id){document.getElementById(id).addEventListener('input',upd);});
+  upd();
+})();
+/* scroll progress + sticky CTA + count-up + hero tilt */
+(function(){
+  var beam=document.getElementById('progressBeam'),sticky=document.getElementById('stickyCta');
+  var reduced=window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  function onScroll(){
+    var h=document.documentElement;
+    var p=h.scrollTop/Math.max(1,h.scrollHeight-h.clientHeight);
+    if(beam)beam.style.transform='scaleX('+p+')';
+    if(sticky)sticky.classList.toggle('show',h.scrollTop>520&&p<0.92);
+  }
+  window.addEventListener('scroll',onScroll,{passive:true});onScroll();
+  document.querySelectorAll('[data-count]').forEach(function(el){
+    var target=+el.getAttribute('data-count');
+    if(reduced||!('IntersectionObserver' in window)){el.textContent=target;return;}
+    var io2=new IntersectionObserver(function(es){
+      if(!es[0].isIntersecting)return;io2.disconnect();
+      var t0=performance.now();
+      (function step(t){
+        var k=Math.min(1,(t-t0)/900);
+        el.textContent=Math.round(target*(1-Math.pow(1-k,3)));
+        if(k<1)requestAnimationFrame(step);
+      })(t0);
+    },{threshold:.4});
+    io2.observe(el);
+  });
+  var heroPhone=document.querySelector('.hero-phone');
+  if(heroPhone&&!reduced&&window.matchMedia('(hover:hover)').matches){
+    heroPhone.addEventListener('mousemove',function(e){
+      var r=heroPhone.getBoundingClientRect();
+      var x=(e.clientX-r.left)/r.width-.5,y=(e.clientY-r.top)/r.height-.5;
+      heroPhone.style.transform='perspective(900px) rotateY('+(x*7)+'deg) rotateX('+(-y*7)+'deg)';
+    });
+    heroPhone.addEventListener('mouseleave',function(){heroPhone.style.transform='';});
+  }
+  /* arrow-key navigation on trade tabs */
+  pills.addEventListener('keydown',function(e){
+    if(e.key!=='ArrowRight'&&e.key!=='ArrowLeft')return;
+    var list=Array.prototype.slice.call(pills.querySelectorAll('.pill'));
+    var i=list.indexOf(document.activeElement);if(i<0)return;
+    var n=list[(i+(e.key==='ArrowRight'?1:-1)+list.length)%list.length];
+    n.focus();n.click();
+  });
+})();
+
 /* accordions */
 document.querySelectorAll('.acc>button').forEach(function(btn){
   btn.addEventListener('click',function(){
