@@ -279,6 +279,12 @@ table.cmp .yes{color:var(--green);font-weight:800}
 .d-sound-dot{width:9px;height:9px;border-radius:50%;background:#5b6b66;transition:opacity .25s}
 .d-sound[aria-pressed="true"] .d-sound-dot{background:var(--green);box-shadow:0 0 10px rgba(0,230,140,.8)}
 .d-sound:focus-visible,.d-btn:focus-visible,.d-handle:focus-visible{outline:2px solid var(--green);outline-offset:2px}
+.sound-pill{display:inline-flex;align-items:center;gap:7px;padding:9px 15px;border-radius:99px;border:1px solid var(--line);background:var(--glass2);color:var(--text);font-family:var(--body);font-weight:700;font-size:.88rem;cursor:pointer;white-space:nowrap}
+.sound-pill .d-sound-dot{flex:none}
+.sound-pill[aria-pressed="true"] .d-sound-dot{background:var(--green);box-shadow:0 0 10px rgba(0,230,140,.8)}
+.sound-pill:focus-visible{outline:2px solid var(--green);outline-offset:2px}
+@media(max-width:620px){.nav .sound-pill{display:none}.quickjump .sound-pill{flex:none;padding:8px 14px;font-size:.85rem;color:var(--text)}}
+@media(min-width:621px){.quickjump .sound-pill{display:none}}
 .d-chaos{position:relative;height:340px;overflow:hidden;border-radius:22px;touch-action:pan-y;cursor:ew-resize;user-select:none;-webkit-user-select:none}
 .d-layer{position:absolute;inset:0;padding:22px}
 .d-calm{background:linear-gradient(135deg,rgba(0,191,166,.20),rgba(0,230,140,.08) 55%,rgba(14,30,51,.4))}
@@ -390,11 +396,13 @@ html.lite .ww .w,html.lite .rise{transition-duration:.01s;transition-delay:0s}
       <a href="#pricing">Pricing</a>
       <a href="#faq">FAQ</a>
     </nav>
-    <a class="btn btn-g" href="./account.html" data-account-nav style="margin-left:auto">Log in</a>
+    <button type="button" class="sound-pill" data-sound-toggle aria-pressed="false" style="margin-left:auto"><span class="d-sound-dot" aria-hidden="true"></span>Sound FX: <b data-sound-state>Off</b></button>
+    <a class="btn btn-g" href="./account.html" data-account-nav>Log in</a>
     <a class="btn btn-p" href="#pricing" data-buy-chooser>Buy now</a>
   </div>
 </div>
   <div class="wrap"><div class="quickjump" aria-label="Quick links">
+    <button type="button" class="sound-pill" data-sound-toggle aria-pressed="false"><span class="d-sound-dot" aria-hidden="true"></span>Sound FX: <b data-sound-state>Off</b></button>
     <a href="#shops">Shop types</a><a href="#gallery">Screens</a><a href="#studio">Hardware</a><a href="#demo">Live demo</a><a href="#capabilities">Features</a><a href="#pricing">Pricing</a><a href="#faq">FAQ</a><a href="#founder">Founder</a>
   </div></div>
 </header>
@@ -611,7 +619,7 @@ html.lite .ww .w,html.lite .rise{transition-duration:.01s;transition-delay:0s}
       <span class="d-tag">Interactive preview · sample data</span>
       <div class="d-controls">
         <button type="button" class="d-sound" id="dMotion" aria-pressed="true"><span class="d-sound-dot" aria-hidden="true"></span>Motion: <b id="dMotionState">Full</b></button>
-        <button type="button" class="d-sound" id="dSound" aria-pressed="false"><span class="d-sound-dot" aria-hidden="true"></span>Sound FX: <b id="dSoundState">Off</b></button>
+        <button type="button" class="d-sound" id="dSound" data-sound-toggle aria-pressed="false"><span class="d-sound-dot" aria-hidden="true"></span>Sound FX: <b id="dSoundState" data-sound-state>Off</b></button>
       </div>
     </div>
     <div class="d-chaos glass rise" id="dChaos" style="--p:52">
@@ -1321,6 +1329,7 @@ document.querySelectorAll('.faq-q').forEach(function(btn){
 <script src="./js/account.js"></script>
 <script src="./js/buy.js"></script>
 <script src="./js/contact.js"></script>
+<script src="./js/sound-fx.js" defer></script>
 <script src="./js/depth.js" defer></script>
 <script src="./js/motion-pro.js" defer></script>
 <script src="./js/trade-props.js" defer></script>

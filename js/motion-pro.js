@@ -285,22 +285,8 @@
       stamp.classList.add('slam');
       fireSparks(receiptEl);
       showToast('Demo bill marked PAID · ready for WhatsApp!');
-      /* Reuse Sound FX button state without forcing audio */
-      var sndBtn = document.getElementById('dSound');
-      if (sndBtn && sndBtn.getAttribute('aria-pressed') === 'true') {
-        try {
-          var AC = window.AudioContext || window.webkitAudioContext;
-          var ac = new AC(), t = ac.currentTime;
-          [784, 1046.5, 1318.5].forEach(function (f, i) {
-            var o = ac.createOscillator(), g = ac.createGain();
-            o.type = 'sine'; o.frequency.value = f;
-            g.gain.setValueAtTime(0.045, t + i * 0.08);
-            g.gain.exponentialRampToValueAtTime(0.0001, t + i * 0.08 + 0.25);
-            o.connect(g); g.connect(ac.destination);
-            o.start(t + i * 0.08); o.stop(t + i * 0.08 + 0.27);
-          });
-        } catch (err) {}
-      }
+      /* Shared sound engine (off unless the visitor turned it on) */
+      if (window.SwiftSound) SwiftSound.play('success');
     });
   }
 

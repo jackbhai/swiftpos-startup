@@ -17,34 +17,12 @@
     });
   }, 2600);
 
-  /* ---- sound FX: strictly off until the visitor turns it on ---- */
-  var soundOn = false, actx = null;
-  var soundBtn = document.getElementById('dSound');
-  function tone(freq, dur, type, gain, when) {
-    if (!soundOn || !actx) return;
-    var t = actx.currentTime + (when || 0);
-    var o = actx.createOscillator(), g = actx.createGain();
-    o.type = type || 'sine'; o.frequency.value = freq;
-    g.gain.setValueAtTime(gain || 0.05, t);
-    g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
-    o.connect(g); g.connect(actx.destination);
-    o.start(t); o.stop(t + dur + 0.02);
-  }
+  /* ---- sound FX: owned by js/sound-fx.js (off by default) ---- */
   var fx = {
-    tick: function () { tone(880, 0.05, 'triangle', 0.035); },
-    beep: function () { tone(1320, 0.09, 'sine', 0.05); },
-    chime: function () { tone(784, 0.16, 'sine', 0.05); tone(1175, 0.24, 'sine', 0.05, 0.1); }
+    tick: function () { if (window.SwiftSound) SwiftSound.play('tick'); },
+    beep: function () { if (window.SwiftSound) SwiftSound.play('beep'); },
+    chime: function () { if (window.SwiftSound) SwiftSound.play('chime'); }
   };
-  if (soundBtn) soundBtn.addEventListener('click', function () {
-    soundOn = !soundOn;
-    soundBtn.setAttribute('aria-pressed', soundOn ? 'true' : 'false');
-    document.getElementById('dSoundState').textContent = soundOn ? 'On' : 'Off';
-    if (soundOn) {
-      if (!actx) { try { actx = new (window.AudioContext || window.webkitAudioContext)(); } catch (e) { actx = null; } }
-      if (actx && actx.state === 'suspended') actx.resume();
-      fx.chime();
-    }
-  });
 
   /* ---- chaos -> calm drag slider (pointer + keyboard) ---- */
   var chaos = document.getElementById('dChaos'), handle = document.getElementById('dHandle');
