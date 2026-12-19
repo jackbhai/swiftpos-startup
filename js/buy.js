@@ -1,7 +1,10 @@
 /* SwiftPOS buy flow — signup-first checkout against the licence server
    (admin.swiftpos.cv). Amount is ALWAYS decided by the server; the browser
    never sends a price. Buying requires a customer account (account.js);
-   the licence key + tax invoice go to the account email. */
+   the licence key + tax invoice go to the account email.
+   Pass 2: 3-step checkout (Plan -> Shop details -> Payment) collecting full
+   setup details sent as `setup:{...}`; targeted private/custom/free plans
+   from GET /api/customer/plans (public: GET /api/plans) with a clear badge. */
 (function () {
   'use strict';
   var API = 'https://admin.swiftpos.cv';
@@ -12,11 +15,19 @@
     { id: 'pro_year', name: 'Pro — Yearly', price: 3999, durationDays: 365, devices: 3, active: true, blurb: '3 devices · save more than 2 months' },
     { id: 'lifetime', name: 'Lifetime', price: 14999, durationDays: null, devices: 3, active: true, blurb: '3 devices · never renew again' }
   ];
-  var STORES = [
-    ['kirana', 'Kirana / General Store'], ['rms', 'Restaurant / Dhaba'], ['pharmacy', 'Medical / Pharmacy'],
-    ['fashion', 'Clothing / Fashion'], ['electronics', 'Electronics'], ['salon', 'Salon'],
-    ['hardware', 'Hardware'], ['bakery', 'Bakery'], ['sweets', 'Sweets'],
-    ['cafe', 'Cafe'], ['garage', 'Garage / Auto'], ['other', 'Other']
+  /* Trade ids are the POS app ShopTypeIds (pass-2 contract). */
+  var TRADES = [
+    ['grocery', 'Grocery / Kirana'], ['pharmacy', 'Pharmacy / Medical'],
+    ['restaurant', 'Restaurant / Dhaba'], ['cafe', 'Cafe'], ['bakery', 'Bakery'],
+    ['sweets', 'Sweets'], ['retail', 'Retail / General Store'],
+    ['electronics', 'Electronics'], ['fashion', 'Fashion / Clothing'],
+    ['salon', 'Salon'], ['hardware', 'Hardware'], ['stationery', 'Stationery'],
+    ['general', 'General / Other']
+  ];
+  var LEGACY_STORE = { kirana: 'grocery', rms: 'restaurant', other: 'general', garage: 'general' };
+  var PRINTERS = [
+    ['none', 'No printer yet'], ['thermal58', 'Thermal printer 58mm'],
+    ['thermal80', 'Thermal printer 80mm'], ['a4', 'A4 printer']
   ];
   var STATES = ['Andhra Pradesh', 'Arunachal Pradesh', 'Assam', 'Bihar', 'Chhattisgarh', 'Delhi', 'Goa',
     'Gujarat', 'Haryana', 'Himachal Pradesh', 'Jammu and Kashmir', 'Jharkhand', 'Karnataka', 'Kerala',
@@ -25,22 +36,16 @@
     'West Bengal', 'Andaman and Nicobar Islands', 'Chandigarh', 'Dadra and Nagar Haveli and Daman and Diu',
     'Ladakh', 'Lakshadweep', 'Puducherry'];
 
-  function plans() {
-    var p = window.SwiftPOS && window.SwiftPOS.plans;
-    var list = (Array.isArray(p) && p.length) ? p : FALLBACK_PLANS;
-    return list.filter(function (x) { return x && x.id && x.active !== false && Number(x.price) > 0; });
+  function tradeLabel(id) {
+    for (var i = 0; i < TRADES.length; i++) if (TRADES[i][0] === id) return TRADES[i][1];
+    return id || '';
   }
-  function planById(id) {
-    var list = plans();
-    for (var i = 0; i < list.length; i++) if (list[i].id === id) return list[i];
-    return null;
-  }
-  function inr(n) { return '₹' + Number(n).toLocaleString('en-IN'); }
-  function planSuffix(p) {
-    if (!p || p.durationDays == null) return 'one-time · Lifetime';
-    if (p.durationDays >= 300) return '/year';
-    if (p.durationDays >= 25 && p.durationDays <= 40) return '/month';
-    return 'for ' + p.durationDays + ' days';
+  function normTrade(v) {
+    if (!v) return '';
+    v = String(v).toLowerCase();
+    if (LEGACY_STORE[v]) return LEGACY_STORE[v];
+    for (var i = 0; i < TRADES.length; i++) if (TRADES[i][0] === v) return v;
+    return '';
   }
   function account() { return window.SwiftPOS && window.SwiftPOS.account; }
   function api(path, body) {
@@ -55,6 +60,85 @@
       });
     });
   }
+  function apiGet(path) {
+    if (account()) return account().api(path);
+    return fetch(API + path, { headers: { 'Accept': 'application/json' }, credentials: 'include' })
+      .then(function (r) {
+        return r.json().catch(function () { return {}; }).then(function (d) {
+          if (!r.ok) throw new Error(d.error || ('Server error (' + r.status + ')'));
+          return d;
+        });
+      });
+  }
+
+  /* ---------- plans: public + targeted ---------- */
+  var loadedPlans = null;      /* from /api/plans or /api/customer/plans */
+  var loadedForCustomer = false;
+  var plansPromise = null;
+
+  function usablePlan(p) {
+    if (!p || !p.id || p.active === false || p.archived === true) return false;
+    var price = Number(p.price);
+    if (isNaN(price) || price < 0) return false;
+    /* Free plans are buyable when the server offers them as a plan kind. */
+    return price > 0 || p.kind === 'free' || p.visibility === 'private' || p.kind === 'custom';
+  }
+  function plans() {
+    var list = loadedPlans;
+    if (!list || !list.length) {
+      var p = window.SwiftPOS && window.SwiftPOS.plans;
+      list = (Array.isArray(p) && p.length) ? p : FALLBACK_PLANS;
+    }
+    return list.filter(usablePlan);
+  }
+  function planById(id) {
+    var list = plans();
+    for (var i = 0; i < list.length; i++) if (list[i].id === id) return list[i];
+    return null;
+  }
+  function isTargeted(p) { return !!p && (p.visibility === 'private' || p.kind === 'custom'); }
+  function planBadge(p) {
+    if (isTargeted(p)) return 'Special plan for you';
+    if (p && (p.kind === 'free' || Number(p.price) === 0)) return 'Free plan';
+    return '';
+  }
+  /* Logged in -> customer plans (public + targeted for this customer only).
+     Logged out -> public plans only. Any failure keeps the static fallback;
+     a targeted plan is never invented client-side. */
+  function loadPlans(force) {
+    var acc = account();
+    var loggedIn = !!(acc && acc.isLoggedIn());
+    if (!force && loadedPlans && loadedForCustomer === loggedIn) return Promise.resolve(plans());
+    if (!force && plansPromise) return plansPromise;
+    var path = loggedIn ? '/api/customer/plans' : '/api/plans';
+    plansPromise = apiGet(path).then(function (d) {
+      var list = Array.isArray(d) ? d : (d && d.plans);
+      if (Array.isArray(list) && list.length) {
+        loadedPlans = list;
+        loadedForCustomer = loggedIn;
+        window.SwiftPOS.customerPlans = list.filter(usablePlan);
+      }
+      plansPromise = null;
+      return plans();
+    }).catch(function () {
+      plansPromise = null;
+      return plans(); /* server route not live yet / offline: static plans */
+    });
+    return plansPromise;
+  }
+
+  function inr(n) { return '₹' + Number(n || 0).toLocaleString('en-IN'); }
+  function planSuffix(p) {
+    if (!p || p.durationDays == null) return 'one-time · Lifetime';
+    if (p.durationDays >= 300) return '/year';
+    if (p.durationDays >= 25 && p.durationDays <= 40) return '/month';
+    return 'for ' + p.durationDays + ' days';
+  }
+  function fmtDate(v) {
+    if (!v) return '';
+    var d = new Date(v);
+    return isNaN(d) ? String(v) : d.toLocaleDateString('en-IN', { day: 'numeric', month: 'long', year: 'numeric' });
+  }
 
   function el(tag, css, text) {
     var e = document.createElement(tag);
@@ -64,7 +148,7 @@
   }
   var CSS = {
     back: 'position:fixed;inset:0;background:rgba(0,0,0,.76);z-index:9999;display:flex;align-items:flex-end;justify-content:center;padding:0;overflow-y:auto',
-    box: 'background:#0b100e;color:#eef3f0;border:1px solid #22302b;border-radius:20px 20px 0 0;max-width:460px;width:100%;padding:24px 22px calc(22px + env(safe-area-inset-bottom));font-family:system-ui;max-height:94dvh;overflow-y:auto;margin:auto 0 0',
+    box: 'background:#0b100e;color:#eef3f0;border:1px solid #22302b;border-radius:20px 20px 0 0;max-width:480px;width:100%;padding:24px 22px calc(22px + env(safe-area-inset-bottom));font-family:system-ui;max-height:94dvh;overflow-y:auto;margin:auto 0 0',
     h: 'margin:0 0 4px;font-size:20px;letter-spacing:-.01em',
     sub: 'margin:0 0 15px;color:#9fb3ad;font-size:13.5px;line-height:1.55',
     label: 'display:block;font-size:12.5px;color:#9fb3ad;font-weight:650;margin:12px 0 5px',
@@ -72,7 +156,10 @@
     btn: 'width:100%;background:linear-gradient(135deg,#2fe6b8,#12b98a);color:#03231a;border:0;border-radius:12px;padding:14px;font-size:16px;font-weight:800;cursor:pointer;margin-top:16px;font-family:inherit',
     ghost: 'width:100%;background:none;color:#9fb3ad;border:1px solid #26332f;border-radius:12px;padding:12px;font-size:14.5px;font-weight:650;cursor:pointer;margin-top:9px;font-family:inherit',
     msg: 'color:#ffb4a2;font-size:13.5px;min-height:18px;margin:10px 0 0;line-height:1.5',
-    summary: 'background:#101613;border:1px solid #22302b;border-radius:13px;padding:14px 15px;display:flex;justify-content:space-between;align-items:center;gap:12px'
+    summary: 'background:#101613;border:1px solid #22302b;border-radius:13px;padding:14px 15px;display:flex;justify-content:space-between;align-items:center;gap:12px',
+    badge: 'display:inline-block;background:rgba(47,230,184,.14);border:1px solid #2fe6b8;color:#2fe6b8;font-weight:800;font-size:11.5px;letter-spacing:.04em;padding:3px 10px;border-radius:99px;margin:0 0 8px',
+    row2: 'display:flex;gap:10px',
+    col: 'flex:1;min-width:0'
   };
   function openSheet() {
     var back = el('div', CSS.back);
@@ -91,6 +178,17 @@
   function testBadge(text) {
     return el('div', 'display:inline-block;background:rgba(255,180,84,.16);border:1px solid #ffb454;color:#ffcf8a;font-weight:850;font-size:12.5px;letter-spacing:.06em;padding:5px 12px;border-radius:99px;margin-bottom:13px', text);
   }
+  function stepper(current) {
+    var wrap = el('div', 'display:flex;gap:6px;margin:0 0 16px');
+    ['1. Plan', '2. Shop details', '3. Payment'].forEach(function (label, i) {
+      var on = i + 1 === current, done = i + 1 < current;
+      wrap.appendChild(el('div',
+        'flex:1;text-align:center;font-size:12px;font-weight:750;padding:8px 4px;border-radius:99px;border:1px solid ' +
+        (on ? '#2fe6b8' : '#26332f') + ';color:' + (on ? '#2fe6b8' : done ? '#cfe8de' : '#7e948c') +
+        ';background:' + (on ? 'rgba(47,230,184,.12)' : 'transparent'), label));
+    });
+    return wrap;
+  }
 
   /* Signup-first gate: resolves with the customer, rejects if cancelled. */
   function requireLogin() {
@@ -105,149 +203,340 @@
     });
   }
 
+  function planCard(p, onPick) {
+    var card = el('button', 'width:100%;text-align:left;background:#101613;color:#eef3f0;border:1px solid ' +
+      (isTargeted(p) ? '#2fe6b8' : '#26332f') + ';border-radius:14px;padding:15px;margin:0 0 10px;cursor:pointer;font-family:inherit');
+    var badge = planBadge(p);
+    if (badge) card.appendChild(el('span', CSS.badge, badge));
+    var top = el('div', 'display:flex;justify-content:space-between;align-items:baseline;gap:10px');
+    top.appendChild(el('b', 'font-size:16px', p.name || p.id));
+    var price = el('span', 'font-size:17px;font-weight:850;color:#2fe6b8',
+      Number(p.price) === 0 ? 'Free' : inr(p.price));
+    if (Number(p.price) > 0) price.appendChild(el('small', 'font-size:12px;color:#9fb3ad;font-weight:600', ' ' + planSuffix(p)));
+    top.appendChild(price); card.appendChild(top);
+    if (p.blurb) card.appendChild(el('div', 'color:#9fb3ad;font-size:13px;margin-top:4px', p.blurb));
+    if (p.validTill) card.appendChild(el('div', 'color:#ffcf8a;font-size:12.5px;margin-top:4px',
+      'Offer valid till ' + fmtDate(p.validTill)));
+    card.onclick = function () { onPick(p.id); };
+    return card;
+  }
+
   function openChooser() {
-    var sheet = openSheet(), box = sheet.box;
-    box.appendChild(el('h3', CSS.h, 'Choose your plan'));
-    box.appendChild(el('p', CSS.sub, 'Pick a plan, create your free account, and your licence key arrives instantly after payment. The tax invoice is emailed and saved in your account.'));
-    plans().forEach(function (p) {
-      var card = el('button', 'width:100%;text-align:left;background:#101613;color:#eef3f0;border:1px solid #26332f;border-radius:14px;padding:15px;margin:0 0 10px;cursor:pointer;font-family:inherit');
-      var top = el('div', 'display:flex;justify-content:space-between;align-items:baseline;gap:10px');
-      top.appendChild(el('b', 'font-size:16px', p.name || p.id));
-      var price = el('span', 'font-size:17px;font-weight:850;color:#2fe6b8', inr(p.price));
-      price.appendChild(el('small', 'font-size:12px;color:#9fb3ad;font-weight:600', ' ' + planSuffix(p)));
-      top.appendChild(price); card.appendChild(top);
-      if (p.blurb) card.appendChild(el('div', 'color:#9fb3ad;font-size:13px;margin-top:4px', p.blurb));
-      card.onclick = function () { sheet.close(); openForm(p.id); };
-      box.appendChild(card);
+    loadPlans().then(function () {
+      var sheet = openSheet(), box = sheet.box;
+      box.appendChild(el('h3', CSS.h, 'Choose your plan'));
+      box.appendChild(el('p', CSS.sub, 'Pick a plan, create your free account, and your licence key arrives instantly after payment. The tax invoice is emailed and saved in your account.'));
+      plans().forEach(function (p) {
+        box.appendChild(planCard(p, function (id) { sheet.close(); openForm(id); }));
+      });
+      var cancel = el('button', CSS.ghost, 'Close');
+      cancel.onclick = sheet.close;
+      box.appendChild(cancel); box.appendChild(helpText());
     });
-    var cancel = el('button', CSS.ghost, 'Close');
-    cancel.onclick = sheet.close;
-    box.appendChild(cancel); box.appendChild(helpText());
   }
 
   function openForm(planId) {
-    var plan = planById(planId);
-    if (!plan) { openChooser(); return; }
-    requireLogin().then(function (customer) { renderForm(plan, customer || {}); })
-      .catch(function () { /* user cancelled login — nothing charged */ });
+    loadPlans().then(function () {
+      var plan = planById(planId);
+      if (!plan) { openChooser(); return; }
+      requireLogin().then(function (customer) {
+        /* After login the customer may have targeted plans / fresh prices. */
+        return loadPlans(true).then(function () {
+          var fresh = planById(planId) || plan;
+          return apiGet('/api/customer/setup')
+            .then(function (d) { return (d && (d.setup || d)) || {}; })
+            .catch(function () { return {}; })
+            .then(function (setup) { renderForm(fresh, customer || {}, setup || {}); });
+        });
+      }).catch(function () { /* user cancelled login — nothing charged */ });
+    });
   }
 
-  function renderForm(plan, customer) {
+  function renderForm(plan, customer, pre) {
+    pre = pre || {};
     var sheet = openSheet(), box = sheet.box;
-    box.appendChild(el('h3', CSS.h, 'Almost done — confirm your shop details'));
-    box.appendChild(el('p', CSS.sub, 'Signed in as ' + (customer.email || 'your account') +
-      '. Your licence key and tax invoice will go to this email and stay in your account.'));
+    var isFree = Number(plan.price) === 0;
+    var appliedCoupon = '';
+    var finalPrice = Number(plan.price);
 
-    var summary = el('div', CSS.summary);
-    var sLeft = el('div');
-    sLeft.appendChild(el('b', 'font-size:15.5px', plan.name || plan.id));
-    if (plan.blurb) sLeft.appendChild(el('div', 'color:#9fb3ad;font-size:12.5px;margin-top:2px', plan.blurb));
-    summary.appendChild(sLeft);
-    var sRight = el('div', 'text-align:right');
-    var priceEl = el('div', 'font-size:19px;font-weight:850;color:#2fe6b8', inr(plan.price));
-    sRight.appendChild(priceEl);
-    sRight.appendChild(el('div', 'color:#9fb3ad;font-size:12px', planSuffix(plan) + ' · GST included'));
-    summary.appendChild(sRight);
-    box.appendChild(summary);
+    /* ---- fields (built once, values survive step changes) ---- */
+    function mkInput(placeholder, autocomplete, inputMode) {
+      var i = el('input', CSS.input);
+      i.placeholder = placeholder || '';
+      if (autocomplete) i.autocomplete = autocomplete;
+      if (inputMode) i.inputMode = inputMode;
+      return i;
+    }
+    function mkSelect(options, blankLabel) {
+      var s = el('select', CSS.input);
+      if (blankLabel) { var b = el('option', '', blankLabel); b.value = ''; s.appendChild(b); }
+      options.forEach(function (o) {
+        var opt = el('option', '', o[1]); opt.value = o[0]; s.appendChild(opt);
+      });
+      return s;
+    }
+    var shop = mkInput('e.g. Sharma Kirana Store', 'organization');
+    shop.value = pre.shopName || customer.shop || '';
+    var owner = mkInput('Shop owner name', 'name');
+    owner.value = pre.ownerName || customer.name || '';
+    var allowedTrades = (Array.isArray(plan.trades) && plan.trades.length)
+      ? TRADES.filter(function (t) { return plan.trades.indexOf(t[0]) !== -1; })
+      : TRADES;
+    if (!allowedTrades.length) allowedTrades = TRADES;
+    var trade = mkSelect(allowedTrades);
+    trade.value = normTrade(pre.trade || customer.store) || allowedTrades[0][0];
+    if (!trade.value) trade.value = allowedTrades[0][0];
+    var phone = mkInput('10-digit mobile', 'tel', 'tel');
+    phone.value = pre.phone || customer.phone || '';
+    var whatsapp = mkInput('WhatsApp number (optional)', 'tel', 'tel');
+    whatsapp.value = pre.whatsapp || '';
+    var gstin = mkInput('e.g. 07ABCDE1234F1Z5', 'off');
+    gstin.value = pre.gstin || customer.customerGstin || '';
+    gstin.style.textTransform = 'uppercase';
+    var address = mkInput('Shop address (optional)', 'street-address');
+    address.value = pre.address || '';
+    var city = mkInput('City', 'address-level2');
+    city.value = pre.city || '';
+    var state = mkSelect(STATES.map(function (s) { return [s, s]; }), 'Select state');
+    state.value = pre.state || customer.state || '';
+    var pin = mkInput('PIN code', 'postal-code', 'numeric');
+    pin.value = pre.pin || '';
+    var upi = mkInput('e.g. yourshop@okhdfcbank (optional)', 'off');
+    upi.value = pre.upiId || '';
+    var printer = mkSelect(PRINTERS);
+    printer.value = pre.printerType || 'none';
+    if (!printer.value) printer.value = 'none';
 
-    function field(labelText, input) {
-      box.appendChild(el('label', CSS.label, labelText));
-      box.appendChild(input);
+    var coupon = mkInput('Enter coupon code');
+    coupon.style.flex = '1';
+
+    function field(parent, labelText, input) {
+      parent.appendChild(el('label', CSS.label, labelText));
+      parent.appendChild(input);
       return input;
     }
-    var shop = field('Shop name *', el('input', CSS.input));
-    shop.placeholder = 'e.g. Sharma Kirana Store'; shop.autocomplete = 'organization';
-    shop.value = customer.shop || '';
-    var owner = field('Owner name *', el('input', CSS.input));
-    owner.placeholder = 'Shop owner name'; owner.autocomplete = 'name';
-    owner.value = customer.name || '';
-    var phone = field('Mobile number *', el('input', CSS.input));
-    phone.placeholder = '10-digit mobile'; phone.inputMode = 'tel'; phone.autocomplete = 'tel';
-    phone.value = customer.phone || '';
-    var store = field('Shop type', el('select', CSS.input));
-    STORES.forEach(function (s) { var o = el('option', '', s[1]); o.value = s[0]; store.appendChild(o); });
-    if (customer.store) store.value = customer.store;
-    var state = field('State (for GST invoice)', el('select', CSS.input));
-    var blank = el('option', '', 'Select state'); blank.value = ''; state.appendChild(blank);
-    STATES.forEach(function (s) { var o = el('option', '', s); o.value = s; state.appendChild(o); });
-    if (customer.state) state.value = customer.state;
-    var gstin = field('GSTIN (optional, for tax invoice)', el('input', CSS.input));
-    gstin.placeholder = 'e.g. 07ABCDE1234F1Z5'; gstin.autocomplete = 'off';
-    gstin.value = customer.customerGstin || '';
+    function pair(parent, aLabel, aInput, bLabel, bInput) {
+      var row = el('div', CSS.row2);
+      var ca = el('div', CSS.col), cb = el('div', CSS.col);
+      field(ca, aLabel, aInput); field(cb, bLabel, bInput);
+      row.appendChild(ca); row.appendChild(cb); parent.appendChild(row);
+    }
+    function digitsOf(v) { return String(v || '').replace(/\D/g, '').replace(/^91(?=\d{10}$)/, ''); }
 
-    box.appendChild(el('label', CSS.label, 'Coupon code (optional)'));
-    var couponRow = el('div', 'display:flex;gap:8px');
-    var coupon = el('input', CSS.input); coupon.placeholder = 'Enter coupon code'; coupon.style.flex = '1';
-    var couponBtn = el('button', 'background:#101613;color:#2fe6b8;border:1px solid #26332f;border-radius:11px;padding:0 18px;font-size:14.5px;font-weight:750;cursor:pointer;font-family:inherit', 'Apply');
-    couponRow.appendChild(coupon); couponRow.appendChild(couponBtn);
-    box.appendChild(couponRow);
-    var couponMsg = el('p', 'color:#9fb3ad;font-size:13px;margin:7px 0 0;min-height:16px');
-    box.appendChild(couponMsg);
-    var appliedCoupon = '';
-
-    var msg = el('p', CSS.msg);
-    var payBtn = el('button', CSS.btn, 'Pay ' + inr(plan.price) + ' securely');
-    couponBtn.onclick = function () {
-      var code = coupon.value.trim();
-      if (!code) { couponMsg.textContent = 'Enter a coupon code first.'; return; }
-      couponBtn.disabled = true; couponMsg.textContent = 'Checking coupon...';
-      api('/api/payment/coupon/validate', { code: code, plan: plan.id }).then(function (d) {
-        appliedCoupon = d.code || code;
-        couponMsg.style.color = '#2fe6b8';
-        couponMsg.textContent = 'Coupon applied — you save ' + inr(d.discount) + '.';
-        if (d.finalPrice != null) priceEl.textContent = inr(d.finalPrice);
-        payBtn.textContent = 'Pay ' + inr(d.finalPrice != null ? d.finalPrice : plan.price) + ' securely';
-      }).catch(function (e) {
-        appliedCoupon = '';
-        couponMsg.style.color = '#ffb4a2';
-        couponMsg.textContent = e.message;
-        priceEl.textContent = inr(plan.price);
-      }).then(function () { couponBtn.disabled = false; });
-    };
-
-    var cancel = el('button', CSS.ghost, 'Close');
-    var legal = el('p', 'color:#7e948c;font-size:12px;text-align:center;margin:12px 0 0;line-height:1.6');
-    legal.innerHTML = 'By paying you agree to our <a href="https://admin.swiftpos.cv/terms" style="color:#9fb3ad">Terms</a>, ' +
-      '<a href="https://admin.swiftpos.cv/privacy" style="color:#9fb3ad">Privacy Policy</a> and ' +
-      '<a href="https://admin.swiftpos.cv/refund" style="color:#9fb3ad">Refund Policy</a>.';
-    box.appendChild(msg); box.appendChild(payBtn); box.appendChild(cancel);
-    box.appendChild(legal); box.appendChild(helpText());
-    cancel.onclick = sheet.close;
-    setTimeout(function () { (shop.value ? phone : shop).focus(); }, 80);
-
-    payBtn.onclick = function () {
-      var digits = phone.value.replace(/\D/g, '').replace(/^91(?=\d{10}$)/, '');
-      if (!shop.value.trim()) { msg.textContent = 'Enter your shop name.'; shop.focus(); return; }
-      if (!owner.value.trim()) { msg.textContent = 'Enter the owner name.'; owner.focus(); return; }
-      if (digits.length !== 10) { msg.textContent = 'Enter a valid 10-digit mobile number.'; phone.focus(); return; }
-      var details = {
-        plan: plan.id, shop: shop.value.trim(), owner: owner.value.trim(),
-        phone: digits, store: store.value, email: customer.email || ''
+    function validateShop() {
+      if (!shop.value.trim()) return { msg: 'Enter your shop name.', focus: shop };
+      if (!owner.value.trim()) return { msg: 'Enter the owner name.', focus: owner };
+      if (!trade.value) return { msg: 'Choose your shop type (trade).', focus: trade };
+      if (digitsOf(phone.value).length !== 10) return { msg: 'Enter a valid 10-digit mobile number.', focus: phone };
+      if (whatsapp.value.trim() && digitsOf(whatsapp.value).length !== 10)
+        return { msg: 'Enter a valid 10-digit WhatsApp number, or leave it blank.', focus: whatsapp };
+      var g = gstin.value.trim().toUpperCase();
+      if (g && !/^[0-9]{2}[A-Z]{5}[0-9]{4}[A-Z][1-9A-Z]Z[0-9A-Z]$/.test(g))
+        return { msg: 'GSTIN format looks wrong. Check it, or leave it blank.', focus: gstin };
+      if (!state.value) return { msg: 'Select your state — it is needed for the GST invoice.', focus: state };
+      if (pin.value.trim() && !/^[1-9][0-9]{5}$/.test(pin.value.trim()))
+        return { msg: 'PIN code must be 6 digits.', focus: pin };
+      var u = upi.value.trim();
+      if (u && !/^[\w.\-]{2,}@[a-zA-Z][a-zA-Z0-9.\-]{1,}$/.test(u))
+        return { msg: 'UPI ID format looks wrong (example: yourshop@okhdfcbank), or leave it blank.', focus: upi };
+      return null;
+    }
+    function setupObject() {
+      var s = {
+        shopName: shop.value.trim(), ownerName: owner.value.trim(), trade: trade.value,
+        state: state.value, printerType: printer.value,
+        phone: digitsOf(phone.value)
       };
-      if (state.value) details.state = state.value;
-      if (gstin.value.trim()) details.customerGstin = gstin.value.trim().toUpperCase();
-      var code = appliedCoupon || coupon.value.trim();
-      if (code) details.couponCode = code;
-      payBtn.disabled = true; payBtn.textContent = 'Creating order...'; msg.textContent = '';
-      api('/api/payment/order', details).then(function (order) {
-        return payOrderInSheet(sheet, order, details);
-      }).catch(function (e) {
-        if (e.message === 'cancelled') {
-          payBtn.disabled = false; payBtn.textContent = 'Pay ' + inr(plan.price) + ' securely';
-          msg.textContent = 'Payment closed — nothing was charged.';
-          return;
-        }
-        payBtn.disabled = false;
-        payBtn.textContent = 'Try again — ' + inr(plan.price);
-        msg.textContent = e.reason === 'login_required'
-          ? 'Please log in first — then payment can continue.'
-          : 'Order could not be created: ' + e.message + ' Nothing was charged.';
-        if (e.reason === 'login_required') {
-          sheet.close();
-          requireLogin().then(function (c) { renderForm(plan, c || {}); }).catch(function () {});
-        }
+      if (gstin.value.trim()) s.gstin = gstin.value.trim().toUpperCase();
+      if (address.value.trim()) s.address = address.value.trim();
+      if (city.value.trim()) s.city = city.value.trim();
+      if (pin.value.trim()) s.pin = pin.value.trim();
+      if (upi.value.trim()) s.upiId = upi.value.trim();
+      if (whatsapp.value.trim()) s.whatsapp = digitsOf(whatsapp.value);
+      return s;
+    }
+
+    /* ---- step 1: plan ---- */
+    function showPlan() {
+      box.innerHTML = '';
+      box.appendChild(stepper(1));
+      var badge = planBadge(plan);
+      if (badge) box.appendChild(el('span', CSS.badge, badge));
+      box.appendChild(el('h3', CSS.h, 'Your plan'));
+      box.appendChild(el('p', CSS.sub, 'Signed in as ' + (customer.email || 'your account') +
+        '. Your licence key and tax invoice will go to this email and stay in your account.'));
+      var summary = el('div', CSS.summary);
+      var left = el('div');
+      left.appendChild(el('b', 'font-size:16px', plan.name || plan.id));
+      if (plan.blurb) left.appendChild(el('div', 'color:#9fb3ad;font-size:12.5px;margin-top:2px', plan.blurb));
+      summary.appendChild(left);
+      var right = el('div', 'text-align:right');
+      right.appendChild(el('div', 'font-size:20px;font-weight:850;color:#2fe6b8', isFree ? 'Free' : inr(plan.price)));
+      right.appendChild(el('div', 'color:#9fb3ad;font-size:12px', isFree ? 'no payment needed' : planSuffix(plan) + ' · GST included'));
+      summary.appendChild(right);
+      box.appendChild(summary);
+      var facts = [];
+      if (plan.devices) facts.push(plan.devices + ' device' + (plan.devices > 1 ? 's' : '') + ' included');
+      if (plan.trialDays) facts.push(plan.trialDays + '-day trial included');
+      if (Array.isArray(plan.trades) && plan.trades.length)
+        facts.push('Shop types included: ' + plan.trades.map(tradeLabel).join(', '));
+      if (plan.validTill) facts.push('Offer valid till ' + fmtDate(plan.validTill));
+      if (facts.length) {
+        var ul = el('ul', 'margin:14px 0 0;padding-left:18px;color:#cfe0d9;font-size:13.5px;line-height:1.7');
+        facts.forEach(function (f) { ul.appendChild(el('li', '', f)); });
+        box.appendChild(ul);
+      }
+      box.appendChild(el('p', 'color:#9fb3ad;font-size:13px;line-height:1.55;margin:14px 0 0',
+        'Next, tell us about your shop. We use these details to set up your billing, GST invoice, UPI QR and printer, so the app opens ready to use.'));
+      var next = el('button', CSS.btn, 'Continue — shop details');
+      next.onclick = showShop;
+      var change = el('button', CSS.ghost, 'Change plan');
+      change.onclick = function () { sheet.close(); openChooser(); };
+      var close = el('button', CSS.ghost, 'Close');
+      close.onclick = sheet.close;
+      box.appendChild(next); box.appendChild(change); box.appendChild(close);
+      box.appendChild(helpText());
+      box.scrollTop = 0;
+    }
+
+    /* ---- step 2: shop details ---- */
+    function showShop() {
+      box.innerHTML = '';
+      box.appendChild(stepper(2));
+      box.appendChild(el('h3', CSS.h, 'Shop details'));
+      box.appendChild(el('p', CSS.sub, 'These details set up your shop in the app — bill header, GST, UPI QR and printer. You can change them later from your account.'));
+      field(box, 'Shop name *', shop);
+      field(box, 'Owner name *', owner);
+      field(box, 'Shop type (trade) *', trade);
+      if (Array.isArray(plan.trades) && plan.trades.length)
+        box.appendChild(el('p', 'color:#9fb3ad;font-size:12.5px;margin:6px 0 0',
+          'This plan includes: ' + plan.trades.map(tradeLabel).join(', ') + '.'));
+      pair(box, 'Mobile number *', phone, 'WhatsApp number', whatsapp);
+      field(box, 'Shop address', address);
+      pair(box, 'City', city, 'PIN code', pin);
+      field(box, 'State (for GST invoice) *', state);
+      field(box, 'GSTIN (optional, for tax invoice)', gstin);
+      field(box, 'UPI ID for payments (optional)', upi);
+      field(box, 'Printer', printer);
+      var msg = el('p', CSS.msg);
+      var next = el('button', CSS.btn, 'Continue — payment');
+      next.onclick = function () {
+        var bad = validateShop();
+        if (bad) { msg.textContent = bad.msg; bad.focus.focus(); return; }
+        showPayment();
+      };
+      var back = el('button', CSS.ghost, 'Back to plan');
+      back.onclick = showPlan;
+      box.appendChild(msg); box.appendChild(next); box.appendChild(back);
+      box.appendChild(helpText());
+      box.scrollTop = 0;
+      setTimeout(function () { (shop.value ? phone : shop).focus(); }, 80);
+    }
+
+    /* ---- step 3: payment ---- */
+    function showPayment() {
+      box.innerHTML = '';
+      box.appendChild(stepper(3));
+      box.appendChild(el('h3', CSS.h, isFree ? 'Confirm and activate' : 'Payment'));
+      box.appendChild(el('p', CSS.sub, 'Check everything once. The final amount is confirmed by our server — nothing extra is charged.'));
+      var rows = [
+        ['Plan', (plan.name || plan.id) + (isFree ? '' : ' · ' + planSuffix(plan))],
+        ['Shop', shop.value.trim() + ' (' + tradeLabel(trade.value) + ')'],
+        ['Owner', owner.value.trim()],
+        ['Mobile', digitsOf(phone.value)],
+        ['Email', customer.email || '']
+      ];
+      var info = el('div', 'border:1px solid #22302b;border-radius:13px;padding:6px 15px;background:#101613');
+      rows.forEach(function (r) {
+        if (!r[1]) return;
+        var row = el('div', 'display:flex;justify-content:space-between;gap:14px;padding:9px 0;border-bottom:1px solid rgba(255,255,255,.05);font-size:14px');
+        row.appendChild(el('span', 'color:#9fb3ad', r[0]));
+        row.appendChild(el('b', 'text-align:right;word-break:break-word', r[1]));
+        info.appendChild(row);
       });
-    };
+      var totalRow = el('div', 'display:flex;justify-content:space-between;gap:14px;padding:11px 0;font-size:15px');
+      totalRow.appendChild(el('span', 'color:#9fb3ad', 'Total (GST included)'));
+      var totalEl = el('b', 'color:#2fe6b8;font-size:18px', isFree ? 'Free' : inr(finalPrice));
+      totalRow.appendChild(totalEl);
+      info.appendChild(totalRow);
+      box.appendChild(info);
+
+      var couponMsg = el('p', 'color:#9fb3ad;font-size:13px;margin:7px 0 0;min-height:16px');
+      if (!isFree) {
+        box.appendChild(el('label', CSS.label, 'Coupon code (optional)'));
+        var couponRow = el('div', 'display:flex;gap:8px');
+        var couponBtn = el('button', 'background:#101613;color:#2fe6b8;border:1px solid #26332f;border-radius:11px;padding:0 18px;font-size:14.5px;font-weight:750;cursor:pointer;font-family:inherit', 'Apply');
+        couponRow.appendChild(coupon); couponRow.appendChild(couponBtn);
+        box.appendChild(couponRow);
+        box.appendChild(couponMsg);
+        couponBtn.onclick = function () {
+          var code = coupon.value.trim();
+          if (!code) { couponMsg.textContent = 'Enter a coupon code first.'; return; }
+          couponBtn.disabled = true; couponMsg.textContent = 'Checking coupon...';
+          api('/api/payment/coupon/validate', { code: code, plan: plan.id }).then(function (d) {
+            appliedCoupon = d.code || code;
+            couponMsg.style.color = '#2fe6b8';
+            couponMsg.textContent = 'Coupon applied — you save ' + inr(d.discount) + '.';
+            if (d.finalPrice != null) { finalPrice = Number(d.finalPrice); totalEl.textContent = inr(finalPrice); }
+            payBtn.textContent = payLabel();
+          }).catch(function (e) {
+            appliedCoupon = ''; finalPrice = Number(plan.price);
+            couponMsg.style.color = '#ffb4a2';
+            couponMsg.textContent = e.message;
+            totalEl.textContent = inr(finalPrice);
+            payBtn.textContent = payLabel();
+          }).then(function () { couponBtn.disabled = false; });
+        };
+      }
+
+      var msg = el('p', CSS.msg);
+      function payLabel() { return isFree ? 'Activate free plan' : 'Pay ' + inr(finalPrice) + ' securely'; }
+      var payBtn = el('button', CSS.btn, payLabel());
+      var back = el('button', CSS.ghost, 'Back to shop details');
+      back.onclick = showShop;
+      var legal = el('p', 'color:#7e948c;font-size:12px;text-align:center;margin:12px 0 0;line-height:1.6');
+      legal.innerHTML = 'By ' + (isFree ? 'activating' : 'paying') + ' you agree to our <a href="https://admin.swiftpos.cv/terms" style="color:#9fb3ad">Terms</a>, ' +
+        '<a href="https://admin.swiftpos.cv/privacy" style="color:#9fb3ad">Privacy Policy</a> and ' +
+        '<a href="https://admin.swiftpos.cv/refund" style="color:#9fb3ad">Refund Policy</a>.';
+      box.appendChild(msg); box.appendChild(payBtn); box.appendChild(back);
+      box.appendChild(legal); box.appendChild(helpText());
+      box.scrollTop = 0;
+
+      payBtn.onclick = function () {
+        var bad = validateShop();
+        if (bad) { showShop(); return; }
+        var setup = setupObject();
+        var details = {
+          plan: plan.id, shop: setup.shopName, owner: setup.ownerName,
+          phone: setup.phone, store: setup.trade, email: customer.email || '',
+          setup: setup
+        };
+        if (setup.state) details.state = setup.state;
+        if (setup.gstin) details.customerGstin = setup.gstin;
+        var code = appliedCoupon || coupon.value.trim();
+        if (code && !isFree) details.couponCode = code;
+        payBtn.disabled = true; payBtn.textContent = 'Creating order...'; msg.textContent = '';
+        api('/api/payment/order', details).then(function (order) {
+          return payOrderInSheet(sheet, order, details);
+        }).catch(function (e) {
+          payBtn.disabled = false;
+          payBtn.textContent = payLabel();
+          if (e.message === 'cancelled') {
+            msg.textContent = 'Payment closed — nothing was charged.';
+            return;
+          }
+          msg.textContent = e.reason === 'login_required'
+            ? 'Please log in first — then payment can continue.'
+            : 'Order could not be created: ' + e.message + ' Nothing was charged.';
+          if (e.reason === 'login_required') {
+            sheet.close();
+            requireLogin().then(function (c) { renderForm(plan, c || {}, setup); }).catch(function () {});
+          }
+        });
+      };
+    }
+
+    showPlan();
   }
 
   /* Payment: free / test / Razorpay. Resolves with the result. */
@@ -338,10 +627,14 @@
     var box = sheet.box;
     box.innerHTML = '';
     if (res.mode === 'test') box.appendChild(testBadge('TEST MODE — no real money charged'));
-    box.appendChild(el('h3', CSS.h, res.mode === 'test' ? 'Test licence created' : 'Payment successful — thank you'));
+    box.appendChild(el('h3', CSS.h, res.mode === 'test'
+      ? (res.key ? 'Test licence created' : 'Test payment complete')
+      : 'Payment successful — thank you'));
     box.appendChild(el('p', CSS.sub, res.activationLink
       ? 'Open the activation link on your shop device and the licence activates automatically — no setup screen. Your key is also below and saved in your account.'
-      : 'This is your licence key. Keep it safe — enter it in the app to open your shop. It is also saved in your account.'));
+      : res.key
+        ? 'This is your licence key. Keep it safe — enter it in the app to open your shop. It is also saved in your account.'
+        : 'Your payment is confirmed. The details and invoice are saved in your account.'));
     if (res.key) {
       box.appendChild(el('div', 'background:#101613;border:1.5px dashed #22d3a5;border-radius:13px;padding:17px 13px;text-align:center;font-size:19px;font-weight:850;letter-spacing:1px;word-break:break-all', res.key));
     }
@@ -394,6 +687,43 @@
     box.appendChild(done);
   }
 
+  /* Landing pricing: after login, targeted plans appear as extra cards with
+     a clear badge. Logged out, only the public cards in the HTML show, and
+     another customer's private plan never appears here. */
+  function injectTargetedCards() {
+    var grid = document.querySelector('.merge-plans');
+    if (!grid || !account()) return;
+    /* Cookie-only sessions (Google login) have no stored token: probe once. */
+    var ready = account().isLoggedIn() ? Promise.resolve()
+      : account().me().then(function () { account().updateNav(); });
+    ready.then(function () { return loadPlans(true); }).then(function () {
+      plans().forEach(function (p) {
+        if (!isTargeted(p) && !(p.kind === 'free' && Number(p.price) === 0)) return;
+        if (grid.querySelector('[data-buy-plan="' + p.id + '"]')) return;
+        var card = el('div', 'border-color:#2fe6b8');
+        card.className = 'merge-plan';
+        var tag = el('span', '', planBadge(p) || 'Special plan for you');
+        tag.className = 'merge-plan-tag';
+        tag.style.background = '#0ea47e';
+        card.appendChild(tag);
+        card.appendChild(el('h3', '', p.name || p.id));
+        var price = el('div', '', Number(p.price) === 0 ? 'Free' : inr(p.price));
+        price.className = 'merge-price';
+        if (Number(p.price) > 0) price.appendChild(el('small', '', planSuffix(p)));
+        card.appendChild(price);
+        card.appendChild(el('p', '', p.blurb ||
+          (p.validTill ? 'Offer valid till ' + fmtDate(p.validTill) : 'A plan made for your shop.')));
+        var cta = el('a', '', Number(p.price) === 0 ? 'Activate free plan' : 'Buy this plan');
+        cta.className = 'merge-cta';
+        cta.href = '#pricing';
+        cta.setAttribute('data-buy-plan', p.id);
+        card.appendChild(cta);
+        grid.appendChild(card);
+      });
+      bind();
+    });
+  }
+
   function bind() {
     document.querySelectorAll('[data-buy-plan]').forEach(function (a) {
       if (a.dataset.buyBound) return;
@@ -406,8 +736,13 @@
       a.addEventListener('click', function (e) { e.preventDefault(); openChooser(); });
     });
   }
-  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', bind);
-  else bind();
+  function init() { bind(); injectTargetedCards(); }
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init);
+  else init();
   window.SwiftPOS = window.SwiftPOS || {};
-  window.SwiftPOS.buy = { openChooser: openChooser, openForm: openForm, payOrder: payOrder, API: API };
+  window.SwiftPOS.buy = {
+    openChooser: openChooser, openForm: openForm, payOrder: payOrder, API: API,
+    loadPlans: loadPlans, plans: plans, isTargeted: isTargeted, planBadge: planBadge,
+    TRADES: TRADES, PRINTERS: PRINTERS, STATES: STATES, tradeLabel: tradeLabel
+  };
 })();

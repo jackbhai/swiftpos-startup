@@ -375,6 +375,11 @@
           '</div><div class="acc-panel" data-panel></div></div>';
       });
 
+      html += '<div id="accPlans"></div>';
+      html += '<div id="accSetup"></div>';
+      html += '<div id="accDataSetup"></div>';
+      html += '<div id="accSupport"></div>';
+
       html += '<h3 class="acc-h3">Invoices</h3><div class="acc-card">';
       if (!invoices.length) html += '<p class="acc-muted">No invoices yet.</p>';
       invoices.forEach(function (inv) {
@@ -404,6 +409,10 @@
 
       root.innerHTML = html;
       bindDashboard(root, cust, licences, plans);
+      loadPlansSection(cust);
+      loadSetupSection(cust);
+      loadDataSetupSection(cust, licences);
+      loadSupportSection(cust);
     }).catch(function (e) {
       if (e.status === 401) { setToken(''); meCache = null; renderSignedOut(root); return; }
       root.innerHTML = '<div class="acc-card"><p class="acc-msg">' + esc(e.message) + '</p>' +
@@ -529,6 +538,345 @@
           });
       };
     });
+  }
+
+  /* ---------- pass 2: plans for you / shop setup / data setup / support ---------- */
+  var TRADES = [
+    ['grocery', 'Grocery / Kirana'], ['pharmacy', 'Pharmacy / Medical'],
+    ['restaurant', 'Restaurant / Dhaba'], ['cafe', 'Cafe'], ['bakery', 'Bakery'],
+    ['sweets', 'Sweets'], ['retail', 'Retail / General Store'],
+    ['electronics', 'Electronics'], ['fashion', 'Fashion / Clothing'],
+    ['salon', 'Salon'], ['hardware', 'Hardware'], ['stationery', 'Stationery'],
+    ['general', 'General / Other']
+  ];
+  var PRINTERS = [
+    ['none', 'No printer yet'], ['thermal58', 'Thermal printer 58mm'],
+    ['thermal80', 'Thermal printer 80mm'], ['a4', 'A4 printer']
+  ];
+  var STATES = ['Andhra Pradesh', 'Arunachal Pradesh', 'Assam', 'Bihar', 'Chhattisgarh', 'Delhi', 'Goa',
+    'Gujarat', 'Haryana', 'Himachal Pradesh', 'Jammu and Kashmir', 'Jharkhand', 'Karnataka', 'Kerala',
+    'Madhya Pradesh', 'Maharashtra', 'Manipur', 'Meghalaya', 'Mizoram', 'Nagaland', 'Odisha', 'Punjab',
+    'Rajasthan', 'Sikkim', 'Tamil Nadu', 'Telangana', 'Tripura', 'Uttar Pradesh', 'Uttarakhand',
+    'West Bengal', 'Andaman and Nicobar Islands', 'Chandigarh', 'Dadra and Nagar Haveli and Daman and Diu',
+    'Ladakh', 'Lakshadweep', 'Puducherry'];
+  function tradeLabel(id) {
+    for (var i = 0; i < TRADES.length; i++) if (TRADES[i][0] === id) return TRADES[i][1];
+    return id || '';
+  }
+  function optionsHtml(list, selected, blankLabel) {
+    var h = blankLabel ? '<option value="">' + esc(blankLabel) + '</option>' : '';
+    list.forEach(function (o) {
+      h += '<option value="' + esc(o[0]) + '"' + (o[0] === selected ? ' selected' : '') + '>' + esc(o[1]) + '</option>';
+    });
+    return h;
+  }
+  function sectionError(box, title, e, retry) {
+    box.innerHTML = '<h3 class="acc-h3">' + esc(title) + '</h3><div class="acc-card">' +
+      '<p class="acc-msg">Could not load this section: ' + esc(e.message) + '</p>' +
+      '<button class="acc-ghost acc-inline" data-retry>Try again</button></div>';
+    box.querySelector('[data-retry]').onclick = retry;
+  }
+  function digitsOf(v) { return String(v || '').replace(/\D/g, '').replace(/^91(?=\d{10}$)/, ''); }
+
+  /* Plans available to this customer, including targeted private/custom/free
+     plans (server-filtered; another customer's plan never appears). */
+  function loadPlansSection(cust) {
+    var box = document.getElementById('accPlans');
+    if (!box) return;
+    box.innerHTML = '<h3 class="acc-h3">Plans available for you</h3><div class="acc-card"><p class="acc-muted">Loading plans...</p></div>';
+    api('/api/customer/plans').then(function (d) {
+      var list = (Array.isArray(d) ? d : (d.plans || [])).filter(function (p) {
+        return p && p.id && p.active !== false && p.archived !== true;
+      });
+      if (!list.length) {
+        box.innerHTML = '<h3 class="acc-h3">Plans available for you</h3><div class="acc-card">' +
+          '<p class="acc-muted">No plans are available right now. Write to ' + SUPPORT_EMAIL + ' and we will help.</p></div>';
+        return;
+      }
+      var html = '<h3 class="acc-h3">Plans available for you</h3><div class="acc-card">';
+      list.forEach(function (p) {
+        var targeted = p.visibility === 'private' || p.kind === 'custom';
+        var free = Number(p.price) === 0;
+        html += '<div class="acc-row acc-line"><span><b>' + esc(p.name || p.id) + '</b> ' +
+          (targeted ? '<span class="acc-badge acc-badge-ok">Special plan for you</span> ' : '') +
+          (free ? '<span class="acc-badge acc-badge-ok">Free plan</span> ' : '') +
+          (p.blurb ? '<span class="acc-muted">' + esc(p.blurb) + '</span>' : '') +
+          (p.validTill ? ' <span class="acc-muted">Offer valid till ' + esc(fmtDate(p.validTill)) + '</span>' : '') +
+          '</span><span><b>' + (free ? 'Free' : inr(p.price)) + '</b> ' +
+          '<button class="acc-mini" data-buy-plan-id="' + esc(p.id) + '">' + (free ? 'Activate' : 'Buy') + '</button></span></div>';
+      });
+      html += '</div>';
+      box.innerHTML = html;
+      box.querySelectorAll('[data-buy-plan-id]').forEach(function (btn) {
+        btn.onclick = function () {
+          if (window.SwiftPOS.buy) window.SwiftPOS.buy.openForm(btn.getAttribute('data-buy-plan-id'));
+        };
+      });
+    }).catch(function (e) {
+      sectionError(box, 'Plans available for you', e, function () { loadPlansSection(cust); });
+    });
+  }
+
+  /* Shop setup details: view + edit (GET/PUT /api/customer/setup). */
+  function loadSetupSection(cust) {
+    var box = document.getElementById('accSetup');
+    if (!box) return;
+    box.innerHTML = '<h3 class="acc-h3">Shop setup details</h3><div class="acc-card"><p class="acc-muted">Loading your shop details...</p></div>';
+    api('/api/customer/setup').then(function (d) {
+      renderSetupForm(box, cust, (d && (d.setup || d)) || {});
+    }).catch(function (e) {
+      if (e.status === 404) { renderSetupForm(box, cust, {}); return; }
+      sectionError(box, 'Shop setup details', e, function () { loadSetupSection(cust); });
+    });
+  }
+  function renderSetupForm(box, cust, s) {
+    function val(k, fallback) { return esc(s[k] || fallback || ''); }
+    box.innerHTML =
+      '<h3 class="acc-h3">Shop setup details</h3><div class="acc-card">' +
+      '<p class="acc-muted">These details set up your shop in the app — bill header, GST, UPI QR and printer. ' +
+      'Keep them updated so new devices open ready to use.</p>' +
+      '<label class="acc-label">Shop name *</label><input class="acc-input" data-f="shopName" value="' + val('shopName', cust.shop) + '" placeholder="e.g. Sharma Kirana Store">' +
+      '<label class="acc-label">Owner name *</label><input class="acc-input" data-f="ownerName" value="' + val('ownerName', cust.name) + '" placeholder="Shop owner name">' +
+      '<label class="acc-label">Shop type (trade) *</label><select class="acc-input" data-f="trade">' +
+        optionsHtml(TRADES, s.trade || cust.store || 'general') + '</select>' +
+      '<div class="acc-grid2">' +
+        '<div><label class="acc-label">Mobile number *</label><input class="acc-input" data-f="phone" inputmode="tel" value="' + val('phone', cust.phone) + '" placeholder="10-digit mobile"></div>' +
+        '<div><label class="acc-label">WhatsApp number</label><input class="acc-input" data-f="whatsapp" inputmode="tel" value="' + val('whatsapp') + '" placeholder="Optional"></div>' +
+      '</div>' +
+      '<label class="acc-label">Shop address</label><input class="acc-input" data-f="address" value="' + val('address') + '" placeholder="Shop address">' +
+      '<div class="acc-grid2">' +
+        '<div><label class="acc-label">City</label><input class="acc-input" data-f="city" value="' + val('city') + '" placeholder="City"></div>' +
+        '<div><label class="acc-label">PIN code</label><input class="acc-input" data-f="pin" inputmode="numeric" value="' + val('pin') + '" placeholder="6-digit PIN"></div>' +
+      '</div>' +
+      '<label class="acc-label">State (for GST invoice) *</label><select class="acc-input" data-f="state">' +
+        optionsHtml(STATES.map(function (x) { return [x, x]; }), s.state || cust.state || '', 'Select state') + '</select>' +
+      '<label class="acc-label">GSTIN (optional)</label><input class="acc-input" data-f="gstin" style="text-transform:uppercase" value="' + val('gstin', cust.customerGstin) + '" placeholder="e.g. 07ABCDE1234F1Z5">' +
+      '<label class="acc-label">UPI ID for payments (optional)</label><input class="acc-input" data-f="upiId" value="' + val('upiId') + '" placeholder="e.g. yourshop@okhdfcbank">' +
+      '<label class="acc-label">Printer</label><select class="acc-input" data-f="printerType">' +
+        optionsHtml(PRINTERS, s.printerType || 'none') + '</select>' +
+      '<p class="acc-msg" data-msg></p>' +
+      '<button class="acc-btn" data-save>Save shop details</button></div>';
+    var msg = box.querySelector('[data-msg]');
+    box.querySelector('[data-save]').onclick = function () {
+      var get = function (k) { return box.querySelector('[data-f="' + k + '"]').value.trim(); };
+      var setup = {
+        shopName: get('shopName'), ownerName: get('ownerName'), trade: get('trade'),
+        phone: digitsOf(get('phone')), state: get('state'), printerType: get('printerType')
+      };
+      if (get('whatsapp')) setup.whatsapp = digitsOf(get('whatsapp'));
+      if (get('address')) setup.address = get('address');
+      if (get('city')) setup.city = get('city');
+      if (get('pin')) setup.pin = get('pin');
+      if (get('gstin')) setup.gstin = get('gstin').toUpperCase();
+      if (get('upiId')) setup.upiId = get('upiId');
+      function fail(t) { msg.className = 'acc-msg'; msg.textContent = t; }
+      if (!setup.shopName) return fail('Enter your shop name.');
+      if (!setup.ownerName) return fail('Enter the owner name.');
+      if (setup.phone.length !== 10) return fail('Enter a valid 10-digit mobile number.');
+      if (setup.whatsapp && setup.whatsapp.length !== 10) return fail('Enter a valid 10-digit WhatsApp number, or leave it blank.');
+      if (!setup.state) return fail('Select your state — it is needed for the GST invoice.');
+      if (setup.pin && !/^[1-9][0-9]{5}$/.test(setup.pin)) return fail('PIN code must be 6 digits.');
+      if (setup.gstin && !/^[0-9]{2}[A-Z]{5}[0-9]{4}[A-Z][1-9A-Z]Z[0-9A-Z]$/.test(setup.gstin))
+        return fail('GSTIN format looks wrong. Check it, or leave it blank.');
+      if (setup.upiId && !/^[\w.\-]{2,}@[a-zA-Z][a-zA-Z0-9.\-]{1,}$/.test(setup.upiId))
+        return fail('UPI ID format looks wrong (example: yourshop@okhdfcbank), or leave it blank.');
+      var btn = box.querySelector('[data-save]');
+      btn.disabled = true; btn.textContent = 'Saving...'; msg.textContent = '';
+      var body = { setup: setup };
+      Object.keys(setup).forEach(function (k) { body[k] = setup[k]; });
+      api('/api/customer/setup', { method: 'PUT', body: body }).then(function () {
+        btn.disabled = false; btn.textContent = 'Save shop details';
+        msg.className = 'acc-ok';
+        msg.textContent = 'Shop details saved. New devices will open with these details.';
+      }).catch(function (e) {
+        btn.disabled = false; btn.textContent = 'Save shop details';
+        fail('Could not save: ' + e.message);
+      });
+    };
+  }
+
+  /* Data-setup add-on: request, track status, approve quote and pay. */
+  var DS_STATUS = {
+    requested: ['Requested — waiting for quote', 'acc-badge-warn'],
+    quoted: ['Quote ready — please approve', 'acc-badge-warn'],
+    approved: ['Approved', 'acc-badge-ok'],
+    paid: ['Paid — work will start', 'acc-badge-ok'],
+    in_progress: ['In progress', 'acc-badge-ok'],
+    delivered: ['Delivered', 'acc-badge-ok'],
+    cancelled: ['Cancelled', 'acc-badge-bad']
+  };
+  var DS_SOURCE = [
+    ['list', 'I will share a written list'], ['photos', 'Photos of my stock / rate list'],
+    ['file', 'Excel / file'], ['call', 'Explain on a call']
+  ];
+  function dsSourceLabel(v) {
+    for (var i = 0; i < DS_SOURCE.length; i++) if (DS_SOURCE[i][0] === v) return DS_SOURCE[i][1];
+    return v || '';
+  }
+  function loadDataSetupSection(cust, licences) {
+    var box = document.getElementById('accDataSetup');
+    if (!box) return;
+    box.innerHTML = '<h3 class="acc-h3">Data setup service</h3><div class="acc-card"><p class="acc-muted">Loading...</p></div>';
+    api('/api/customer/data-setup').then(function (d) {
+      var reqs = Array.isArray(d) ? d : (d.requests || d.dataSetup || d.items || []);
+      renderDataSetup(box, cust, licences, reqs);
+    }).catch(function (e) {
+      sectionError(box, 'Data setup service', e, function () { loadDataSetupSection(cust, licences); });
+    });
+  }
+  function renderDataSetup(box, cust, licences, reqs) {
+    var html = '<h3 class="acc-h3">Data setup service</h3><div class="acc-card">' +
+      '<p class="acc-muted">We enter your items, prices and stock into SwiftPOS for you, so your shop is ready to bill from day one. ' +
+      'The price depends on how much data you have — send a request and we will email you a quote. You pay only after approving the quote.</p>';
+    if (reqs.length) {
+      html += '<div style="margin:6px 0 4px">';
+      reqs.forEach(function (r) {
+        var st = DS_STATUS[r.status] || [r.status || 'Unknown', ''];
+        html += '<div class="acc-line"><div class="acc-row"><span><b>' + esc(tradeLabel(r.trade)) + '</b> ' +
+          '<span class="acc-badge ' + st[1] + '">' + esc(st[0]) + '</span><br>' +
+          '<span class="acc-muted">' +
+          (r.itemCountApprox ? 'About ' + esc(r.itemCountApprox) + ' items · ' : '') +
+          esc(dsSourceLabel(r.sourceType)) +
+          (r.createdAt ? ' · ' + esc(fmtDate(r.createdAt)) : '') + '</span>' +
+          (r.note ? '<br><span class="acc-muted">' + esc(r.note) + '</span>' : '') +
+          (r.adminNote ? '<br><span class="acc-muted">From SwiftPOS: ' + esc(r.adminNote) + '</span>' : '') +
+          '</span><span class="acc-right">' +
+          (r.quoteAmount != null ? '<b>Quote: ' + inr(r.quoteAmount) + '</b>' : '') +
+          (r.status === 'quoted'
+            ? '<button class="acc-mini" data-ds-approve="' + esc(r.id) + '">Approve &amp; pay ' + inr(r.quoteAmount) + '</button>'
+            : '') +
+          '</span></div></div>';
+      });
+      html += '</div>';
+    }
+    html += '<label class="acc-label">Shop type (trade)</label><select class="acc-input" data-ds="trade">' +
+      optionsHtml(TRADES, (licences[0] && licences[0].store) || 'general') + '</select>' +
+      '<div class="acc-grid2">' +
+        '<div><label class="acc-label">About how many items?</label>' +
+        '<input class="acc-input" data-ds="itemCountApprox" inputmode="numeric" placeholder="e.g. 500"></div>' +
+        '<div><label class="acc-label">How will you share your data?</label>' +
+        '<select class="acc-input" data-ds="sourceType">' + optionsHtml(DS_SOURCE, 'list') + '</select></div>' +
+      '</div>';
+    if (licences.length > 1) {
+      html += '<label class="acc-label">For which licence?</label><select class="acc-input" data-ds="licenceId">' +
+        licences.map(function (l) {
+          return '<option value="' + esc(l.id) + '">' + esc(l.shop || l.planLabel || l.id) + '</option>';
+        }).join('') + '</select>';
+    }
+    html += '<label class="acc-label">Anything we should know? (optional)</label>' +
+      '<textarea class="acc-input" data-ds="note" rows="3" placeholder="e.g. Prices are in my old register; some items have MRP only"></textarea>' +
+      '<p class="acc-msg" data-ds-msg></p>' +
+      '<button class="acc-btn" data-ds-send>Request data setup quote</button></div>';
+    box.innerHTML = html;
+    var msg = box.querySelector('[data-ds-msg]');
+    box.querySelector('[data-ds-send]').onclick = function () {
+      var get = function (k) { var n = box.querySelector('[data-ds="' + k + '"]'); return n ? n.value.trim() : ''; };
+      var count = parseInt(get('itemCountApprox'), 10);
+      if (!count || count < 1) {
+        msg.className = 'acc-msg';
+        msg.textContent = 'Tell us about how many items you have (a rough number is fine).';
+        return;
+      }
+      var body = { trade: get('trade'), itemCountApprox: count, sourceType: get('sourceType') };
+      if (get('note')) body.note = get('note');
+      if (get('licenceId')) body.licenceId = get('licenceId');
+      else if (licences.length === 1) body.licenceId = licences[0].id;
+      var btn = box.querySelector('[data-ds-send]');
+      btn.disabled = true; btn.textContent = 'Sending request...'; msg.textContent = '';
+      api('/api/customer/data-setup', { body: body }).then(function () {
+        loadDataSetupSection(cust, licences);
+      }).catch(function (e) {
+        btn.disabled = false; btn.textContent = 'Request data setup quote';
+        msg.className = 'acc-msg';
+        msg.textContent = 'Request could not be sent: ' + e.message;
+      });
+    };
+    box.querySelectorAll('[data-ds-approve]').forEach(function (btn) {
+      btn.onclick = function () {
+        btn.disabled = true; btn.textContent = 'Please wait...';
+        api('/api/customer/data-setup/' + encodeURIComponent(btn.getAttribute('data-ds-approve')) + '/approve', { body: {} })
+          .then(function (order) {
+            if (order && (order.mode || order.orderId)) {
+              if (!(window.SwiftPOS.buy && window.SwiftPOS.buy.payOrder))
+                throw new Error('Payment window could not load. Refresh the page and try again.');
+              return window.SwiftPOS.buy.payOrder(order, { email: cust.email || '' });
+            }
+            return order; /* approved without payment (free quote) */
+          })
+          .then(function () { loadDataSetupSection(cust, licences); })
+          .catch(function (e) {
+            btn.disabled = false; btn.textContent = 'Approve & pay';
+            if (e.message !== 'cancelled') {
+              msg.className = 'acc-msg';
+              msg.textContent = e.message;
+            }
+            loadDataSetupSection(cust, licences);
+          });
+      };
+    });
+  }
+
+  /* Support: send a query and read replies. */
+  function loadSupportSection(cust) {
+    var box = document.getElementById('accSupport');
+    if (!box) return;
+    box.innerHTML = '<h3 class="acc-h3">Support</h3><div class="acc-card"><p class="acc-muted">Loading your support queries...</p></div>';
+    api('/api/customer/support').then(function (d) {
+      var qs = Array.isArray(d) ? d : (d.queries || d.support || d.threads || d.items || []);
+      renderSupport(box, cust, qs);
+    }).catch(function (e) {
+      sectionError(box, 'Support', e, function () { loadSupportSection(cust); });
+    });
+  }
+  function renderSupport(box, cust, qs) {
+    var html = '<h3 class="acc-h3">Support</h3><div class="acc-card">' +
+      '<p class="acc-muted">Ask us anything about your plan, licence or shop setup. Replies appear here and are emailed to ' +
+      esc(cust.email || 'your account email') + '.</p>';
+    if (qs.length) {
+      qs.forEach(function (q) {
+        var st = q.status || 'open';
+        html += '<div class="acc-line"><b>' + esc(q.subject || 'Support query') + '</b> ' +
+          '<span class="acc-badge ' + (st === 'resolved' || st === 'closed' ? 'acc-badge-ok' : 'acc-badge-warn') + '">' +
+          esc(st === 'resolved' || st === 'closed' ? 'Resolved' : 'Open') + '</span>' +
+          (q.createdAt ? ' <span class="acc-muted">' + esc(fmtDate(q.createdAt)) + '</span>' : '') +
+          (q.message ? '<p class="acc-muted" style="margin:6px 0 0">' + esc(q.message) + '</p>' : '');
+        var replies = q.replies || q.messages || [];
+        if (q.reply) replies = replies.concat([{ body: q.reply, from: 'support' }]);
+        if (q.answer) replies = replies.concat([{ body: q.answer, from: 'support' }]);
+        replies.forEach(function (r) {
+          var mine = r.from === 'customer' || r.author === 'customer' || r.sender === 'customer';
+          html += '<p style="margin:8px 0 0;padding:10px 12px;border-radius:11px;background:var(--bg-alt);font-size:14px;line-height:1.55">' +
+            '<b>' + (mine ? 'You' : 'SwiftPOS support') + ':</b> ' + esc(r.body || r.message || '') +
+            (r.createdAt ? ' <span class="acc-muted">· ' + esc(fmtDate(r.createdAt)) + '</span>' : '') + '</p>';
+        });
+        html += '</div>';
+      });
+    } else {
+      html += '<p class="acc-muted">No support queries yet.</p>';
+    }
+    html += '<label class="acc-label">Subject</label>' +
+      '<input class="acc-input" data-sup="subject" placeholder="e.g. Printer is not connecting">' +
+      '<label class="acc-label">Your message</label>' +
+      '<textarea class="acc-input" data-sup="message" rows="4" placeholder="Describe your problem or question"></textarea>' +
+      '<p class="acc-msg" data-sup-msg></p>' +
+      '<button class="acc-btn" data-sup-send>Send support query</button></div>';
+    box.innerHTML = html;
+    var msg = box.querySelector('[data-sup-msg]');
+    box.querySelector('[data-sup-send]').onclick = function () {
+      var subject = box.querySelector('[data-sup="subject"]').value.trim();
+      var message = box.querySelector('[data-sup="message"]').value.trim();
+      if (!subject) { msg.className = 'acc-msg'; msg.textContent = 'Write a short subject.'; return; }
+      if (!message) { msg.className = 'acc-msg'; msg.textContent = 'Write your message.'; return; }
+      var btn = box.querySelector('[data-sup-send]');
+      btn.disabled = true; btn.textContent = 'Sending...'; msg.textContent = '';
+      api('/api/customer/support', { body: { subject: subject, message: message } })
+        .then(function () { loadSupportSection(cust); })
+        .catch(function (e) {
+          btn.disabled = false; btn.textContent = 'Send support query';
+          msg.className = 'acc-msg';
+          msg.textContent = 'Query could not be sent: ' + e.message;
+        });
+    };
   }
 
   function downloadInvoice(no, say) {

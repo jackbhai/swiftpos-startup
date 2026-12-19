@@ -1034,6 +1034,75 @@
         </div>
       </div>
     </section>
+    <section id="data-setup" style="padding-top:10px">
+      <div class="wrap">
+        <span class="eyebrow">Data Setup Service</span>
+        <h2 class="section-title">Your items, entered for you.</h2>
+        <p class="merge-sub">Starting a new billing system usually means typing hundreds of items, prices and stock by hand. With the SwiftPOS data setup service, our team does that work for you — your shop opens ready to bill from day one.</p>
+        <div class="p2-cards">
+          <div class="p2-card">
+            <b>1. Send your data</b>
+            <p>Share a written list, photos of your rate list, an Excel file, or simply explain it on a call — whatever is easiest for your shop.</p>
+          </div>
+          <div class="p2-card">
+            <b>2. Get a quote by email</b>
+            <p>The price depends on how much data you have, so there is no fixed rate card. We check your data size and email you a clear quote first. Nothing is charged before you approve it.</p>
+          </div>
+          <div class="p2-card">
+            <b>3. Approve, pay, start billing</b>
+            <p>Approve the quote from your account, pay securely, and we load your items, prices and stock into SwiftPOS. You get a GST invoice for the service too.</p>
+          </div>
+        </div>
+        <div class="cta-row" style="margin-top:20px">
+          <a class="btn btn-primary" href="./account.html">Request data setup from my account</a>
+          <a class="btn btn-secondary" href="#contact-us">Ask a question first</a>
+        </div>
+        <p class="merge-trust" style="margin-top:18px">Already bought a plan? Log in to your account and open the Data setup service section to send a request and track its status.</p>
+      </div>
+    </section>
+
+    <section id="contact-us" style="padding-top:10px">
+      <div class="wrap">
+        <span class="eyebrow">Contact Us</span>
+        <h2 class="section-title">Talk to the SwiftPOS team.</h2>
+        <p class="merge-sub">Questions about plans, your licence, printers or data setup — write to us here and we will reply by email. Existing customers can also use the Support section inside their account.</p>
+        <div class="bento-card p2-contact">
+          <form id="contactForm" novalidate>
+            <div class="p2-grid">
+              <div>
+                <label class="p2-label" for="ctName">Your name *</label>
+                <input class="p2-input" id="ctName" type="text" autocomplete="name" placeholder="Full name" required>
+              </div>
+              <div>
+                <label class="p2-label" for="ctEmail">Email *</label>
+                <input class="p2-input" id="ctEmail" type="email" autocomplete="email" inputmode="email" placeholder="you@example.com" required>
+              </div>
+              <div>
+                <label class="p2-label" for="ctPhone">Mobile number</label>
+                <input class="p2-input" id="ctPhone" type="tel" autocomplete="tel" inputmode="tel" placeholder="10-digit mobile (optional)">
+              </div>
+              <div>
+                <label class="p2-label" for="ctShop">Shop name</label>
+                <input class="p2-input" id="ctShop" type="text" autocomplete="organization" placeholder="e.g. Sharma Kirana Store (optional)">
+              </div>
+            </div>
+            <label class="p2-label" for="ctSubject">Subject *</label>
+            <input class="p2-input" id="ctSubject" type="text" placeholder="e.g. Which plan is right for my shop?">
+            <label class="p2-label" for="ctMessage">Message *</label>
+            <textarea class="p2-input" id="ctMessage" rows="4" placeholder="Write your question or message"></textarea>
+            <!-- Honeypot: hidden from people, bots fill it and get filtered -->
+            <div class="p2-hp" aria-hidden="true">
+              <label>Leave this field empty
+                <input id="ctWebsite" type="text" name="website" tabindex="-1" autocomplete="off">
+              </label>
+            </div>
+            <p class="p2-msg" id="ctMsg" role="status"></p>
+            <button class="btn btn-primary" id="ctSend" type="submit" style="padding:13px 26px">Send message</button>
+            <p class="p2-note">Prefer email? Write to <a href="mailto:support@swiftpos.cv">support@swiftpos.cv</a>.</p>
+          </form>
+        </div>
+      </div>
+    </section>
   </main>
 
   <footer id="contact">
@@ -1128,5 +1197,6 @@
   <script src="./js/site-config.js"></script>
   <script src="./js/account.js"></script>
   <script src="./js/buy.js"></script>
+  <script src="./js/contact.js"></script>
 </body>
 </html>
