@@ -978,7 +978,7 @@
       .then(function (blob) {
         var url = URL.createObjectURL(blob);
         var a = document.createElement('a');
-        a.href = url; a.download = no + '.html';
+        a.href = url; a.download = 'SwiftPOS-Invoice-' + no + '.pdf';
         document.body.appendChild(a); a.click(); a.remove();
         setTimeout(function () { URL.revokeObjectURL(url); }, 4000);
       })
