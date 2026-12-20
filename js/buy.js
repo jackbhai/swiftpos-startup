@@ -313,7 +313,9 @@
     box.setAttribute('role', 'dialog'); box.setAttribute('aria-modal', 'true');
     back.appendChild(box); document.body.appendChild(back);
     document.body.style.overflow = 'hidden';
+    var locked = false;
     function close() {
+      if (locked) return; /* payment in flight: sheet cannot be dismissed */
       document.removeEventListener('keydown', onKey, true);
       back.remove(); document.body.style.overflow = '';
     }
@@ -329,7 +331,7 @@
     }
     document.addEventListener('keydown', onKey, true);
     back.addEventListener('click', function (e) { if (e.target === back) close(); });
-    return { back: back, box: box, close: close };
+    return { back: back, box: box, close: close, setLocked: function (v) { locked = !!v; } };
   }
   function helpText() {
     return el('p', 'color:#7e948c;font-size:12.5px;text-align:center;margin:13px 0 0;line-height:1.55',
@@ -429,6 +431,7 @@
     var isFree = Number(plan.price) === 0; /* targeted ₹0 special plan only */
     var appliedCoupon = '';
     var finalPrice = Number(plan.price);
+    var quotePrice = null; /* server quote (credit/discount) — coupon failure must not lose it */
 
     /* ---- fields (built once, values survive step changes) ---- */
     function mkInput(placeholder, autocomplete, inputMode) {
@@ -667,13 +670,14 @@
                 : 'CGST ' + inr(g.cgst) + ' + SGST ' + inr(g.sgst)) +
               ' = ' + inr(g.total));
           }
+          if (q.finalAmount != null) quotePrice = Number(q.finalAmount);
           if (q.finalAmount != null && !appliedCoupon) {
             finalPrice = Number(q.finalAmount);
             totalEl.textContent = inr(finalPrice);
             payBtn.textContent = payLabel();
           }
           quoteMsg.textContent = bits.join(' · ');
-        }).catch(function () { /* quote is a nicety, never a blocker */ });
+        }).catch(function () { quoteMsg.textContent = 'The final amount is confirmed by our server before payment — nothing extra is charged.'; });
       }
 
       var couponMsg = el('p', 'color:#9fb3ad;font-size:13px;margin:7px 0 0;min-height:16px');
@@ -684,6 +688,15 @@
         couponRow.appendChild(coupon); couponRow.appendChild(couponBtn);
         box.appendChild(couponRow);
         box.appendChild(couponMsg);
+        coupon.addEventListener('input', function () {
+          if (!appliedCoupon) return;
+          appliedCoupon = '';
+          finalPrice = quotePrice != null ? quotePrice : Number(plan.price);
+          totalEl.textContent = inr(finalPrice);
+          payBtn.textContent = payLabel();
+          couponMsg.style.color = '#9fb3ad';
+          couponMsg.textContent = 'Coupon changed — tap Apply to check the new code.';
+        });
         couponBtn.onclick = function () {
           var code = coupon.value.trim();
           if (!code) { couponMsg.textContent = 'Enter a coupon code first.'; return; }
@@ -695,7 +708,7 @@
             if (d.finalPrice != null) { finalPrice = Number(d.finalPrice); totalEl.textContent = inr(finalPrice); }
             payBtn.textContent = payLabel();
           }).catch(function (e) {
-            appliedCoupon = ''; finalPrice = Number(plan.price);
+            appliedCoupon = ''; finalPrice = quotePrice != null ? quotePrice : Number(plan.price);
             couponMsg.style.color = '#ffb4a2';
             couponMsg.textContent = e.message;
             totalEl.textContent = inr(finalPrice);
@@ -704,7 +717,7 @@
         };
       }
 
-      var msg = el('p', CSS.msg);
+      var msg = el('p', CSS.msg); msg.setAttribute('aria-live', 'polite');
       function payLabel() { return isFree ? 'Activate this plan' : 'Pay ' + inr(finalPrice) + ' securely'; }
       var payBtn = el('button', CSS.btn, payLabel());
       var back = el('button', CSS.ghost, 'Back to shop details');
@@ -741,7 +754,7 @@
         };
         if (setup.state) details.state = setup.state;
         if (setup.gstin) details.customerGstin = setup.gstin;
-        var code = appliedCoupon || coupon.value.trim();
+        var code = appliedCoupon; /* only a validated coupon is sent */
         if (code && !isFree) details.couponCode = code;
         payBtn.disabled = true; payBtn.textContent = 'Creating order...'; msg.textContent = '';
         termsVersion().then(function (ver) {
@@ -782,10 +795,16 @@
   function payOrderInSheet(sheet, order, details) {
     if (order.mode === 'free') { showSuccess(sheet, order, details); return Promise.resolve(order); }
     if (order.mode === 'test') return showTestCheckout(sheet, order, details);
-    if (order.gateway === 'cashfree' || order.mode === 'cashfree') {
-      return loadCashfree().then(function () { return openCashfree(sheet, order, details); });
-    }
-    return loadCheckout().then(function () { return openRazorpay(sheet, order, details); });
+    /* Gateway window open = sheet locked, so a stray tap/Esc cannot
+       strand a payment mid-flight. Success unlocks in showSuccess. */
+    if (sheet.setLocked) sheet.setLocked(true);
+    var run = (order.gateway === 'cashfree' || order.mode === 'cashfree')
+      ? loadCashfree().then(function () { return openCashfree(sheet, order, details); })
+      : loadCheckout().then(function () { return openRazorpay(sheet, order, details); });
+    return run.catch(function (e) {
+      if (sheet.setLocked) sheet.setLocked(false);
+      throw e;
+    });
   }
 
   function showTestCheckout(sheet, order, details) {
@@ -911,6 +930,7 @@
   }
 
   function showSuccess(sheet, res, details) {
+    if (sheet.setLocked) sheet.setLocked(false);
     var box = sheet.box;
     box.innerHTML = '';
     if (res.mode === 'test') box.appendChild(testBadge('TEST MODE — no real money charged'));

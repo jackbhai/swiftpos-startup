@@ -24,9 +24,13 @@
     pro_year: '3 devices. Save ₹1,989 a year — almost 4 months’ worth.',
     lifetime: '3 devices. Pay once, never renew again.'
   };
+  /* False-claim guard: sync runs on the customer's own database and AI
+     uses the customer's own key, so panel copy promising included
+     "cloud sync" / "AI assistant" never reaches the page. */
+  var MISLEADING = /cloud sync|ai assistant|sync included|ai included/i;
   function englishBlurb(plan) {
     if (!plan) return '';
-    if (plan.blurb && !isHinglish(plan.blurb) && !promisesFree(plan.blurb)) return plan.blurb;
+    if (plan.blurb && !isHinglish(plan.blurb) && !promisesFree(plan.blurb) && !MISLEADING.test(plan.blurb)) return plan.blurb;
     if (PLAN_BLURB_EN[plan.id]) return PLAN_BLURB_EN[plan.id];
     var d = Number(plan.devices) || 0;
     return d ? d + (d === 1 ? ' device' : ' devices') + ' · full SwiftPOS for your shop'
@@ -128,6 +132,51 @@
         ld.textContent = JSON.stringify(data);
       }
     } catch (e) {}
+    /* Stats linkage: panel may send cfg.stats {features, shopTypes, tests};
+       until it does, the documented static numbers stay. */
+    if (cfg.stats && typeof cfg.stats === 'object') {
+      document.querySelectorAll('[data-stat]').forEach(function (el) {
+        var v = cfg.stats[el.getAttribute('data-stat')];
+        if (v != null && String(v).trim()) {
+          el.textContent = v;
+          if (el.hasAttribute('data-count')) el.setAttribute('data-count', String(v).replace(/[^0-9]/g, ''));
+        }
+      });
+    }
+    /* ROI + comparison maths recomputed from panel plan prices. */
+    if (Array.isArray(cfg.plans)) {
+      var byId = {};
+      cfg.plans.forEach(function (p) { if (p && p.id) byId[p.id] = p; });
+      var pm = byId.pro_month, py = byId.pro_year, tr = byId.trial, lt = byId.lifetime;
+      if (py && py.price != null) window.SwiftPOS.yearlyPrice = Number(py.price);
+      if (pm && py && pm.price != null && py.price != null) {
+        var save = Number(pm.price) * 12 - Number(py.price);
+        var perDay = Math.round(Number(py.price) / 365);
+        var months = Number(pm.price) ? (save / Number(pm.price)) : 0;
+        var badge = document.querySelector('[data-roi-badge]');
+        if (badge && save > 0) badge.textContent = 'Save ' + inr(save) + '/yr · almost ' +
+          Math.round(months) + ' months’ worth · ~' + inr(perDay) + '/day';
+        var line = document.querySelector('[data-roi-line]');
+        if (line && save > 0) line.innerHTML = 'Pro Yearly is ' + inr(py.price) + ' a year — about ' +
+          '<b style="color:var(--text)">' + inr(perDay) + ' a day</b>. Monthly ' + inr(pm.price) +
+          ' × 12 = ' + inr(Number(pm.price) * 12) + ', so Yearly saves exactly ' +
+          '<b style="color:var(--text)">' + inr(save) + '</b> — almost ' + Math.round(months) +
+          ' months’ worth of monthly payments.';
+      }
+      var cmp = {
+        trial: tr && tr.price != null ? inr(tr.price) + ' / ' + (tr.durationDays || 5) + ' days' : '',
+        pro_month: pm && pm.price != null ? inr(pm.price) + ' / month' : '',
+        pro_year: py && py.price != null ? inr(py.price) + ' / year (about ' + inr(Math.round(Number(py.price) / 365)) + '/day)' : '',
+        lifetime: lt && lt.price != null ? inr(lt.price) + ' one-time' : ''
+      };
+      document.querySelectorAll('[data-cmp-price]').forEach(function (el) {
+        var v = cmp[el.getAttribute('data-cmp-price')];
+        if (v) el.textContent = v;
+      });
+      var model = document.querySelector('[data-cmp-model]');
+      if (model && tr && pm) model.textContent = inr(tr.price) + ' for a ' + (tr.durationDays || 5) +
+        '-day test, then from ' + inr(pm.price) + '/month or pay once for Lifetime';
+    }
     window.SwiftPOS.config = cfg;
     window.SwiftPOS.plans = Array.isArray(cfg.plans) ? cfg.plans : null;
     try { document.dispatchEvent(new CustomEvent('swiftpos:config', { detail: cfg })); } catch (e) {}
@@ -241,13 +290,13 @@
           var item = document.createElement('div');
           item.className = 'faq-item' + (i === 0 ? ' open' : '');
           var btn = document.createElement('button');
-          btn.type = 'button'; btn.className = 'faq-q';
+          btn.type = 'button'; btn.className = 'faq-q'; btn.setAttribute('aria-expanded', i === 0 ? 'true' : 'false');
           var span = document.createElement('span'); span.textContent = q;
           btn.appendChild(span);
           btn.insertAdjacentHTML('beforeend', '<svg class="svg-ic" viewBox="0 0 24 24"><polyline points="6 9 12 15 18 9"/></svg>');
           var ans = document.createElement('div');
           ans.className = 'faq-a'; ans.textContent = a;
-          btn.addEventListener('click', function () { item.classList.toggle('open'); });
+          btn.addEventListener('click', function () { var open = item.classList.toggle('open'); btn.setAttribute('aria-expanded', open ? 'true' : 'false'); });
           item.appendChild(btn); item.appendChild(ans);
           grid.appendChild(item);
         });

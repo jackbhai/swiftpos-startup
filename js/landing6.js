@@ -139,6 +139,8 @@
       return '<button type="button" role="tab" data-plan-tab="' + t.id + '" aria-selected="false">' +
         t.label + '<small>' + t.sub + '</small></button>';
     }).join('');
+    grid.setAttribute('role', 'radiogroup');
+    grid.setAttribute('aria-label', 'SwiftPOS plans');
     grid.parentNode.insertBefore(toggle, grid);
     var glide = toggle.querySelector('.pt-glide');
 
@@ -305,6 +307,13 @@
     function renderMeter() {
       var m = priceOf(cardFor('pro_month'));
       var y = priceOf(cardFor('pro_year'));
+      /* Toggle 'save %' recomputed from live card prices, never fixed. */
+      var yTab = toggle.querySelector('[data-plan-tab="pro_year"] small');
+      if (yTab && m && y && y < m * 12)
+        yTab.textContent = 'save ' + Math.round(((m * 12 - y) / (m * 12)) * 100) + '%';
+      var tTab = toggle.querySelector('[data-plan-tab="trial"] small');
+      var tPrice = priceOf(cardFor('trial'));
+      if (tTab && tPrice != null) tTab.textContent = inr(tPrice) + ' · 5 days';
       if (!m || !y || y >= m * 12) { meter.style.display = 'none'; return; }
       meter.style.display = '';
       var save = m * 12 - y;

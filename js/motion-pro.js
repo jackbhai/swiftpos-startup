@@ -382,7 +382,10 @@
     if (lbTitle) lbTitle.textContent = cur.title;
     if (lbSub) lbSub.textContent = cur.sub || 'Actual SwiftPOS screen · tap outside or press Esc to close';
     lb.classList.add('on');
+    lb.removeAttribute('inert');
     lb.setAttribute('aria-hidden', 'false');
+    var closeBtn = document.getElementById('spLbClose');
+    if (closeBtn) closeBtn.focus();
     document.body.style.overflow = 'hidden';
     var showNav = lbItems.length > 1 ? '' : 'none';
     var pBtn = document.getElementById('spLbPrev'), nBtn = document.getElementById('spLbNext');
@@ -393,6 +396,7 @@
     if (!lb || !lb.classList.contains('on')) return;
     lb.classList.remove('on');
     lb.setAttribute('aria-hidden', 'true');
+    lb.setAttribute('inert', '');
     document.body.style.overflow = '';
   }
   if (lb) {

@@ -80,6 +80,10 @@
     var n = gstRegistered() ? 'tax invoice (GST included)' : 'payment receipt';
     return cap ? n[0].toUpperCase() + n.slice(1) : n;
   }
+  function docNamePlural(cap) {
+    var n = gstRegistered() ? 'tax invoices (GST included)' : 'payment receipts';
+    return cap ? n[0].toUpperCase() + n.slice(1) : n;
+  }
   function openSheet() {
     var back = el('div', CSS.back);
     back.className = 'sp-sheet-back';
@@ -106,8 +110,12 @@
     back.addEventListener('click', function (e) { if (e.target === back) close(); });
     return { back: back, box: box, close: close };
   }
+  var fieldSeq = 0;
   function field(box, labelText, input) {
-    box.appendChild(el('label', CSS.label, labelText));
+    var lab = el('label', CSS.label, labelText);
+    if (!input.id) input.id = 'acc-auth-' + (++fieldSeq);
+    lab.htmlFor = input.id;
+    box.appendChild(lab);
     box.appendChild(input);
     return input;
   }
@@ -129,7 +137,7 @@
 
       box.appendChild(el('h3', CSS.h, opts.title || 'Your SwiftPOS account'));
       box.appendChild(el('p', CSS.sub, opts.subtitle ||
-        'Log in or create an account. Your plan, licence key, invoices and devices stay safe in your account.'));
+        'Log in or create an account. Your plan, licence key, payment receipts and devices stay safe in your account.'));
 
       var googleBtn = el('button', CSS.google, 'Continue with Google');
       googleBtn.style.display = 'none';
@@ -157,7 +165,7 @@
       pass.type = 'password'; pass.placeholder = 'At least 8 characters';
       box.appendChild(passWrap);
 
-      var msg = el('p', CSS.msg);
+      var msg = el('p', CSS.msg); msg.setAttribute('aria-live', 'polite');
       var submit = el('button', CSS.btn, 'Log in');
       var forgot = el('button', CSS.ghost, 'Forgot password?');
       var cancelBtn = el('button', CSS.ghost, 'Close');
@@ -306,9 +314,9 @@
     root.innerHTML =
       '<div class="acc-card acc-narrow"><h2>Set a new password</h2>' +
       '<p class="acc-muted">Choose a new password for your SwiftPOS account.</p>' +
-      '<label class="acc-label">New password</label>' +
+      '<label class="acc-label" for="accResetPass">New password</label>' +
       '<input class="acc-input" id="accResetPass" type="password" autocomplete="new-password" placeholder="At least 8 characters">' +
-      '<p class="acc-msg" id="accResetMsg"></p>' +
+      '<p class="acc-msg" id="accResetMsg" aria-live="polite"></p>' +
       '<button class="acc-btn" id="accResetBtn">Save new password</button></div>';
     document.getElementById('accResetBtn').onclick = function () {
       var pass = document.getElementById('accResetPass').value;
@@ -326,8 +334,8 @@
   function renderSignedOut(root, notice) {
     root.innerHTML =
       '<div class="acc-card acc-narrow"><h2>Log in to SwiftPOS</h2>' +
-      '<p class="acc-muted">Manage your subscription, licence key, devices and invoices from one place. ' +
-      'New here? Create an account first — buying a plan needs an account so your key and invoices stay safe.</p>' +
+      '<p class="acc-muted">Manage your subscription, licence key, devices and payment receipts from one place. ' +
+      'New here? Create an account first — buying a plan needs an account so your key and receipts stay safe.</p>' +
       (notice ? '<p class="acc-ok">' + esc(notice) + '</p>' : '') +
       '<button class="acc-btn" id="accLoginBtn">Log in</button>' +
       '<button class="acc-ghost" id="accSignupBtn">Create account</button>' +
@@ -386,17 +394,29 @@
         '<p class="acc-muted">' + esc(cust.email) +
         (cust.emailVerified ? ' · Email verified' : ' · Email not verified yet') +
         (cust.shop ? ' · ' + esc(cust.shop) : '') + '</p></div>' +
-        '<button class="acc-ghost acc-inline" id="accLogout">Log out</button></div>';
+        '<span><a class="acc-btn acc-inline" href="https://app.swiftpos.cv" target="_blank" rel="noopener" style="text-decoration:none">Open the app</a> ' +
+        '<button class="acc-ghost acc-inline" id="accLogout">Log out</button></span></div>';
+      if (!cust.emailVerified) {
+        html += '<div class="acc-card"><p class="acc-muted"><b>Your email is not verified yet.</b> ' +
+          'Verification keeps your licence key and receipts recoverable. Check your inbox for the verification link, or send a fresh one.</p>' +
+          '<button class="acc-ghost acc-inline" id="accResendVerify">Resend verification email</button></div>';
+      }
       if (notice) html += '<p class="acc-ok">' + esc(notice) + '</p>';
-      html += '<p class="acc-msg" id="accMsg"></p>';
+      html += '<p class="acc-msg" id="accMsg" aria-live="polite"></p>';
 
       html += '<h3 class="acc-h3">Your subscription</h3>';
       if (!licences.length) {
-        html += '<div class="acc-card"><p class="acc-muted">No plan yet. Test the full app for <b>5 days for ₹10</b> — ' +
-          'full access on 3 devices, once per account. When the test ends, your data stays visible and exportable, ' +
-          'and if you upgrade, your remaining days are adjusted. Plans then start at ₹499 a month, every plan covers 3 devices, ' +
+        var trialPlan = plans.filter(function (x) { return x.id === 'trial'; })[0] || TRIAL_PLAN;
+        var monthPlan = plans.filter(function (x) { return x.id === 'pro_month'; })[0];
+        html += '<div class="acc-card"><p class="acc-muted">No plan yet. Test the full app for <b>' +
+          (trialPlan.durationDays || 5) + ' days for ' + inr(trialPlan.price) + '</b> — ' +
+          'full access on ' + (trialPlan.devices || 3) + ' devices, once per account. When the test ends, your data stays visible and exportable, ' +
+          'and if you upgrade, your remaining days are adjusted.' +
+          (monthPlan ? ' Plans then start at ' + inr(monthPlan.price) + ' a month,' : '') +
+          ' every plan covers ' + (trialPlan.devices || 3) + ' devices, ' +
           'and your licence key and ' + docName() + ' are saved here and emailed to you.</p>' +
-          '<button class="acc-btn acc-inline" id="accTrialBtn">Test 5 days for ₹10</button> ' +
+          '<button class="acc-btn acc-inline" id="accTrialBtn">Test ' + (trialPlan.durationDays || 5) +
+          ' days for ' + inr(trialPlan.price) + '</button> ' +
           '<a class="acc-ghost acc-link-btn" href="./index.html#pricing">See plans and buy</a> ' +
           '<a class="acc-ghost acc-link-btn" href="./index.html#demo">Try the live demo</a></div>';
       }
@@ -414,7 +434,7 @@
           '<div><span class="acc-muted">Licence key</span><b>••••-••••-••••-' + esc(lic.keyLast4 || '----') + '</b></div>' +
           '<div><span class="acc-muted">Devices</span><b>' + (lic.devicesUsed != null ? lic.devicesUsed : (lic.devices || []).length) +
           ' / ' + esc(lic.deviceLimit != null ? lic.deviceLimit : '-') + '</b></div>' +
-          (lic.invoiceNo ? '<div><span class="acc-muted">Invoice</span><b>' + esc(lic.invoiceNo) + '</b></div>' : '') +
+          (lic.invoiceNo ? '<div><span class="acc-muted">' + docName(true) + '</span><b>' + esc(lic.invoiceNo) + '</b></div>' : '') +
           '</div>' + (isTrialLic(lic) ? trialNote(lic) : '');
         if ((lic.devices || []).length) {
           html += '<div class="acc-devices"><span class="acc-muted">Active devices</span>';
@@ -436,13 +456,8 @@
           '</div><div class="acc-panel" data-panel></div></div>';
       });
 
-      html += '<div id="accPlans"></div>';
-      html += '<div id="accSetup"></div>';
-      html += '<div id="accDataSetup"></div>';
-      html += '<div id="accSupport"></div>';
-
-      html += '<h3 class="acc-h3">Invoices</h3><div class="acc-card">';
-      if (!invoices.length) html += '<p class="acc-muted">No invoices yet.</p>';
+      html += '<h3 class="acc-h3">' + docNamePlural(true) + '</h3><div class="acc-card">';
+      if (!invoices.length) html += '<p class="acc-muted">No ' + docNamePlural() + ' yet.</p>';
       invoices.forEach(function (inv) {
         html += '<div class="acc-row acc-line"><span><b>' + esc(inv.no) + '</b> · ' + esc(inv.planLabel || '') +
           ' <span class="acc-muted">' + esc(fmtDate(inv.createdAt)) + '</span></span>' +
@@ -464,6 +479,12 @@
         });
       });
       html += '</div>';
+      html += '<div id="accQrDues"></div>';
+      html += '<div id="accPlans"></div>';
+      html += '<div id="accSetup"></div>';
+      html += '<div id="accDataSetup"></div>';
+      html += '<div id="accSupport"></div>';
+      html += '<div id="accSettings"></div>';
       html += '<p class="acc-muted acc-small">Legal: <a href="https://admin.swiftpos.cv/terms">Terms of Service</a> · ' +
         '<a href="https://admin.swiftpos.cv/privacy">Privacy Policy</a> · ' +
         '<a href="https://admin.swiftpos.cv/refund">Refund / Cancellation Policy</a>' +
@@ -479,10 +500,27 @@
         if (window.SwiftPOS.buy) window.SwiftPOS.buy.openForm('trial');
         else location.href = './index.html#pricing';
       };
+      var resendBtn = document.getElementById('accResendVerify');
+      if (resendBtn) resendBtn.onclick = function () {
+        resendBtn.disabled = true; resendBtn.textContent = 'Sending...';
+        api('/api/customer/resend-verification', { body: {} }).then(function (d) {
+          resendBtn.textContent = 'Verification email sent';
+          var m = document.getElementById('accMsg');
+          if (m) { m.className = 'acc-ok'; m.textContent = (d && d.message) || 'A fresh verification link has been sent to ' + cust.email + '.'; }
+        }).catch(function (e) {
+          resendBtn.disabled = false; resendBtn.textContent = 'Resend verification email';
+          var m = document.getElementById('accMsg');
+          if (m) { m.className = 'acc-msg'; m.textContent = e.status === 404
+            ? 'Resend is not available yet — write to ' + supportEmail() + ' and we will verify your email.'
+            : e.message; }
+        });
+      };
+      loadQrDuesSection(cust);
       loadPlansSection(cust, licences);
       loadSetupSection(cust);
       loadDataSetupSection(cust, licences);
       loadSupportSection(cust);
+      renderAccountSettings(cust, root);
     }).catch(function (e) {
       if (e.status === 401) { setToken(''); meCache = null; renderSignedOut(root); return; }
       root.innerHTML = '<div class="acc-card"><p class="acc-msg">' + esc(e.message) + '</p>' +
@@ -600,16 +638,20 @@
     var couponInput = panel.querySelector('[data-coupon]');
     var couponMsg = panel.querySelector('[data-coupon-msg]');
     var appliedCoupon = '';
+    /* Coupon is validated against the plan actually chosen (below), not
+       the first plan in the list. Apply only records the code. */
     panel.querySelector('[data-coupon-apply]').onclick = function () {
       var code = couponInput.value.trim();
       if (!code) { couponMsg.textContent = 'Enter a coupon code first.'; return; }
-      api('/api/payment/coupon/validate', { body: { code: code, plan: choices[0].id } })
-        .then(function (d) {
-          appliedCoupon = d.code || code;
-          couponMsg.textContent = 'Coupon applied: ' + inr(d.discount) + ' off. Final price is confirmed at payment.';
-        })
-        .catch(function (e) { appliedCoupon = ''; couponMsg.textContent = e.message; });
+      appliedCoupon = code;
+      couponMsg.textContent = 'Coupon noted — it will be checked against the plan you pick, before any payment.';
     };
+    couponInput.addEventListener('input', function () {
+      if (appliedCoupon && couponInput.value.trim() !== appliedCoupon) {
+        appliedCoupon = '';
+        couponMsg.textContent = 'Coupon changed — tap Apply, then pick your plan.';
+      }
+    });
     panel.querySelectorAll('[data-plan]').forEach(function (btn) {
       btn.onclick = function () {
         var planId = btn.getAttribute('data-plan');
@@ -620,10 +662,24 @@
           return;
         }
         var body = { plan: planId };
-        var code = appliedCoupon || couponInput.value.trim();
+        var code = appliedCoupon;
         if (code) body.couponCode = code;
         var sendOrder = function () {
-          return api('/api/customer/licences/' + encodeURIComponent(lic.id) + '/' + act, { body: body });
+          var proceed = function () {
+            return api('/api/customer/licences/' + encodeURIComponent(lic.id) + '/' + act, { body: body });
+          };
+          if (!code) return proceed();
+          return api('/api/payment/coupon/validate', { body: { code: code, plan: planId } })
+            .then(function (d) {
+              body.couponCode = d.code || code;
+              couponMsg.textContent = 'Coupon applied: ' + inr(d.discount) + ' off this plan.';
+              return proceed();
+            })
+            .catch(function (e) {
+              appliedCoupon = '';
+              couponMsg.textContent = 'Coupon not valid for this plan: ' + e.message + ' Nothing was charged.';
+              throw new Error('coupon_invalid');
+            });
         };
         (window.SwiftPOS && window.SwiftPOS.buy && window.SwiftPOS.buy.termsVersion
           ? window.SwiftPOS.buy.termsVersion().then(function (ver) {
@@ -640,7 +696,7 @@
           .catch(function (e) {
             btn.disabled = consent ? !consent.ticked() : false;
             btn.textContent = act === 'renew' ? 'Renew' : 'Upgrade';
-            if (e.message !== 'cancelled') say(e.message);
+            if (e.message !== 'cancelled' && e.message !== 'coupon_invalid') say(e.message);
           });
       };
     });
@@ -683,6 +739,173 @@
     box.querySelector('[data-retry]').onclick = retry;
   }
   function digitsOf(v) { return String(v || '').replace(/\D/g, '').replace(/^91(?=\d{10}$)/, ''); }
+  var labelSeq = 0;
+  function wireLabels(box) {
+    if (!box) return;
+    box.querySelectorAll('label.acc-label').forEach(function (lab) {
+      if (lab.htmlFor) return;
+      var input = lab.nextElementSibling;
+      if (!input || !/INPUT|SELECT|TEXTAREA/.test(input.tagName))
+        input = lab.parentElement ? lab.parentElement.querySelector('input,select,textarea') : null;
+      if (!input) return;
+      if (!input.id) input.id = 'acc-f-' + (++labelSeq);
+      lab.htmlFor = input.id;
+    });
+    box.querySelectorAll('.acc-msg,.acc-ok').forEach(function (m) { m.setAttribute('aria-live', 'polite'); });
+  }
+
+  /* ---------- QR menu service dues ----------
+     QR menu ordering runs through the SwiftPOS relay; a small service
+     charge on QR sales is added up at the end of each day. Dues get a
+     few days of grace; if they stay unpaid only the QR service pauses —
+     POS billing is never affected. Payment reuses the buy/renew gateway
+     path: POST /api/customer/qr-pay returns the same order shape and
+     SwiftPOS.buy.payOrder opens Razorpay/Cashfree and verifies through
+     /api/payment/verify. No QR usage (no shops) hides the section. */
+  function inrExact(n) {
+    return '₹' + Number(n || 0).toLocaleString('en-IN',
+      { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+  }
+  function fmtDay(v) {
+    var m = /^(\d{4})-(\d{2})-(\d{2})/.exec(String(v || ''));
+    if (!m) return fmtDate(v);
+    var d = new Date(Number(m[1]), Number(m[2]) - 1, Number(m[3]));
+    var opts = { day: 'numeric', month: 'short' };
+    if (Number(m[1]) !== new Date().getFullYear()) opts.year = 'numeric';
+    return d.toLocaleDateString('en-IN', opts);
+  }
+  function loadQrDuesSection(cust, notice) {
+    var box = document.getElementById('accQrDues');
+    if (!box) return;
+    api('/api/customer/qr-dues').then(function (d) {
+      renderQrDues(box, cust, d || {}, notice);
+    }).catch(function (e) {
+      /* Endpoint not live yet / no QR service on this account: stay hidden
+         instead of showing every customer an error card. */
+      if (e.status === 404) { box.innerHTML = ''; return; }
+      sectionError(box, 'QR Menu Service', e, function () { loadQrDuesSection(cust); });
+    });
+  }
+  function renderQrDues(box, cust, d, notice) {
+    var shops = (d.shops || []).filter(function (s) { return s && (s.code || s.shop); });
+    if (!shops.length) { box.innerHTML = ''; return; }
+    var total = Number(d.totalPending);
+    if (!(total >= 0)) total = shops.reduce(function (a, s) { return a + (Number(s.pending) || 0); }, 0);
+    var due = total > 0.004;
+    var pct = Number(d.servicePct);
+    var pctText = pct > 0 ? String(Math.round(pct * 100) / 100) + '%' : '';
+
+    var html = '<h3 class="acc-h3">QR Menu Service</h3><div class="acc-card">' +
+      '<div class="acc-row"><div style="flex:1 1 300px;min-width:0"><b class="acc-plan">QR ordering dues</b> ' +
+      (due ? '<span class="acc-badge acc-badge-bad">Payment due</span>'
+           : '<span class="acc-badge acc-badge-ok">No dues</span>') +
+      '<p class="acc-muted">' +
+      (pctText ? 'A ' + esc(pctText) + ' service charge applies to orders placed through your QR menu. ' : '') +
+      'Charges are added up at the end of each day, with a few days of grace to clear them. ' +
+      'If dues stay unpaid, only the QR menu service pauses — your POS billing is never affected.</p></div>' +
+      '<div class="acc-qr-total"><span class="acc-muted">Total pending</span>' +
+      '<span class="acc-qr-amount' + (due ? ' acc-qr-amount-due' : '') + '">' + inrExact(total) + '</span></div></div>';
+    if (notice) html += '<p class="acc-ok">' + esc(notice) + '</p>';
+
+    shops.forEach(function (s) {
+      var pending = Number(s.pending) || 0;
+      var suspended = !!s.suspended;
+      var grace = s.graceLeftDays == null ? null : Number(s.graceLeftDays);
+      html += '<div class="acc-qr-shop"><div class="acc-row"><span><b>' + esc(s.shop || 'Shop') + '</b> ' +
+        (s.code ? '<span class="acc-qr-code">' + esc(s.code) + '</span> ' : '') +
+        (suspended ? '<span class="acc-badge acc-badge-bad">QR paused</span>'
+          : pending > 0.004 ? '<span class="acc-badge acc-badge-warn">Dues pending</span>'
+          : '<span class="acc-badge acc-badge-ok">All clear</span>') +
+        '</span><span class="acc-muted">Pending <b style="color:var(--ink)">' + inrExact(pending) + '</b></span></div>';
+      if (suspended) {
+        html += '<p class="acc-qr-banner acc-qr-banner-bad"><b>QR service paused — pay dues to restart. ' +
+          'Your POS billing is unaffected.</b></p>';
+      } else if (pending > 0.004 && grace != null && grace >= 0) {
+        html += '<p class="acc-qr-banner acc-qr-banner-warn"><b>' +
+          (grace === 0 ? 'Grace period ends today.' :
+            'Grace period: ' + grace + (grace === 1 ? ' day' : ' days') + ' left to clear these dues.') +
+          '</b> After that, only the QR menu service will pause until the dues are paid — ' +
+          'your POS billing keeps working as usual.</p>';
+      }
+      var days = (s.days || []).slice().sort(function (a, b) {
+        return String(b.day || '').localeCompare(String(a.day || ''));
+      });
+      if (days.length) {
+        html += '<div class="acc-qr-table-wrap"><table class="acc-qr-table"><thead><tr>' +
+          '<th>Day</th><th>QR sales</th><th>Orders</th><th>Charge</th><th>Status</th>' +
+          '</tr></thead><tbody>';
+        days.forEach(function (day) {
+          html += '<tr><td>' + esc(fmtDay(day.day)) + '</td>' +
+            '<td>' + inrExact(day.sales) + '</td>' +
+            '<td>' + esc(day.orders != null ? day.orders : '-') + '</td>' +
+            '<td>' + inrExact(day.charge) + '</td>' +
+            '<td>' + (day.paid ? '<span class="acc-badge acc-badge-ok">Paid</span>'
+                                : '<span class="acc-badge acc-badge-warn">Pending</span>') + '</td></tr>';
+        });
+        html += '</tbody></table></div>';
+      }
+      html += '</div>';
+    });
+
+    if (due) {
+      html += '<div class="acc-qr-pay-row">' +
+        '<button class="acc-btn" data-qr-pay>Pay dues ' + inrExact(total) + '</button>' +
+        '<span class="acc-muted acc-small">Secure payment by UPI, card or netbanking.' +
+        (shops.length > 1 ? ' One payment clears the dues of all shops above.' : '') + '</span></div>';
+    } else {
+      html += '<p class="acc-muted" style="margin-top:14px">Nothing to pay. Your QR menu service is running normally.</p>';
+    }
+    html += '<p class="acc-msg" data-qr-msg></p></div>';
+    box.innerHTML = html;
+
+    var payBtn = box.querySelector('[data-qr-pay]');
+    if (!payBtn) return;
+    var msg = box.querySelector('[data-qr-msg]');
+    msg.setAttribute('aria-live', 'polite');
+    var qrConsent = null;
+    if (window.SwiftPOS && window.SwiftPOS.buy && window.SwiftPOS.buy.consentBox) {
+      qrConsent = window.SwiftPOS.buy.consentBox(function (ticked) {
+        payBtn.disabled = !ticked;
+        payBtn.style.opacity = ticked ? '1' : '.45';
+      });
+      payBtn.closest('.acc-card').appendChild(qrConsent.node);
+      payBtn.disabled = true; payBtn.style.opacity = '.45';
+      window.SwiftPOS.buy.termsVersion();
+    }
+    payBtn.onclick = function () {
+      if (qrConsent && !qrConsent.ticked()) {
+        msg.textContent = 'Please tick the Terms & Conditions box first — payment needs your agreement.';
+        qrConsent.node.scrollIntoView({ behavior: 'smooth', block: 'center' });
+        return;
+      }
+      payBtn.disabled = true;
+      payBtn.textContent = 'Please wait...';
+      msg.textContent = '';
+      var qrSend = function (body) { return api('/api/customer/qr-pay', { body: body }); };
+      (window.SwiftPOS && window.SwiftPOS.buy && window.SwiftPOS.buy.termsVersion
+        ? window.SwiftPOS.buy.termsVersion().then(function (ver) {
+            return qrSend({ termsAccepted: true, termsVersion: ver });
+          })
+        : qrSend({}))
+        .then(function (order) {
+          if (window.SwiftPOS.buy && window.SwiftPOS.buy.payOrder) {
+            return window.SwiftPOS.buy.payOrder(order,
+              { email: cust.email || '', owner: cust.name || '', phone: cust.phone || '' });
+          }
+          throw new Error('Payment window could not load. Refresh the page and try again.');
+        })
+        .then(function () {
+          /* Verified by the gateway path — reload dues so the card shows
+             the cleared balance and any pause lifted. */
+          loadQrDuesSection(cust, 'Payment received — thank you. Your QR dues are updated below.');
+        })
+        .catch(function (e) {
+          payBtn.disabled = qrConsent ? !qrConsent.ticked() : false;
+          payBtn.textContent = 'Pay dues ' + inrExact(total);
+          if (e.message !== 'cancelled') msg.textContent = e.message;
+        });
+    };
+  }
 
   /* Plans available to this customer, including targeted private/custom
      plans (server-filtered; another customer's plan never appears). The
@@ -775,6 +998,7 @@
         optionsHtml(PRINTERS, s.printerType || 'none') + '</select>' +
       '<p class="acc-msg" data-msg></p>' +
       '<button class="acc-btn" data-save>Save shop details</button></div>';
+    wireLabels(box);
     var msg = box.querySelector('[data-msg]');
     box.querySelector('[data-save]').onclick = function () {
       var get = function (k) { return box.querySelector('[data-f="' + k + '"]').value.trim(); };
@@ -887,6 +1111,7 @@
       '<p class="acc-msg" data-ds-msg></p>' +
       '<button class="acc-btn" data-ds-send>Request data setup quote</button></div>';
     box.innerHTML = html;
+    wireLabels(box);
     var msg = box.querySelector('[data-ds-msg]');
     box.querySelector('[data-ds-send]').onclick = function () {
       var get = function (k) { var n = box.querySelector('[data-ds="' + k + '"]'); return n ? n.value.trim() : ''; };
@@ -1004,6 +1229,7 @@
       '<p class="acc-msg" data-sup-msg></p>' +
       '<button class="acc-btn" data-sup-send>Send support query</button></div>';
     box.innerHTML = html;
+    wireLabels(box);
     var msg = box.querySelector('[data-sup-msg]');
     box.querySelector('[data-sup-send]').onclick = function () {
       var subject = box.querySelector('[data-sup="subject"]').value.trim();
@@ -1022,19 +1248,104 @@
     };
   }
 
+  /* Account settings: password change, email change, account deletion.
+     Server endpoints: POST /api/customer/change-password,
+     POST /api/customer/change-email, DELETE /api/customer/account. */
+  function renderAccountSettings(cust, root) {
+    var box = document.getElementById('accSettings');
+    if (!box) return;
+    box.innerHTML =
+      '<h3 class="acc-h3">Account settings</h3><div class="acc-card">' +
+      '<p class="acc-muted">Signed in as <b>' + esc(cust.email || '') + '</b>' +
+      (cust.emailVerified ? ' · Email verified' : ' · Email not verified yet') + '</p>' +
+      '<label class="acc-label">Current password</label>' +
+      '<input class="acc-input" data-set="curPass" type="password" autocomplete="current-password" placeholder="Your current password">' +
+      '<div class="acc-grid2">' +
+        '<div><label class="acc-label">New password</label>' +
+        '<input class="acc-input" data-set="newPass" type="password" autocomplete="new-password" placeholder="At least 8 characters"></div>' +
+        '<div><label class="acc-label">Repeat new password</label>' +
+        '<input class="acc-input" data-set="newPass2" type="password" autocomplete="new-password" placeholder="Type it again"></div>' +
+      '</div>' +
+      '<button class="acc-ghost" data-set-pass>Change password</button>' +
+      '<label class="acc-label">New email address</label>' +
+      '<input class="acc-input" data-set="newEmail" type="email" inputmode="email" autocomplete="email" placeholder="you@example.com">' +
+      '<p class="acc-muted acc-small">Changing email needs your current password above. A verification link goes to the new address; your licence and receipts move with the account.</p>' +
+      '<button class="acc-ghost" data-set-email>Change email</button>' +
+      '<p class="acc-msg" data-set-msg></p></div>' +
+      '<div class="acc-card acc-danger"><b>Delete account</b>' +
+      '<p class="acc-muted">This permanently deletes your SwiftPOS account and login. Keep your licence key and ' +
+      docNamePlural() + ' safe first — after deletion you cannot recover them from here. ' +
+      'Type <b>DELETE</b> and your current password (above) to confirm.</p>' +
+      '<label class="acc-label">Type DELETE to confirm</label>' +
+      '<input class="acc-input" data-set="delConfirm" autocomplete="off" placeholder="DELETE">' +
+      '<button class="acc-danger-btn" data-set-delete>Delete my account permanently</button>' +
+      '<p class="acc-msg" data-del-msg></p></div>';
+    wireLabels(box);
+    var msg = box.querySelector('[data-set-msg]');
+    var delMsg = box.querySelector('[data-del-msg]');
+    function get(k) { var n = box.querySelector('[data-set="' + k + '"]'); return n ? n.value : ''; }
+    function fail(m, t) { m.className = 'acc-msg'; m.textContent = t; }
+    function ok(m, t) { m.className = 'acc-ok'; m.textContent = t; }
+    function notReady(m, e) {
+      fail(m, e.status === 404
+        ? 'This is not available yet — write to ' + supportEmail() + ' and we will do it for you.'
+        : e.message);
+    }
+    box.querySelector('[data-set-pass]').onclick = function () {
+      var cur = get('curPass'), nw = get('newPass'), nw2 = get('newPass2');
+      if (!cur) return fail(msg, 'Enter your current password first.');
+      if (nw.length < 8) return fail(msg, 'New password must be at least 8 characters.');
+      if (nw !== nw2) return fail(msg, 'The two new passwords do not match.');
+      var btn = this; btn.disabled = true; btn.textContent = 'Changing...';
+      api('/api/customer/change-password', { body: { currentPassword: cur, newPassword: nw } })
+        .then(function () {
+          btn.disabled = false; btn.textContent = 'Change password';
+          ok(msg, 'Password changed. Use the new password next time you log in.');
+        })
+        .catch(function (e) { btn.disabled = false; btn.textContent = 'Change password'; notReady(msg, e); });
+    };
+    box.querySelector('[data-set-email]').onclick = function () {
+      var cur = get('curPass'), em = get('newEmail').trim();
+      if (!cur) return fail(msg, 'Enter your current password first.');
+      if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(em)) return fail(msg, 'Enter a valid new email address.');
+      var btn = this; btn.disabled = true; btn.textContent = 'Changing...';
+      api('/api/customer/change-email', { body: { currentPassword: cur, newEmail: em } })
+        .then(function (d) {
+          btn.disabled = false; btn.textContent = 'Change email';
+          ok(msg, (d && d.message) || 'Email change started — check ' + em + ' for the verification link.');
+        })
+        .catch(function (e) { btn.disabled = false; btn.textContent = 'Change email'; notReady(msg, e); });
+    };
+    box.querySelector('[data-set-delete]').onclick = function () {
+      if (get('delConfirm').trim() !== 'DELETE') return fail(delMsg, 'Type DELETE exactly to confirm.');
+      if (!get('curPass')) return fail(delMsg, 'Enter your current password in the settings card above.');
+      if (!confirm('Permanently delete your SwiftPOS account? This cannot be undone.')) return;
+      var btn = this; btn.disabled = true; btn.textContent = 'Deleting...';
+      api('/api/customer/account', { method: 'DELETE', body: { currentPassword: get('curPass') } })
+        .then(function () {
+          setToken(''); meCache = null; updateNav();
+          renderSignedOut(root, 'Your account has been deleted. Thank you for trying SwiftPOS.');
+        })
+        .catch(function (e) {
+          btn.disabled = false; btn.textContent = 'Delete my account permanently';
+          notReady(delMsg, e);
+        });
+    };
+  }
+
   function downloadInvoice(no, say) {
     var headers = {};
     var t = token();
     if (t) headers.Authorization = 'Bearer ' + t;
     fetch(API + '/api/customer/invoices/' + encodeURIComponent(no), { headers: headers, credentials: 'include' })
       .then(function (r) {
-        if (!r.ok) throw new Error('Invoice download failed (' + r.status + ').');
+        if (!r.ok) throw new Error(docName(true) + ' download failed (' + r.status + ').');
         return r.blob();
       })
       .then(function (blob) {
         var url = URL.createObjectURL(blob);
         var a = document.createElement('a');
-        a.href = url; a.download = 'SwiftPOS-Invoice-' + no + '.pdf';
+        a.href = url; a.download = 'SwiftPOS-' + (gstRegistered() ? 'Tax-Invoice-' : 'Payment-Receipt-') + no + '.pdf';
         document.body.appendChild(a); a.click(); a.remove();
         setTimeout(function () { URL.revokeObjectURL(url); }, 4000);
       })

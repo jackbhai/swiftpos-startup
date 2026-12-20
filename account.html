@@ -3,11 +3,11 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>My Account — SwiftPOS Subscription, Licence &amp; Invoices</title>
-  <meta name="description" content="Log in to SwiftPOS to manage your subscription: plan, expiry, devices, renew or upgrade, licence key, activation link, invoices and payment history.">
+  <title>My Account — SwiftPOS Subscription, Licence &amp; Receipts</title>
+  <meta name="description" content="Log in to SwiftPOS to manage your subscription: plan, expiry, devices, renew or upgrade, licence key, activation link, payment receipts and payment history.">
   <link rel="canonical" href="https://swiftpos.cv/account">
   <meta property="og:title" content="My Account — SwiftPOS">
-  <meta property="og:description" content="Manage your SwiftPOS subscription, licence key, devices and invoices.">
+  <meta property="og:description" content="Manage your SwiftPOS subscription, licence key, devices and payment receipts.">
   <meta property="og:url" content="https://swiftpos.cv/account">
   <meta property="og:image" content="https://swiftpos.cv/assets/images/og-share.jpg">
   <meta property="og:image:width" content="1200">
@@ -16,10 +16,11 @@
   <meta property="og:site_name" content="SwiftPOS">
   <meta name="twitter:card" content="summary_large_image">
   <meta name="theme-color" content="#06101c">
-  <meta name="robots" content="index, follow">
+  <meta name="robots" content="noindex, nofollow">
   <link rel="icon" type="image/svg+xml" href="./assets/logo/favicon.svg">
   <link rel="icon" type="image/png" sizes="32x32" href="./assets/logo/favicon-32.png">
   <link rel="apple-touch-icon" sizes="180x180" href="./assets/logo/favicon-180.png">
+  <link rel="preload" href="./assets/fonts/plus-jakarta-sans.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="./css/fonts.css">
   <link rel="stylesheet" href="./css/styles.css">
   <link rel="stylesheet" href="./css/ultra-glass.css">
@@ -62,7 +63,7 @@
     .acc-ghost{display:inline-block;background:none;color:var(--ink-dim);border:1px solid var(--line-strong);border-radius:12px;padding:11px 18px;font-size:14.5px;font-weight:650;cursor:pointer;font-family:inherit;text-decoration:none;margin-top:12px}
     .acc-inline{margin-top:0}
     .acc-narrow .acc-btn,.acc-narrow .acc-ghost{display:block;width:100%;text-align:center;box-sizing:border-box}
-    .acc-mini{background:none;border:1px solid var(--line-strong);color:var(--ink-dim);border-radius:9px;padding:6px 13px;font-size:13px;font-weight:700;cursor:pointer;font-family:inherit}
+    .acc-mini{background:none;border:1px solid var(--line-strong);color:var(--ink-dim);border-radius:9px;padding:10px 14px;min-height:42px;font-size:13px;font-weight:700;cursor:pointer;font-family:inherit}
     .acc-mini:disabled{opacity:.5}
     .acc-label{display:block;font-size:12.5px;color:var(--muted);font-weight:650;margin:14px 0 5px}
     .acc-input{width:100%;box-sizing:border-box;background:var(--card-solid);color:var(--ink);border:1px solid var(--line-strong);border-radius:11px;padding:12px 13px;font-size:15px;font-family:inherit}
@@ -73,9 +74,32 @@
     .acc-panel{margin-top:8px}
     .acc-panel:empty{margin-top:0}
     .acc-foot{margin-top:40px;padding-top:18px;border-top:1px solid var(--line);color:var(--muted);font-size:13.5px;display:flex;gap:16px;flex-wrap:wrap}
-    .acc-foot a{color:inherit}
+    .acc-foot a{color:inherit;padding:8px 2px;display:inline-block}
+    .acc-danger{border-color:rgba(251,113,133,.5)!important}
+    .acc-danger-btn{background:rgba(225,29,72,.16);color:#fda4af;border:1px solid rgba(251,113,133,.6);border-radius:12px;padding:12px 20px;font-size:15px;font-weight:800;cursor:pointer;font-family:inherit;margin-top:12px;min-height:48px}
     .acc-grid2{display:grid;grid-template-columns:1fr 1fr;gap:0 12px}
     textarea.acc-input{resize:vertical;line-height:1.5}
+    /* QR menu service dues */
+    .acc-qr-total{display:flex;flex-direction:column;align-items:flex-end;gap:1px}
+    .acc-qr-amount{font-size:1.55rem;font-weight:850;letter-spacing:-.02em;line-height:1.15}
+    .acc-qr-amount-due{color:#fda4af}
+    .acc-qr-banner{border-radius:13px;padding:13px 15px;font-size:14px;line-height:1.55;margin:14px 0 0}
+    .acc-qr-banner b{font-weight:800}
+    .acc-qr-banner-bad{background:rgba(225,29,72,.16);border:1px solid rgba(251,113,133,.55);color:#ffe4e6}
+    .acc-qr-banner-warn{background:rgba(234,88,12,.14);border:1px solid rgba(251,191,36,.45);color:#fef3c7}
+    .acc-qr-shop{margin-top:18px}
+    .acc-qr-shop:first-of-type{margin-top:6px}
+    .acc-qr-code{font-family:'JetBrains Mono',ui-monospace,monospace;font-size:12px;font-weight:700;background:var(--bg-alt);border:1px solid var(--line);border-radius:8px;padding:2px 8px;vertical-align:middle;white-space:nowrap}
+    .acc-qr-table-wrap{overflow-x:auto;margin:10px 0 2px;border:1px solid var(--line);border-radius:13px;background:rgba(4,12,24,.35)}
+    .acc-qr-table{width:100%;border-collapse:collapse;font-size:13.5px;white-space:nowrap}
+    .acc-qr-table th{color:var(--muted);font-size:11.5px;font-weight:750;letter-spacing:.06em;text-transform:uppercase;text-align:right;padding:10px 13px;border-bottom:1px solid var(--line)}
+    .acc-qr-table td{text-align:right;padding:9px 13px;border-bottom:1px solid rgba(255,255,255,.06)}
+    .acc-qr-table th:first-child,.acc-qr-table td:first-child{text-align:left}
+    .acc-qr-table tr:last-child td{border-bottom:0}
+    .acc-qr-pay-row{display:flex;align-items:center;gap:14px;flex-wrap:wrap;margin-top:16px}
+    .acc-qr-pay-row .acc-btn{margin-top:0}
+    .acc-qr-pay-row .acc-btn:disabled{opacity:.55;cursor:wait}
+    @media(max-width:560px){.acc-qr-total{align-items:flex-start}.acc-qr-table{font-size:12.5px}.acc-qr-table th,.acc-qr-table td{padding:8px 9px}.acc-qr-pay-row .acc-btn{width:100%;text-align:center}}
     @media(max-width:560px){.acc-wrap{padding-top:84px}.acc-right{align-items:flex-start}.acc-grid2{grid-template-columns:1fr}}
   </style>
 </head>
@@ -89,7 +113,8 @@
       <img src="./assets/logo/logo-primary-dark.svg" alt="SwiftPOS">
     </a>
     <h1>My Account</h1>
-    <p class="acc-sub">Subscription, licence key, devices, invoices and payments — all in one place.</p>
+    <p class="acc-sub">Subscription, licence key, devices, payment receipts and payments — all in one place. <a href="https://app.swiftpos.cv" target="_blank" rel="noopener" style="color:#2fe6b8;font-weight:800">Open the SwiftPOS app</a></p>
+    <noscript><div class="acc-card"><p class="acc-muted">JavaScript is off, so your account cannot load here. Turn JavaScript on, or write to support@swiftpos.cv and we will help.</p></div></noscript>
     <div id="accountRoot"><p class="acc-muted">Loading your account...</p></div>
     <footer class="acc-foot">
       <span><b>SwiftPOS</b> · Offline-first GST billing &amp; shop management for Indian shops</span>
@@ -100,8 +125,8 @@
       <a href="mailto:support@swiftpos.cv" data-cfg-support-email>support@swiftpos.cv</a>
     <p data-cfg-legal style="display:none;opacity:.7;font-size:.82rem;margin-top:10px"></p></footer>
   </main>
-  <script src="./js/site-config.js"></script>
-  <script src="./js/account.js"></script>
-  <script src="./js/buy.js"></script>
+  <script src="./js/site-config.js" defer></script>
+  <script src="./js/account.js" defer></script>
+  <script src="./js/buy.js" defer></script>
 </body>
 </html>
