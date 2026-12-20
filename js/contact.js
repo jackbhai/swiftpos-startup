@@ -5,6 +5,7 @@
   'use strict';
   var API = 'https://admin.swiftpos.cv';
   var SUPPORT_EMAIL = 'support@swiftpos.cv';
+  function supportEmail() { var c = window.SwiftPOS && window.SwiftPOS.config; return (c && c.supportEmail) || SUPPORT_EMAIL; }
 
   function init() {
     var form = document.getElementById('contactForm');
@@ -58,7 +59,7 @@
         btn.disabled = false;
         btn.textContent = 'Send message';
         fail('Message could not be sent: ' + err.message +
-          ' You can also email us at ' + SUPPORT_EMAIL + '.');
+          ' You can also email us at ' + supportEmail() + '.');
       });
     });
   }

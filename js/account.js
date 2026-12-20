@@ -7,6 +7,7 @@
   'use strict';
   var API = 'https://admin.swiftpos.cv';
   var SUPPORT_EMAIL = 'support@swiftpos.cv';
+  function supportEmail() { var c = window.SwiftPOS && window.SwiftPOS.config; return (c && c.supportEmail) || SUPPORT_EMAIL; }
   var LS_TOKEN = 'sp_customer_token';
   window.SwiftPOS = window.SwiftPOS || {};
   /* English guard: panel plan blurbs can be Hinglish — show English only. */
@@ -112,7 +113,7 @@
   }
   function helpText() {
     return el('p', 'color:#7e948c;font-size:12.5px;text-align:center;margin:13px 0 0;line-height:1.55',
-      'Need help? Write to ' + SUPPORT_EMAIL + ' and we will reply.');
+      'Need help? Write to ' + supportEmail() + ' and we will reply.');
   }
 
   /* ---------- auth sheet: login / signup / forgot ---------- */
@@ -330,7 +331,7 @@
       (notice ? '<p class="acc-ok">' + esc(notice) + '</p>' : '') +
       '<button class="acc-btn" id="accLoginBtn">Log in</button>' +
       '<button class="acc-ghost" id="accSignupBtn">Create account</button>' +
-      '<p class="acc-muted acc-small">Need help? Write to ' + SUPPORT_EMAIL + '.</p></div>';
+      '<p class="acc-muted acc-small">Need help? Write to ' + supportEmail() + '.</p></div>';
     document.getElementById('accLoginBtn').onclick = function () {
       openAuth({ mode: 'login' }).then(function () { renderAccount(root); }).catch(function () {});
     };
@@ -707,7 +708,7 @@
         list.unshift(TRIAL_PLAN);
       if (!list.length) {
         box.innerHTML = '<h3 class="acc-h3">Plans available for you</h3><div class="acc-card">' +
-          '<p class="acc-muted">No plans are available right now. Write to ' + SUPPORT_EMAIL + ' and we will help.</p></div>';
+          '<p class="acc-muted">No plans are available right now. Write to ' + supportEmail() + ' and we will help.</p></div>';
         return;
       }
       var html = '<h3 class="acc-h3">Plans available for you</h3><div class="acc-card">';

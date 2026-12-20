@@ -82,6 +82,52 @@
           })
         : off;
     });
+    /* Support email / legal profile / policy numbers — panel se live */
+    if (cfg.supportEmail) {
+      document.querySelectorAll('[data-cfg-support-email]').forEach(function (a) {
+        a.href = 'mailto:' + cfg.supportEmail;
+        if (/support@/i.test(a.textContent)) a.textContent = cfg.supportEmail;
+      });
+    }
+    var legalEl = document.querySelector('[data-cfg-legal]');
+    if (legalEl) {
+      var bits = [];
+      if (cfg.legalEntityName) bits.push(cfg.legalEntityName);
+      if (cfg.companyAddress) bits.push(cfg.companyAddress);
+      if (cfg.companyGstin) bits.push('GSTIN ' + cfg.companyGstin);
+      if (cfg.grievance && cfg.grievance.name) bits.push('Grievance Officer: ' + cfg.grievance.name +
+        (cfg.grievance.email ? ' · ' + cfg.grievance.email : '') +
+        (cfg.grievance.phone ? ' · ' + cfg.grievance.phone : ''));
+      if (bits.length) { legalEl.textContent = bits.join(' · '); legalEl.style.display = ''; }
+    }
+    if (cfg.refundWindowDays) document.querySelectorAll('[data-cfg-refund-days]').forEach(function (el) {
+      el.textContent = cfg.refundWindowDays;
+    });
+    if (cfg.graceDays) document.querySelectorAll('[data-cfg-grace-days]').forEach(function (el) {
+      el.textContent = cfg.graceDays;
+    });
+    /* Trial CTA har jagah trial plan se — price/din badle to sab badle */
+    var trial = Array.isArray(cfg.plans) ? cfg.plans.find(function (p) { return p && p.id === 'trial'; }) : null;
+    if (trial && trial.price != null && trial.durationDays) {
+      var trialTxt = 'Test ' + trial.durationDays + ' days for ' + inr(trial.price);
+      document.querySelectorAll('[data-cfg-trial-cta]').forEach(function (el) { el.textContent = trialTxt; });
+      var sub = document.querySelector('[data-cfg-trial-sub]');
+      if (sub) sub.textContent = 'Test the full app for ' + trial.durationDays + ' days for ' + inr(trial.price) +
+        ', then pick a plan. Every plan covers ' + (trial.devices || 3) + ' devices.';
+    }
+    /* JSON-LD offers bhi panel prices se */
+    try {
+      var ld = document.querySelector('script[type="application/ld+json"]');
+      if (ld && Array.isArray(cfg.plans)) {
+        var data = JSON.parse(ld.textContent);
+        (data['@graph'] || []).forEach(function (node) {
+          if (Array.isArray(node.offers)) node.offers = cfg.plans.map(function (p) {
+            return { '@type': 'Offer', name: p.name || p.id, price: String(p.price), priceCurrency: 'INR' };
+          });
+        });
+        ld.textContent = JSON.stringify(data);
+      }
+    } catch (e) {}
     window.SwiftPOS.config = cfg;
     window.SwiftPOS.plans = Array.isArray(cfg.plans) ? cfg.plans : null;
     try { document.dispatchEvent(new CustomEvent('swiftpos:config', { detail: cfg })); } catch (e) {}

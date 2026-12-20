@@ -416,10 +416,10 @@ html.lite .ww .w,html.lite .rise{transition-duration:.01s;transition-delay:0s}
         <h1 class="ww" data-cfg="hero-title">Billing software made for <span class="hl">your shop,<svg class="hl-underline" viewBox="0 0 260 12" preserveAspectRatio="none" aria-hidden="true"><defs><linearGradient id="hlGrad" x1="0" x2="1" y1="0" y2="0"><stop offset="0%" stop-color="#00e68c"/><stop offset="60%" stop-color="#00bfa6"/><stop offset="100%" stop-color="#38bdf8"/></linearGradient></defs><path d="M3 9 C 65 2, 185 2, 257 8"/></svg></span> not every shop.</h1>
         <p class="lead ww" data-cfg="hero-subtitle">GST bills, khata, stock and WhatsApp bills in seconds — even with no internet. Your shop data stays on your phone, not on our server.</p>
         <div class="cta-row rise">
-          <a class="btn btn-p" href="#pricing" data-buy-plan="trial"><span data-cfg="hero-cta">Test 5 days for ₹10</span></a>
+          <a class="btn btn-p" href="#pricing" data-buy-plan="trial"><span data-cfg="hero-cta" data-cfg-trial-cta>Test 5 days for ₹10</span></a>
           <a class="btn btn-g" href="#demo">Try the 10-second live demo</a>
         </div>
-        <p class="micro-trust rise">7-day refund · 10-day grace · Own your data · <span data-gst-doc="Payment receipt">Payment receipt</span></p>
+        <p class="micro-trust rise"><span data-cfg-refund-days>7</span>-day refund · <span data-cfg-grace-days>10</span>-day grace · Own your data · <span data-gst-doc="Payment receipt">Payment receipt</span></p>
       </div>
       <div class="hero-phone rise">
         <div class="hero-halo" aria-hidden="true"></div>
@@ -478,7 +478,7 @@ html.lite .ww .w,html.lite .rise{transition-duration:.01s;transition-delay:0s}
         <p class="tag" id="tradeTag"></p>
         <ul class="feat-list" id="tradeFeats"></ul>
         <div class="cta-row" style="justify-content:flex-start">
-          <a class="btn btn-p" href="#pricing" data-buy-plan="trial" id="tradeBuy">Test 5 days for ₹10</a>
+          <a class="btn btn-p" href="#pricing" data-buy-plan="trial" id="tradeBuy" data-cfg-trial-cta>Test 5 days for ₹10</a>
           <a class="btn btn-g" href="https://app.swiftpos.cv/?trade=grocery" target="_blank" rel="noopener" id="tradePreview">Preview the app</a>
         </div>
       </div>
@@ -603,7 +603,7 @@ html.lite .ww .w,html.lite .rise{transition-duration:.01s;transition-delay:0s}
         </div>
         <div class="cta-row" style="justify-content:flex-start;margin-top:18px">
           <button class="btn btn-p" type="button" id="demoPaid">Mark demo bill paid</button>
-          <a class="btn btn-g" href="#pricing" data-buy-plan="trial" id="demoClaim">Test 5 days for ₹10</a>
+          <a class="btn btn-g" href="#pricing" data-buy-plan="trial" id="demoClaim" data-cfg-trial-cta>Test 5 days for ₹10</a>
           <button class="btn btn-g" type="button" id="demoClear">Clear</button>
         </div>
       </div>
@@ -772,7 +772,7 @@ html.lite .ww .w,html.lite .rise{transition-duration:.01s;transition-delay:0s}
         <p style="color:var(--muted);margin-top:12px">Pro Yearly is ₹3,999 a year — about <b style="color:var(--text)">₹11 a day</b>. Monthly ₹499 × 12 = ₹5,988, so Yearly saves exactly <b style="color:var(--text)">₹1,989</b> — almost 4 months’ worth of monthly payments.</p>
         <p style="color:var(--muted);margin-top:10px" id="roiValue"></p>
         <div class="cta-row" style="justify-content:flex-start;margin-top:16px">
-          <a class="btn btn-p" href="#pricing" data-buy-plan="trial">Test 5 days for ₹10</a>
+          <a class="btn btn-p" href="#pricing" data-buy-plan="trial" data-cfg-trial-cta>Test 5 days for ₹10</a>
         </div>
       </div>
     </div>
@@ -794,7 +794,7 @@ html.lite .ww .w,html.lite .rise{transition-duration:.01s;transition-delay:0s}
   <section id="pricing"><div class="wrap">
     <span class="eyebrow">Pricing</span>
     <h2 class="title ww">Clear prices. No hidden charges.</h2>
-    <p class="sub">Test the full app for 5 days for ₹10, then pick a plan. Every plan covers 3 devices.</p>
+    <p class="sub" data-cfg-trial-sub>Test the full app for 5 days for ₹10, then pick a plan. Every plan covers 3 devices.</p>
     <div class="merge-plans">
       <div class="merge-plan"><span class="merge-plan-tag">5-day test</span><h3>Trial — ₹10 · 5 days</h3><div class="merge-price">₹10<small>for 5 days</small></div><p>3 devices, full access for 5 days. Once per account. When it ends, your data stays visible and exportable — upgrade and your remaining days are adjusted.</p><a class="merge-cta" href="#pricing" data-buy-plan="trial">Test 5 days for ₹10</a></div>
       <div class="merge-plan merge-plan-hot"><span class="merge-plan-tag">Most chosen</span><h3>Pro — Monthly</h3><div class="merge-price">₹499<small>/month</small></div><p>3 devices. Sync via your own database — your data never touches our servers.</p><a class="merge-cta" href="#pricing" data-buy-plan="pro_month">Get Pro</a></div>
@@ -819,9 +819,9 @@ html.lite .ww .w,html.lite .rise{transition-duration:.01s;transition-delay:0s}
     </div>
     <div class="risk-box glass rise">
       <ul>
-        <li><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="#00e68c" stroke-width="2.6" stroke-linecap="round"><polyline points="20 6 9 17 4 12"/></svg><span><b>7-day refund policy</b> — not right for your shop, ask within 7 days.</span></li>
+        <li><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="#00e68c" stroke-width="2.6" stroke-linecap="round"><polyline points="20 6 9 17 4 12"/></svg><span><b><span data-cfg-refund-days>7</span>-day refund policy</b> — not right for your shop, ask within <span data-cfg-refund-days>7</span> days.</span></li>
         <li><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="#00e68c" stroke-width="2.6" stroke-linecap="round"><polyline points="20 6 9 17 4 12"/></svg><span><b>Upgrade credit</b> — unused days, including trial days, adjust automatically when you upgrade.</span></li>
-        <li><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="#00e68c" stroke-width="2.6" stroke-linecap="round"><polyline points="20 6 9 17 4 12"/></svg><span><b>10-day grace period</b> — after expiry, old bills stay viewable and exportable.</span></li>
+        <li><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="#00e68c" stroke-width="2.6" stroke-linecap="round"><polyline points="20 6 9 17 4 12"/></svg><span><b><span data-cfg-grace-days>10</span>-day grace period</b> — after expiry, old bills stay viewable and exportable.</span></li>
         <li><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="#00e68c" stroke-width="2.6" stroke-linecap="round"><polyline points="20 6 9 17 4 12"/></svg><span><b>Zero lock-in</b> — export your full data as JSON/CSV any time and leave freely.</span></li>
       </ul>
     </div>
@@ -960,7 +960,7 @@ html.lite .ww .w,html.lite .rise{transition-duration:.01s;transition-delay:0s}
           <div class="p2-hp" aria-hidden="true"><label>Leave this field empty<input id="ctWebsite" type="text" name="website" tabindex="-1" autocomplete="off"></label></div>
           <p class="p2-msg" id="ctMsg" role="status"></p>
           <button class="btn btn-p" id="ctSend" type="submit">Send message</button>
-          <p class="p2-note">Prefer email? Write to <a href="mailto:support@swiftpos.cv">support@swiftpos.cv</a>.</p>
+          <p class="p2-note">Prefer email? Write to <a href="mailto:support@swiftpos.cv" data-cfg-support-email>support@swiftpos.cv</a>.</p>
         </form>
       </div></div>
     </div>
@@ -976,16 +976,16 @@ html.lite .ww .w,html.lite .rise{transition-duration:.01s;transition-delay:0s}
       <a href="https://admin.swiftpos.cv/privacy">Privacy Policy</a>
       <a href="https://admin.swiftpos.cv/refund">Refund Policy</a>
       <a href="mailto:support@swiftpos.cv?subject=Grievance%20%2F%20complaint">Grievance / Contact</a>
-      <a href="mailto:support@swiftpos.cv">support@swiftpos.cv</a>
+      <a href="mailto:support@swiftpos.cv" data-cfg-support-email>support@swiftpos.cv</a>
       <a href="mailto:hello@swiftpos.cv">hello@swiftpos.cv</a>
       <a data-cfg-whatsapp href="https://wa.me/917703933241?text=Hello%2C%20I%20want%20to%20know%20more%20about%20SwiftPOS" target="_blank" rel="noopener">WhatsApp</a>
     </span>
     <span>© 2026 SwiftPOS</span>
   </div>
-</div></footer>
+</div><p data-cfg-legal style="display:none;color:var(--muted);font-size:.82rem;margin-top:10px"></p></footer>
 
 <div class="sticky-cta glass" id="stickyCta">
-  <a class="btn btn-p" href="#pricing" data-buy-plan="trial">Test 5 days for ₹10</a>
+  <a class="btn btn-p" href="#pricing" data-buy-plan="trial" data-cfg-trial-cta>Test 5 days for ₹10</a>
   <a class="btn btn-g" href="#demo">Live demo</a>
 </div>
 <a class="wa-float" data-cfg="whatsapp-float" data-cfg-whatsapp href="https://wa.me/917703933241?text=Hello%2C%20I%20want%20to%20know%20more%20about%20SwiftPOS" target="_blank" rel="noopener" aria-label="Chat on WhatsApp"><svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 0 1-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 0 1-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 0 1 2.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0 0 12.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 0 0 5.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 0 0-3.48-8.413Z"/></svg>WhatsApp</a>

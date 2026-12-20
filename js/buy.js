@@ -14,6 +14,7 @@
   'use strict';
   var API = 'https://admin.swiftpos.cv';
   var SUPPORT_EMAIL = 'support@swiftpos.cv';
+  function supportEmail() { var c = window.SwiftPOS && window.SwiftPOS.config; return (c && c.supportEmail) || SUPPORT_EMAIL; }
 
   var FALLBACK_PLANS = [
     { id: 'trial', name: 'Trial — ₹10 · 5 days', price: 10, durationDays: 5, devices: 3, active: true, kind: 'trial', blurb: '3 devices, full access for 5 days. Once per account. When it ends, your data stays visible and exportable — upgrade and your remaining days are adjusted.' },
@@ -332,7 +333,7 @@
   }
   function helpText() {
     return el('p', 'color:#7e948c;font-size:12.5px;text-align:center;margin:13px 0 0;line-height:1.55',
-      'Need help? Write to ' + SUPPORT_EMAIL + ' and we will reply.');
+      'Need help? Write to ' + supportEmail() + ' and we will reply.');
   }
   function testBadge(text) {
     return el('div', 'display:inline-block;background:rgba(255,180,84,.16);border:1px solid #ffb454;color:#ffcf8a;font-weight:850;font-size:12.5px;letter-spacing:.06em;padding:5px 12px;border-radius:99px;margin-bottom:13px', text);
@@ -949,7 +950,7 @@
       ? docName(true) + ' and licence key have been emailed to ' + (details.email || 'your account email') + ' — check your inbox (and spam folder).'
       : (mail === 'pending' || mail === 'queued')
         ? docName(true) + ' and licence key are queued for email to ' + (details.email || 'your account email') + ' and will arrive shortly. The key above works right away.'
-        : 'The ' + docName() + ' email has not gone out yet — your key and document number above are saved in your account. Write to ' + SUPPORT_EMAIL + ' if you need it resent.';
+        : 'The ' + docName() + ' email has not gone out yet — your key and document number above are saved in your account. Write to ' + supportEmail() + ' if you need it resent.';
     box.appendChild(el('p', 'color:#9fb3ad;font-size:13.5px;line-height:1.6;margin:15px 0 0', mailLine));
 
     if (res.activationLink) {
