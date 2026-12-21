@@ -4,4 +4,16 @@
   Referrer-Policy: strict-origin-when-cross-origin
   Permissions-Policy: camera=(), microphone=(self), geolocation=()
   Strict-Transport-Security: max-age=31536000; includeSubDomains
-  Content-Security-Policy: default-src 'self'; script-src 'self' 'unsafe-inline' https://checkout.razorpay.com https://sdk.cashfree.com; style-src 'self' 'unsafe-inline'; img-src 'self' data: https:; font-src 'self'; connect-src 'self' https://admin.swiftpos.cv https://checkout.razorpay.com https://*.razorpay.com https://sdk.cashfree.com https://*.cashfree.com; frame-src https://checkout.razorpay.com https://api.razorpay.com https://sdk.cashfree.com https://*.cashfree.com; media-src 'self'; worker-src 'self' blob:; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'self'
+  Content-Security-Policy: default-src 'self'; script-src 'self' https://checkout.razorpay.com https://sdk.cashfree.com https://challenges.cloudflare.com; script-src-attr 'none'; style-src 'self' 'unsafe-inline'; img-src 'self' data: https:; font-src 'self'; connect-src 'self' https://admin.swiftpos.cv https://challenges.cloudflare.com https://checkout.razorpay.com https://*.razorpay.com https://sdk.cashfree.com https://*.cashfree.com; frame-src https://challenges.cloudflare.com https://checkout.razorpay.com https://api.razorpay.com https://sdk.cashfree.com https://*.cashfree.com; media-src 'self'; worker-src 'self' blob:; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'self'
+
+# Static assets: lamba cache + stale-while-revalidate (CDN parat).
+# HTML/account kabhi cache nahi (upar default max-age=0 rehta hai),
+# authenticated/transactional jawab worker se aate hain, cache nahi hote.
+/assets/*
+  Cache-Control: public, max-age=86400, stale-while-revalidate=604800
+
+/css/*
+  Cache-Control: public, max-age=3600, stale-while-revalidate=86400
+
+/js/*
+  Cache-Control: public, max-age=3600, stale-while-revalidate=86400
