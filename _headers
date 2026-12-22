@@ -17,3 +17,15 @@
 
 /js/*
   Cache-Control: public, max-age=3600, stale-while-revalidate=86400
+
+# Landing HTML edge-cache: panel ki badli cheezein JS site-config fetch se
+# fresh aati hain (worker, cache nahi), HTML sirf 60s browser + SWR.
+# Account page jaan-bujh kar cache nahi.
+/
+  Cache-Control: public, max-age=60, stale-while-revalidate=300
+
+/index.html
+  Cache-Control: public, max-age=60, stale-while-revalidate=300
+
+/favicon.ico
+  Cache-Control: public, max-age=86400, stale-while-revalidate=604800
